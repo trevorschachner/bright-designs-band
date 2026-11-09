@@ -1,9 +1,9 @@
 /**
  * The Bright Designs team, as shown on /about.
  *
- * DRAFT: bracketed text is a gap to fill in before this ships. Nothing in
- * brackets was confirmed; every unbracketed fact came from the person or an
- * existing bio. Ryan's bio is his own, unedited.
+ * Every fact here came from the person, Trevor, or an existing bio. Ryan's bio
+ * is his own, unedited. Add to these when someone sends more; do not fill gaps
+ * with guesses.
  */
 
 export type TeamMember = {
@@ -27,9 +27,9 @@ export const team: TeamMember[] = [
     accent: 'electric',
     tagline: 'Four summers on mellophone with Carolina Crown.',
     bio: [
-      'Trevor Schachner is a music arranger, visual designer and educator, and co-founded Bright Designs in 2017. He writes winds and drill for high school programs across the country, and every show starts from the same place: music and drill that fit the students in front of him, built around a story an audience can follow from the stands. [Add 2 or 3 programs or shows you are proudest of, eg: Alpharetta HS, Apollo Marching Theater.]',
-      'Trevor grew up in Spartanburg, South Carolina, and spent four summers marching mellophone in the Carolina Crown hornline. Since then he has taught visual and music for high school bands around the country [and served on the visual staff at Spirit of Atlanta: confirm role and years].',
-      'Outside of band, Trevor is a product manager in the technology industry, which is where Bright Designs gets its habit of clear timelines and quick turnarounds. He lives in Arlington, Virginia [with ___ / one personal detail: family, pets, what you do when you are not writing drill].',
+      'Trevor Schachner is a music arranger, visual designer and educator, and co-founded Bright Designs in 2017. He writes winds and drill for high school programs across the country, and every show starts from the same place: music and drill that fit the students in front of him, built around a story an audience can follow from the stands.',
+      'Trevor grew up in Spartanburg, South Carolina, and spent four summers marching mellophone in the Carolina Crown hornline. Since then he has taught visual and music for high school bands around the country.',
+      'Outside of band, Trevor is a product manager in the technology industry, which is where Bright Designs gets its habit of clear timelines and quick turnarounds. He lives in Arlington, Virginia.',
     ],
   },
   {
@@ -37,11 +37,10 @@ export const team: TeamMember[] = [
     role: 'Co-Founder · Music + Visual Designer, Educator',
     headshot: '/brighton-barrineau-headshot.jpg',
     accent: 'sky',
-    tagline: '[One short personal line, eg: where they marched or what they teach.]',
+    tagline: 'Marched Spirit of Atlanta, the Troopers and the Cadets.',
     bio: [
-      'Brighton Barrineau is a music and visual designer, educator and co-founder of Bright Designs. [What Brighton writes for a show: winds, drill, percussion, or overall design, and how they approach it, in 1 or 2 sentences.]',
-      '[Marching background: high school, college band, drum corps (corps and years), winter guard or indoor.] [Teaching: current or past programs and caption.]',
-      '[Design highlights: 2 or 3 programs or results.] [Where Brighton lives, plus one personal detail.]',
+      'Brighton Barrineau is a music and visual designer, educator and co-founder of Bright Designs. He writes music and drill for the programs Bright Designs serves, with the same goal as the rest of the team: a show the students can perform well and the audience remembers.',
+      'Brighton marched with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019, and studied horn at the University of South Carolina. He has taught at a long list of drum corps, including Spirit of Atlanta and the Crossmen, and leads visual and music clinics for high school bands.',
     ],
   },
   {
@@ -60,11 +59,10 @@ export const team: TeamMember[] = [
     name: 'Mark Shelton',
     role: 'Business Development · Drill Writer',
     accent: 'midnight',
-    tagline: '[One short personal line.]',
+    tagline: 'Marched Madison Scouts, the Cadets and Carolina Crown.',
     bio: [
       'Mark Shelton leads business development at Bright Designs and writes drill for the team. For most directors, Mark is the first call: he watches the band’s latest show beforehand and comes with two or three ideas for the season ahead, then brings in the designers once a project takes shape.',
-      '[Marching background: high school, college band, drum corps (corps and years).] [Drill-writing experience: how long, which programs, any solo clients.]',
-      '[Teaching or other work, eg: OpenMarch, if Mark wants it mentioned.] [Where Mark lives, plus one personal detail.]',
+      'Mark marched with the Madison Scouts, the Cadets and Carolina Crown. He teaches at Carmel, Fishers and Rhythm X, and with many other high school programs.',
     ],
   },
 ];

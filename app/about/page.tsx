@@ -120,9 +120,8 @@ export default function AboutPage() {
             <h2 className="text-3xl font-bold mb-8 text-brand-midnight font-heading text-center">Our Story</h2>
             <div className="prose prose-lg mx-auto text-muted-foreground">
               <p className="mb-6">
-                Bright Designs started in 2017 as three friends writing shows for bands we knew. We all grew up marching,
-                in high school, college bands and drum corps, and we wanted to give programs the kind of show we would have
-                wanted to perform: music that fits the band in front of us, drill that&apos;s clean to teach, and a story the
+                Bright Designs started in 2017 as three friends writing shows for bands we knew. All three of us marched drum
+                corps, and we wanted to give high school programs the kind of show we would have wanted to perform: music that fits the band in front of us, drill that&apos;s clean to teach, and a story the
                 audience can follow from the stands.
               </p>
               <p className="mb-6">
@@ -131,7 +130,7 @@ export default function AboutPage() {
               </p>
               <p>
                 In 2026 Mark Shelton joined the team to lead business development and write drill, so more directors can
-                start that conversation with us. [Confirm Mark&apos;s start date and how you want to describe his role here.]
+                start that conversation with us.
               </p>
             </div>
           </div>
