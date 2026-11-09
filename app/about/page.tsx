@@ -8,7 +8,49 @@ import PageHero from "@/components/layout/page-hero"
 import Testimonials from "@/components/features/testimonials"
 import ClientsMap from "@/components/features/clients-map"
 import { clients } from "@/lib/data/clients"
+import { team, type TeamMember } from "@/lib/data/team"
 import Link from "next/link"
+
+const ACCENT: Record<TeamMember["accent"], { border: string; ring: string; text: string; bg: string }> = {
+  electric: { border: "border-l-brand-electric", ring: "border-brand-electric/20", text: "text-brand-electric", bg: "bg-brand-electric/10" },
+  sky: { border: "border-l-brand-sky", ring: "border-brand-sky/20", text: "text-brand-sky", bg: "bg-brand-sky/10" },
+  turf: { border: "border-l-brand-turf", ring: "border-brand-turf/20", text: "text-brand-turf", bg: "bg-brand-turf/10" },
+  midnight: { border: "border-l-brand-midnight", ring: "border-brand-midnight/20", text: "text-brand-midnight", bg: "bg-brand-midnight/10" },
+}
+
+function initials(name: string) {
+  return name.split(" ").map((part) => part[0]).join("").slice(0, 2)
+}
+
+/** One team member: headshot and name beside the full bio; alternates sides on wide screens. */
+function TeamBio({ member, flip }: { member: TeamMember; flip: boolean }) {
+  const accent = ACCENT[member.accent]
+  return (
+    <Card className={`frame-card border-l-4 ${accent.border}`}>
+      <CardContent className={`p-6 md:p-8 flex flex-col gap-6 md:gap-10 md:items-start ${flip ? "md:flex-row-reverse" : "md:flex-row"}`}>
+        <div className="md:w-56 shrink-0 text-center">
+          <div className={`w-36 h-36 rounded-full mx-auto mb-4 overflow-hidden border-4 ${accent.ring} shadow-lg relative`}>
+            {member.headshot ? (
+              <Image src={member.headshot} alt={member.name} fill className="object-cover" sizes="144px" />
+            ) : (
+              <div className={`w-full h-full flex items-center justify-center ${accent.bg} ${accent.text} text-4xl font-heading font-bold`}>
+                {initials(member.name)}
+              </div>
+            )}
+          </div>
+          <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">{member.name}</h3>
+          <p className={`${accent.text} font-medium uppercase tracking-wide text-xs mb-2`}>{member.role}</p>
+          <p className="text-sm text-muted-foreground italic">{member.tagline}</p>
+        </div>
+        <div className="flex-1 space-y-4 text-muted-foreground leading-relaxed">
+          {member.bio.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function AboutPage() {
   return (
@@ -16,7 +58,7 @@ export default function AboutPage() {
       {/* Page Header */}
       <PageHero
         title={<span className="text-brand-midnight">About Bright Designs</span>}
-        subtitle="Serving the marching band community since 2017."
+        subtitle="Friends who grew up in marching band, writing shows together since 2017."
       />
 
       {/* Mission & Values */}
@@ -78,19 +120,35 @@ export default function AboutPage() {
             <h2 className="text-3xl font-bold mb-8 text-brand-midnight font-heading text-center">Our Story</h2>
             <div className="prose prose-lg mx-auto text-muted-foreground">
               <p className="mb-6">
-                Founded in 2017, Bright Designs began as a passion project between 3 friends. We fell in love with marching band during our days of performing and wanted to bring that same passion to the next generation of performers.
-                What started as a small endeavor has grown into a widely trusted name in the marching band community serving over 25 schools each year.
+                Bright Designs started in 2017 as three friends writing shows for bands we knew. We all grew up marching,
+                in high school, college bands and drum corps, and we wanted to give programs the kind of show we would have
+                wanted to perform: music that fits the band in front of us, drill that&apos;s clean to teach, and a story the
+                audience can follow from the stands.
               </p>
               <p className="mb-6">
-                Our team has decades of experience in music education, performance, and composition. We understand
-                the unique challenges facing band directors and work closely with each program to create shows that are
-                both educationally valuable and competitively successful.
+                Today we write for over 25 schools a year. We still work the way we did at the start: you talk directly to the
+                people writing your show, from the first call through the last rehearsal of the season.
               </p>
               <p>
-                Today, we continue to push the boundaries of what&apos;s possible in marching band design. We are committed to providing the best possible service to our clients and to the marching band community. 
-                We can&apos;t wait to work with you and help your program live up to your vision.
+                In 2026 Mark Shelton joined the team to lead business development and write drill, so more directors can
+                start that conversation with us. [Confirm Mark&apos;s start date and how you want to describe his role here.]
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Team */}
+      <section className="py-16">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <h2 className="text-3xl font-bold mb-4 text-foreground font-heading text-center">Meet the Team</h2>
+          <p className="text-xl text-muted-foreground text-center max-w-2xl mx-auto mb-12">
+            The people who answer your email, take your calls and write your show.
+          </p>
+          <div className="space-y-8">
+            {team.map((member, i) => (
+              <TeamBio key={member.name} member={member} flip={i % 2 === 1} />
+            ))}
           </div>
         </div>
       </section>
@@ -138,45 +196,6 @@ export default function AboutPage() {
         </div>
       </section>
       */}
-
-      {/* Team Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-12 text-foreground font-heading text-center">Meet Our Team</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="frame-card text-center hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-brand-electric">
-              <CardContent className="p-6">
-                <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden border-4 border-brand-electric/20 shadow-lg relative">
-                  <Image src="/trevor-schachner-headshot.jpeg" alt="Trevor Schachner" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
-                </div>
-                <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">Trevor Schachner</h3>
-                <p className="text-brand-electric font-medium mb-4 uppercase tracking-wide text-sm">Owner, Educator, Music + Visual Designer</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Combines educational focus with championship-caliber design across music and visual, guiding programs with clarity and consistency.</p>
-              </CardContent>
-            </Card>
-            <Card className="frame-card text-center hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-brand-sky">
-              <CardContent className="p-6">
-                <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden border-4 border-brand-sky/20 shadow-lg relative">
-                  <Image src="/brighton-barrineau-headshot.jpg" alt="Brighton Barrineau" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
-                </div>
-                <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">Brighton Barrineau</h3>
-                <p className="text-brand-sky font-medium mb-4 uppercase tracking-wide text-sm">Owner, Educator, Music + Visual Designer</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Designs cohesive productions that put students first and align pacing and effect for competitive success.</p>
-              </CardContent>
-            </Card>
-            <Card className="frame-card text-center hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-brand-turf">
-              <CardContent className="p-6">
-                <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden border-4 border-brand-turf/20 shadow-lg relative">
-                  <Image src="/ryan-wilhite-headshot.jpg" alt="Ryan Wilhite" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
-                </div>
-                <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">Ryan Wilhite</h3>
-                <p className="text-brand-turf font-medium mb-4 uppercase tracking-wide text-sm">Owner, Educator, Program Coordinator</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Leads program coordination with clear timelines and communication, ensuring delivery and alignment across the season.</p>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
 
       {/* Stats */}
       <section className="py-16 bg-muted/30 rounded-2xl container mx-auto px-4 my-8">
