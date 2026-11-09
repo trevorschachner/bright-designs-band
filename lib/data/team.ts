@@ -29,7 +29,7 @@ export const team: TeamMember[] = [
     bio: [
       'Trevor Schachner is a music arranger, visual designer and educator, and co-founded Bright Designs in 2017. He writes winds and drill for high school programs across the country, and every show starts from the same place: music and drill that fit the students in front of him, built around a story an audience can follow from the stands.',
       'Trevor grew up in Spartanburg, South Carolina, and spent four summers marching mellophone in the Carolina Crown hornline. Since then he has taught visual and music for high school bands around the country.',
-      'Outside of band, Trevor is a product manager in the technology industry, which is where Bright Designs gets its habit of clear timelines and quick turnarounds. He lives in Arlington, Virginia.',
+      'Outside of band, Trevor is a forward deployed engineer at CollegeVine. He lives in Arlington, Virginia.',
     ],
   },
   {
