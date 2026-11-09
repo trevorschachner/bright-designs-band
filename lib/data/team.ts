@@ -1,8 +1,9 @@
 /**
  * The Bright Designs team, as shown on /about.
  *
- * Every fact here came from the person, Trevor, or an existing bio. Ryan's bio
- * is his own, unedited. Add to these when someone sends more; do not fill gaps
+ * Every fact here came from the person, Trevor, or an existing bio. All four
+ * follow Ryan's three-paragraph shape (what they do, background, how they work
+ * and where they live); Ryan's is his own bio, edited for voice. Add to these when someone sends more; do not fill gaps
  * with guesses.
  */
 
@@ -27,9 +28,9 @@ export const team: TeamMember[] = [
     accent: 'electric',
     tagline: 'Four summers on mellophone with Carolina Crown.',
     bio: [
-      'Trevor Schachner is a music arranger, visual designer and educator, and co-founded Bright Designs in 2017. He writes winds and drill for high school programs across the country, and every show starts from the same place: music and drill that fit the students in front of him, built around a story an audience can follow from the stands.',
-      'Trevor grew up in Spartanburg, South Carolina, and spent four summers marching mellophone in the Carolina Crown hornline. Since then he has taught visual and music for high school bands around the country.',
-      'Outside of band, Trevor is a forward deployed engineer at CollegeVine. He lives in Arlington, Virginia.',
+      'Trevor Schachner is a music arranger, visual designer and educator, and the co-founder and CEO of Bright Designs. He writes winds and drill for high school programs across the country. Every show starts from the same place: music and drill that fit the students in front of him, built around a story an audience can follow from the stands.',
+      'Trevor’s background is in drum corps. He grew up in Spartanburg, South Carolina, and spent four summers in the Carolina Crown hornline playing mellophone. Since then he has taught visual and music for high school bands around the country.',
+      'Because Trevor writes both the music and the drill, the two are planned together from the first draft. Outside of band, he is a forward deployed engineer at CollegeVine. He lives in Arlington, Virginia.',
     ],
   },
   {
@@ -39,8 +40,9 @@ export const team: TeamMember[] = [
     accent: 'sky',
     tagline: 'Marched Spirit of Atlanta, the Troopers and the Cadets.',
     bio: [
-      'Brighton Barrineau is a music and visual designer, educator and co-founder of Bright Designs. He writes music and drill for the programs Bright Designs serves, with the same goal as the rest of the team: a show the students can perform well and the audience remembers.',
-      'Brighton marched with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019, and studied horn at the University of South Carolina. He has taught at a long list of drum corps, including Spirit of Atlanta and the Crossmen, and leads visual and music clinics for high school bands.',
+      'Brighton Barrineau is a music and visual designer, educator and co-founder of Bright Designs. He writes music and drill for the programs Bright Designs serves, with one goal: a show the students can perform well and the audience remembers.',
+      'Brighton’s background spans drum corps as both a performer and an instructor. He marched with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019, and studied horn at the University of South Carolina. He has since taught at a long list of drum corps, including Spirit of Atlanta and the Crossmen.',
+      'Brighton also leads visual and music clinics for high school bands.',
     ],
   },
   {
@@ -50,9 +52,9 @@ export const team: TeamMember[] = [
     accent: 'turf',
     tagline: 'Assistant Visual Caption Head, Spirit of Atlanta.',
     bio: [
-      'Ryan Wilhite is an active marching arts educator, program coordinator, and visual choreographer whose work centers on theatrical clarity, dynamic staging, and student-centered performance. As a designer, clinician, and consultant, Ryan has contributed to elite scholastic programs across the country, serving on instructional and design teams for Bands of America (BOA) Regional Finalists and Grand National Semifinalists, including Kennesaw Mountain High School, Alpharetta High School, and Timber Creek High School. Whether developing a concept from the ground up or refining competitive pacing down the stretch, his focus remains on empowering performers to take the field with confidence, achieve measurable growth, and deliver engaging, memorable productions.',
-      'Ryan’s background spans the highest levels of the marching activity as both a performer and an instructor. His drum corps journey includes three seasons as a marching member with Carolina Crown (2012, 2014, and 2015), providing the foundation for a distinguished instructional career with organizations such as Legends, The Cavaliers, and Spirit of Atlanta, where he most recently served as Assistant Visual Caption Head. A native of Florida, Ryan earned his Bachelor’s Degree in Psychology from Florida State University, where he performed for four seasons in the world-renowned FSU Marching Chiefs, highlighted by an appearance in the Rose Bowl.',
-      'As a program coordinator and creative consultant, Ryan’s primary strength lies in connecting the dots—bridging musical arrangements, visual orchestration, and thematic motifs into a seamless, cohesive narrative. Leveraging a deep network of industry arrangers, drill writers, and visual technicians, he assembles tailored design teams that craft tasteful, story-driven productions designed to succeed on the scoresheet while resonating with audiences. Ryan serves as an active adjudicator and clinician across regional circuits. He currently resides in Cumming, Georgia, with his partner, Josh, and their dog, Sulley.',
+      'Ryan Wilhite is a marching arts educator, program coordinator and visual choreographer. His work centers on theatrical clarity, staging and student-centered performance. As a designer, clinician and consultant, Ryan has served on instructional and design teams for Bands of America (BOA) Regional Finalists and Grand National Semifinalists, including Kennesaw Mountain High School, Alpharetta High School and Timber Creek High School. Whether he’s building a concept from the ground up or tightening pacing late in the season, his focus is the same: performers who take the field with confidence, grow over the season and deliver a show audiences remember.',
+      'Ryan’s background spans drum corps as both a performer and an instructor. He marched three seasons with Carolina Crown (2012, 2014 and 2015), then taught with Legends, The Cavaliers and Spirit of Atlanta, where he most recently served as Assistant Visual Caption Head. A Florida native, Ryan earned his bachelor’s degree in psychology from Florida State University, where he marched four seasons in the FSU Marching Chiefs, including an appearance at the Rose Bowl.',
+      'As a program coordinator, Ryan connects the music, the visual program and the show’s theme so the story holds together from opener to closer. He draws on a wide network of arrangers, drill writers and visual technicians to build the right design team for each program, with shows that succeed on the scoresheet and stay with audiences. Ryan is an active adjudicator and clinician across regional circuits. He lives in Cumming, Georgia, with his partner, Josh, and their dog, Sulley.',
     ],
   },
   {
@@ -61,8 +63,9 @@ export const team: TeamMember[] = [
     accent: 'midnight',
     tagline: 'Marched Madison Scouts, the Cadets and Carolina Crown.',
     bio: [
-      'Mark Shelton leads business development at Bright Designs and writes drill for the team. For most directors, Mark is the first call: he watches the band’s latest show beforehand and comes with two or three ideas for the season ahead, then brings in the designers once a project takes shape.',
-      'Mark marched with the Madison Scouts, the Cadets and Carolina Crown. He teaches at Carmel, Fishers and Rhythm X, and with many other high school programs.',
+      'Mark Shelton leads business development at Bright Designs and writes drill for the team. For most directors, Mark is the first call: he watches the band’s latest show beforehand, comes with two or three ideas for the season ahead, and brings in the designers once a project takes shape.',
+      'Mark’s background is in drum corps. He marched with the Madison Scouts, the Cadets and Carolina Crown.',
+      'Today Mark teaches at Carmel, Fishers and Rhythm X, and works with many other high school programs.',
     ],
   },
 ];
