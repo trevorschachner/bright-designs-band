@@ -366,7 +366,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
           </div>
         </div>
 
-        {/* The parts, then What's Included: beside them on desktop, after them on mobile. */}
+        {/* Parts and video on the left; What's Included beside them on desktop, last on mobile. */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-8 mb-12">
           <section className="min-w-0 lg:col-span-2" id="listen" aria-labelledby="parts-heading">
             <h2 id="parts-heading" className="text-2xl sm:text-3xl font-heading font-bold text-foreground mb-4">Show Arrangements</h2>
@@ -382,21 +382,20 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
               </p>
             )}
           </section>
-          <div className="min-w-0">
+          <div className="min-w-0 order-last lg:order-none lg:col-start-3 lg:row-start-1 lg:row-span-2">
             <WhatIsIncluded />
           </div>
+          {/* The performance video. Shown whenever a VideoObject is emitted: the
+              same youtubeUrl drives both, and both render nothing without an id. */}
+          {videoObjectSchema && (
+            <section className="min-w-0 lg:col-span-2" aria-labelledby="watch-heading">
+              <h2 id="watch-heading" className="text-2xl font-heading font-bold text-foreground mb-4">
+                Watch the Performance
+              </h2>
+              <YouTubeFacade youtubeUrl={showRow.youtubeUrl} title={`${show.title} performance`} />
+            </section>
+          )}
         </div>
-
-        {/* The performance video. Shown whenever a VideoObject is emitted: the
-            same youtubeUrl drives both, and both render nothing without an id. */}
-        {videoObjectSchema && (
-          <section className="mb-12" aria-labelledby="watch-heading">
-            <h2 id="watch-heading" className="text-2xl font-heading font-bold text-foreground mb-4">
-              Watch the Performance
-            </h2>
-            <YouTubeFacade youtubeUrl={showRow.youtubeUrl} title={`${show.title} performance`} className="max-w-5xl" />
-          </section>
-        )}
 
         <ResaleCallout kind="show" title={show.title} />
 
