@@ -3,14 +3,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { FilterField } from '@/lib/filters/types'
 
 /**
- * FilterSidebar writes its state to the URL: one router.replace, 300 ms after
- * the last change, with the serialised query and { scroll: false }. No second
- * debounce in the search box, no fetch.
+ * FilterSidebar writes its state to the URL. Typing in the search box is one
+ * router.replace, 300 ms after the last keystroke; a discrete change (a
+ * checkbox, the sort, Enter, Clear) is one router.push at once, so Back
+ * undoes it. No second debounce in the search box, no fetch.
  */
 
-const { replace, search } = vi.hoisted(() => ({ replace: vi.fn(), search: { value: '' } }))
+const { replace, push, search } = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), search: { value: '' } }))
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace, push: vi.fn(), prefetch: vi.fn() }),
+  useRouter: () => ({ replace, push, prefetch: vi.fn() }),
   usePathname: () => '/shows',
   useSearchParams: () => new URLSearchParams(search.value),
 }))
@@ -20,7 +21,21 @@ import { FilterSidebar } from '@/components/features/filters/filter-sidebar'
 const fields: FilterField[] = [
   { key: 'title', label: 'Title', type: 'text', operators: ['contains', 'equals'] },
   { key: 'year', label: 'Year', type: 'number', operators: ['equals', 'gt', 'lt'] },
-  { key: 'difficulty', label: 'Difficulty', type: 'enum', operators: ['equals', 'in'] },
+  {
+    key: 'difficulty',
+    label: 'Difficulty',
+    type: 'enum',
+    operators: ['equals', 'in'],
+    enumValues: ['Beginner', 'Intermediate', 'Advanced'],
+  },
+  {
+    key: 'ensembleSize',
+    label: 'Band size',
+    type: 'enum',
+    operators: ['equals', 'in'],
+    enumValues: ['small', 'medium', 'large'],
+    param: 'size',
+  },
 ]
 
 class ResizeObserverStub {
@@ -34,6 +49,7 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
   vi.stubGlobal('fetch', vi.fn())
   replace.mockReset()
+  push.mockReset()
   search.value = ''
 })
 afterEach(() => {
@@ -65,28 +81,44 @@ describe('FilterSidebar', () => {
     expect(fetch).not.toHaveBeenCalled()
   })
 
-  it('writes a difficulty filter as JSON and resets to page 1', () => {
+  it('pushes a difficulty filter at once as a flat param and resets to page 1', () => {
     search.value = 'page=3'
     render(<FilterSidebar filterFields={fields} />)
 
     fireEvent.click(screen.getByRole('checkbox', { name: 'Beginner' }))
-    act(() => vi.advanceTimersByTime(300))
 
-    expect(replace).toHaveBeenCalledTimes(1)
-    const expected = new URLSearchParams({
-      filters: JSON.stringify([{ field: 'difficulty', operator: 'in', values: ['Beginner'] }]),
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledWith('/shows?difficulty=beginner', { scroll: false })
+    act(() => vi.advanceTimersByTime(1000))
+    expect(replace).not.toHaveBeenCalled()
+  })
+
+  it('offers band size with visitor labels and writes it as size=', () => {
+    search.value = 'difficulty=advanced'
+    render(<FilterSidebar filterFields={fields} />)
+
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Small band' }))
+
+    expect(push).toHaveBeenCalledWith('/shows?difficulty=advanced&size=small', { scroll: false })
+  })
+
+  it('reads an old JSON filters= link into the checkboxes', () => {
+    search.value = new URLSearchParams({
+      filters: JSON.stringify([{ field: 'difficulty', operator: 'in', values: ['Intermediate'] }]),
     }).toString()
-    expect(replace).toHaveBeenCalledWith(`/shows?${expected}`, { scroll: false })
+    render(<FilterSidebar filterFields={fields} />)
+    expect(screen.getByRole('checkbox', { name: 'Intermediate' })).toBeChecked()
   })
 
   it('commits at once on Enter', () => {
     render(<FilterSidebar filterFields={fields} />)
     fireEvent.change(searchBox(), { target: { value: 'apex' } })
     fireEvent.keyDown(searchBox(), { key: 'Enter' })
-    expect(replace).toHaveBeenCalledTimes(1)
-    expect(replace).toHaveBeenCalledWith('/shows?search=apex', { scroll: false })
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledWith('/shows?search=apex', { scroll: false })
     act(() => vi.advanceTimersByTime(1000))
-    expect(replace).toHaveBeenCalledTimes(1)
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(replace).not.toHaveBeenCalled()
   })
 
   it('does not navigate when the change leaves the URL as it is', () => {

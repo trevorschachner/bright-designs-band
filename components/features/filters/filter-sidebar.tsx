@@ -1,106 +1,70 @@
 'use client';
 
 import { useState, useEffect, useId, type ReactNode } from 'react';
-import { Search, X, SortAsc, SortDesc, RotateCcw, Filter } from 'lucide-react';
+import { Search, X, RotateCcw, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
-import { 
-  Sheet, 
-  SheetContent, 
-  SheetHeader, 
-  SheetTitle, 
-  SheetTrigger 
-} from '@/components/ui/sheet';
-import { Separator } from '@/components/ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Switch } from '@/components/ui/switch';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info } from 'lucide-react';
-import { FilterField, FilterState, SortCondition, FilterPreset } from '@/lib/filters/types';
+import { FilterField, FilterState } from '@/lib/filters/types';
 import { useCatalogUrlState } from '@/lib/hooks/use-catalog-url-state';
 import { normalizeSearch } from '@/lib/filters/catalog-params';
+import { optionLabel, SHOW_SORT_OPTIONS, sortValue, type SortOption } from '@/lib/filters/labels';
 
 interface FilterSidebarProps {
   /** The allowlist from lib/filters/filter-definitions.ts, passed from the server page. */
   filterFields: FilterField[];
-  presets?: FilterPreset[];
   /**
-   * The result count, rendered by the server inside its own Suspense boundary
-   * (the sidebar renders before the list's data is in).
+   * The result count ("52 shows"), rendered by the server inside its own
+   * Suspense boundary (the sidebar renders before the list's data is in).
    */
   resultCount?: ReactNode;
   defaultLimit?: number;
-  /**
-   * Legacy controlled mode. Its only caller (ResourcePage) was deleted; remove
-   * in a follow-up. When both are given the component reports changes instead
-   * of writing the URL.
-   */
-  filterState?: FilterState;
-  onFilterStateChange?: (state: FilterState) => void;
-  /** Legacy: a plain count instead of `resultCount`. */
-  totalResults?: number;
-  isLoading?: boolean;
   isMobile?: boolean;
+  /** The orders offered in the Sort menu. */
+  sortOptions?: SortOption[];
 }
 
-/**
- * The catalog's filter controls. State lives in the URL (useCatalogUrlState):
- * every control writes there, after one 300 ms debounce, and the server page
- * re-renders the list. Reads useSearchParams, so the page must render it
- * inside a <Suspense> boundary.
- */
-function difficultyFrom(conditions: FilterState['conditions']): string[] {
-  const difficultyCond = conditions.find(c => c.field === 'difficulty');
-  if (!difficultyCond) return [];
-  if (difficultyCond.operator === 'in' && Array.isArray(difficultyCond.values)) {
-    return difficultyCond.values as string[];
-  }
-  if (difficultyCond.operator === 'equals' && typeof difficultyCond.value === 'string') {
-    return [difficultyCond.value];
-  }
+/** Enum fields offered as checkbox groups, in this order. */
+const CHECKBOX_FIELDS = ['difficulty', 'ensembleSize'];
+/** Used when a field definition carries no enum members (tests, older callers). */
+const FALLBACK_VALUES: Record<string, string[]> = { difficulty: ['Beginner', 'Intermediate', 'Advanced'] };
+
+function selectedFor(conditions: FilterState['conditions'], field: string): string[] {
+  const cond = conditions.find((c) => c.field === field);
+  if (!cond) return [];
+  if (cond.operator === 'in' && Array.isArray(cond.values)) return cond.values as string[];
+  if (cond.operator === 'equals' && typeof cond.value === 'string') return [cond.value];
   return [];
 }
 
+/**
+ * The show catalog's filter controls. State lives in the URL
+ * (useCatalogUrlState): a checkbox, the sort or Clear all pushes a history
+ * entry at once, so Back undoes it; typing in the search box replaces the URL
+ * after one 300 ms debounce. The server page re-renders the list. Reads
+ * useSearchParams, so the page must render it inside a <Suspense> boundary.
+ */
 export function FilterSidebar({
   filterFields,
-  presets = [],
   resultCount,
   defaultLimit,
-  filterState: controlledState,
-  onFilterStateChange: controlledChange,
-  totalResults,
-  isLoading = false,
-  isMobile = false
+  isMobile = false,
+  sortOptions = SHOW_SORT_OPTIONS,
 }: FilterSidebarProps) {
-  const url = useCatalogUrlState({ filterFields, defaultLimit });
-  const controlled = Boolean(controlledState && controlledChange);
-  const filterState = controlled ? controlledState! : url.filterState;
-  const onFilterStateChange = (next: FilterState, options?: { immediate?: boolean }) =>
-    controlled ? controlledChange!(next) : url.setFilterState(next, options);
-  const { hasPendingChange } = url;
-  const isPending = url.isPending || isLoading;
-  const countLabel =
-    resultCount ?? (totalResults !== undefined ? `${totalResults} result${totalResults !== 1 ? 's' : ''} found` : undefined);
+  const { filterState, setFilterState, isPending, hasPendingChange } = useCatalogUrlState({ filterFields, defaultLimit });
   const [searchValue, setSearchValue] = useState(filterState.search || '');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<string[]>([]);
-  const [isFeaturedOnly, setIsFeaturedOnly] = useState(false);
   // The desktop sidebar and the mobile sheet are both mounted (a CSS
   // breakpoint picks one), so every id is prefixed per instance.
   const idPrefix = useId();
   const ids = {
     search: `${idPrefix}-search`,
     sort: `${idPrefix}-sort`,
-    difficulty: (level: string) => `${idPrefix}-difficulty-${level}`,
+    option: (field: string, value: string) => `${idPrefix}-${field}-${value}`,
   };
 
   // Follow the URL (back/forward, a chip removed elsewhere) unless the user is
@@ -115,26 +79,15 @@ export function FilterSidebar({
     );
   }, [filterState.search, hasPendingChange]);
 
-  // Mirror the difficulty/featured conditions whenever they change (adjusting
-  // state during render rather than in an effect).
-  const [syncedConditions, setSyncedConditions] = useState<FilterState['conditions'] | null>(null);
-  if (syncedConditions !== filterState.conditions) {
-    setSyncedConditions(filterState.conditions);
-    setSelectedDifficulty(difficultyFrom(filterState.conditions));
-    const featuredCond = filterState.conditions.find(c => c.field === 'featured');
-    setIsFeaturedOnly(featuredCond?.value === true);
-  }
-
-  // One debounce, in useCatalogUrlState. The box used to add its own 400 ms
-  // on top of the URL hook's 300 ms.
+  // Typing debounces and replaces; everything else is a discrete step.
   const handleSearchChange = (value: string) => {
     setSearchValue(value);
-    onFilterStateChange({ ...filterState, search: value || undefined, page: 1 });
+    setFilterState({ ...filterState, search: value || undefined, page: 1 });
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      onFilterStateChange(
+      setFilterState(
         { ...filterState, search: (e.target as HTMLInputElement).value || undefined, page: 1 },
         { immediate: true }
       );
@@ -143,424 +96,136 @@ export function FilterSidebar({
 
   const clearSearch = () => {
     setSearchValue('');
-    onFilterStateChange({
-      ...filterState,
-      search: undefined,
-      page: 1
-    }, { immediate: true });
+    setFilterState({ ...filterState, search: undefined, page: 1 }, { immediate: true });
   };
 
-  const handleSortChange = (field: string, direction: 'asc' | 'desc') => {
-    const newSort: SortCondition[] = [{ field, direction }];
-    onFilterStateChange({
-      ...filterState,
-      sort: newSort,
-      page: 1
-    });
+  const toggleOption = (field: string, value: string) => {
+    const current = new Set(selectedFor(filterState.conditions, field));
+    if (current.has(value)) current.delete(value);
+    else current.add(value);
+    const others = filterState.conditions.filter((c) => c.field !== field);
+    const next = current.size > 0 ? [...others, { field, operator: 'in' as const, value: undefined, values: [...current] }] : others;
+    setFilterState({ ...filterState, conditions: next, page: 1 }, { immediate: true });
   };
 
-  const applyPreset = (preset: FilterPreset) => {
-    onFilterStateChange({
-      ...preset.filters,
-      page: 1,
-      limit: filterState.limit
-    });
-  };
-
-  const applyCuratedConditions = (updates?: {
-    difficulty?: string[];
-    featured?: boolean;
-  }) => {
-    const difficultyValues = updates?.difficulty ?? selectedDifficulty;
-    const featuredValue = updates?.featured ?? isFeaturedOnly;
-
-    const baseConditions = filterState.conditions.filter(
-      c => !['difficulty', 'featured'].includes(String(c.field))
-    );
-
-    const nextConditions = [...baseConditions];
-
-    if (difficultyValues.length > 0) {
-      nextConditions.push({ field: 'difficulty', operator: 'in', values: difficultyValues } as any);
-    }
-
-    if (featuredValue) {
-      nextConditions.push({ field: 'featured', operator: 'equals', value: true } as any);
-    }
-
-    onFilterStateChange({ ...filterState, conditions: nextConditions, page: 1 });
-  };
-
-  const handleDifficultyToggle = (level: string) => {
-    const current = new Set(selectedDifficulty);
-    if (current.has(level)) {
-      current.delete(level);
-    } else {
-      current.add(level);
-    }
-    const updated = Array.from(current);
-    setSelectedDifficulty(updated);
-    applyCuratedConditions({ difficulty: updated });
-  };
-
-  const handleFeaturedToggle = (value: boolean) => {
-    setIsFeaturedOnly(value);
-    applyCuratedConditions({ featured: value });
-  };
-
-  const clearCuratedFilters = () => {
-    setSelectedDifficulty([]);
-    setIsFeaturedOnly(false);
-    applyCuratedConditions({ difficulty: [], featured: false });
+  const handleSortChange = (value: string) => {
+    const option = sortOptions.find((o) => o.value === value);
+    setFilterState({ ...filterState, sort: option?.sort ? [option.sort] : [], page: 1 }, { immediate: true });
   };
 
   const clearAllFilters = () => {
-    onFilterStateChange({
-      search: undefined,
-      conditions: [],
-      sort: [],
-      page: 1,
-      limit: filterState.limit
-    }, { immediate: true });
     setSearchValue('');
-    setSelectedDifficulty([]);
-    setIsFeaturedOnly(false);
+    setFilterState({ search: undefined, conditions: [], sort: [], page: 1, limit: filterState.limit }, { immediate: true });
   };
 
-  const activeFilterCount = filterState.conditions.length + 
-    (filterState.search ? 1 : 0) + 
-    filterState.sort.length;
-
-  const getSortFieldLabel = (fieldKey: string) => {
-    if (fieldKey === 'popularity') return 'Most popular';
-    const field = filterFields.find(f => f.key === fieldKey);
-    return field?.label || fieldKey;
-  };
-
-  const getFilterFieldLabel = (fieldKey: string) => {
-    const field = filterFields.find(f => f.key === fieldKey);
-    return field?.label || fieldKey;
-  };
-
-  const removeFilter = (index: number) => {
-    const newConditions = [...filterState.conditions];
-    newConditions.splice(index, 1);
-    onFilterStateChange({
-      ...filterState,
-      conditions: newConditions,
-      page: 1
-    });
-  };
+  const activeFilterCount = filterState.conditions.length + (filterState.search ? 1 : 0) + filterState.sort.length;
+  const currentSort = sortValue(filterState.sort);
+  const groups = CHECKBOX_FIELDS.map((key) => filterFields.find((f) => f.key === key)).filter(
+    (f): f is FilterField => Boolean(f)
+  );
 
   // Held as an element, not declared as a component. Declaring it as a component
   // here gave it a new function identity on every render, so React saw a new
   // type, tore down the whole sidebar and rebuilt it. The search input was
   // destroyed and re-created on the first keystroke, which dropped focus and
   // sent every character after it to the document body.
-  const sidebarContent = (
-    <div className="flex flex-col h-full">
-      <ScrollArea className="flex-1 px-4">
-        <div className="space-y-6 py-4">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold">Filters</h2>
-            {activeFilterCount > 0 && (
-              <Badge variant="secondary" className="text-xs">
-                {activeFilterCount} active
-              </Badge>
-            )}
-          </div>
+  const controls = (
+    <div className="space-y-6 py-4">
+      {!isMobile && <h2 className="text-lg font-semibold">Filters</h2>}
 
-          <Separator />
-
-          {/* Search */}
-          <div className="space-y-2">
-            <Label htmlFor={ids.search} className="text-sm font-medium">
-              Search
-            </Label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-              <Input
-                id={ids.search}
-                placeholder="Search shows..."
-                value={searchValue}
-                onChange={(e) => handleSearchChange(e.target.value)}
-                onKeyDown={handleSearchKeyDown}
-                className="pl-10 pr-10"
-              />
-              {searchValue && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={clearSearch}
-                  className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
-          </div>
-
-          <Separator />
-
-          {/* Common Filters (curated) */}
-          {(() => {
-            const hasDifficulty = filterFields.some(f => f.key === 'difficulty');
-            const hasFeatured = filterFields.some(f => f.key === 'featured');
-            const curatedActive = filterState.conditions.some(c => ['difficulty','featured'].includes(String(c.field)));
-
-            return (hasDifficulty || hasFeatured) ? (
-              <div className="space-y-6">
-                {hasDifficulty && (
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <Label className="text-sm font-medium">Difficulty</Label>
-                      {(() => {
-                        const difficultyField = filterFields.find(f => f.key === 'difficulty');
-                        return difficultyField?.description ? (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Info className="w-3 h-3 text-muted-foreground cursor-help" />
-                              </TooltipTrigger>
-                              <TooltipContent className="max-w-xs">
-                                <p className="text-xs">{difficultyField.description}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        ) : null;
-                      })()}
-                    </div>
-                    <div className="grid grid-cols-1 gap-2">
-                      {['Beginner','Intermediate','Advanced'].map((level) => {
-                        const checked = selectedDifficulty.includes(level);
-                        
-                        return (
-                          <div
-                            key={level}
-                            className={`flex items-center gap-3 text-sm rounded-md border px-3 py-2 transition-colors ${
-                              checked ? 'border-primary bg-primary/5 text-primary' : 'border-border'
-                            }`}
-                          >
-                            <Checkbox
-                              checked={checked}
-                              id={ids.difficulty(level)}
-                              onCheckedChange={() => handleDifficultyToggle(level)}
-                            />
-                            <label
-                              htmlFor={ids.difficulty(level)}
-                              className="flex-1 select-none cursor-pointer"
-                            >
-                              {level}
-                            </label>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {hasFeatured && (
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium">Featured</Label>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Only show featured</span>
-                      <Switch
-                        checked={isFeaturedOnly}
-                        onCheckedChange={handleFeaturedToggle}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {curatedActive && (
-                  <div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8"
-                      onClick={clearCuratedFilters}
-                    >
-                      Clear curated filters
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ) : null;
-          })()}
-
-          {/* Quick Filters (Presets) */}
-          {presets.length > 0 && (
-            <div className="space-y-2">
-              <Label className="text-sm font-medium">Quick Filters</Label>
-              <div className="flex flex-wrap gap-2">
-                {presets.map(preset => (
-                  <Badge
-                    key={preset.id}
-                    variant="outline"
-                    className="cursor-pointer hover:bg-primary hover:text-primary-foreground transition-colors"
-                    onClick={() => applyPreset(preset)}
-                  >
-                    {preset.name}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-          )}
-
-          <Separator />
-
-          {/* Sort */}
-          <div className="space-y-2">
-            <Label htmlFor={ids.sort} className="text-sm font-medium">
-              Sort By
-            </Label>
-            <Select
-              value={filterState.sort.length > 0 ? `${filterState.sort[0].field}-${filterState.sort[0].direction}` : ''}
-              onValueChange={(value) => {
-                if (value) {
-                  const [field, direction] = value.split('-');
-                  handleSortChange(field, direction as 'asc' | 'desc');
-                }
-              }}
+      {/* Search */}
+      <div className="space-y-2">
+        <Label htmlFor={ids.search} className="text-sm font-medium">
+          Search
+        </Label>
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" aria-hidden="true" />
+          <Input
+            id={ids.search}
+            type="search"
+            placeholder="Search shows..."
+            value={searchValue}
+            onChange={(e) => handleSearchChange(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            // 16px on phones so iOS does not zoom into the box.
+            className="pl-10 pr-10 text-base sm:text-sm"
+          />
+          {searchValue && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clearSearch}
+              aria-label="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
             >
-              <SelectTrigger id={ids.sort}>
-                <SelectValue placeholder="Select sort order...">
-                  {filterState.sort.length > 0 ? (
-                    <div className="flex items-center gap-2">
-                      {filterState.sort[0].direction === 'asc' ? (
-                        <SortAsc className="w-4 h-4" />
-                      ) : (
-                        <SortDesc className="w-4 h-4" />
-                      )}
-                      {getSortFieldLabel(filterState.sort[0].field)}
-                    </div>
-                  ) : (
-                    'Select sort order...'
-                  )}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                {filterFields
-                  .filter(field => {
-                    // Only include text, number, and date fields
-                    // Exclude price and displayOrder
-                    return ['text', 'number', 'date'].includes(field.type) && 
-                           !['price', 'displayOrder'].includes(field.key);
-                  })
-                  .map(field => {
-                    // Popularity only makes sense one way round.
-                    if (field.key === 'popularity') {
-                      return (
-                        <SelectItem key={field.key} value="popularity-desc">
-                          <div className="flex items-center gap-2">
-                            <SortDesc className="w-4 h-4" />
-                            Most popular
-                          </div>
-                        </SelectItem>
-                      );
-                    }
-                    // For number and date fields, use "Ascending/Descending"
-                    // For text fields, use "A-Z/Z-A"
-                    const isNumericOrDate = ['number', 'date'].includes(field.type);
-                    const ascLabel = isNumericOrDate ? 'Ascending' : 'A-Z';
-                    const descLabel = isNumericOrDate ? 'Descending' : 'Z-A';
-                    
-                    return (
-                      <div key={field.key}>
-                        <SelectItem value={`${field.key}-asc`}>
-                          <div className="flex items-center gap-2">
-                            <SortAsc className="w-4 h-4" />
-                            {field.label} ({ascLabel})
-                          </div>
-                        </SelectItem>
-                        <SelectItem value={`${field.key}-desc`}>
-                          <div className="flex items-center gap-2">
-                            <SortDesc className="w-4 h-4" />
-                            {field.label} ({descLabel})
-                          </div>
-                        </SelectItem>
-                      </div>
-                    );
-                  })}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Separator />
-
-          {/* Advanced Filters removed */}
-
-          {/* Active Filters */}
-          {(filterState.search || filterState.conditions.length > 0 || filterState.sort.length > 0) && (
-            <>
-              <Separator />
-              <div className="space-y-2">
-                <Label className="text-sm font-medium">Active Filters</Label>
-                <div className="flex flex-wrap gap-2">
-                  {filterState.search && (
-                    <Badge variant="secondary" className="flex items-center gap-1">
-                      Search: &quot;{filterState.search}&quot;
-                      <X 
-                        className="w-3 h-3 cursor-pointer hover:bg-muted rounded" 
-                        onClick={clearSearch}
-                      />
-                    </Badge>
-                  )}
-                  {filterState.conditions.map((condition, index) => {
-                    const displayValue = Array.isArray(condition.values) 
-                      ? condition.values.join(', ')
-                      : String(condition.value ?? '');
-                    return (
-                      <Badge key={index} variant="secondary" className="flex items-center gap-1">
-                        {getFilterFieldLabel(condition.field)} {condition.operator} {displayValue}
-                        <X 
-                          className="w-3 h-3 cursor-pointer hover:bg-muted rounded" 
-                          onClick={() => removeFilter(index)}
-                        />
-                      </Badge>
-                    );
-                  })}
-                  {filterState.sort.map((sort, index) => (
-                    <Badge key={index} variant="outline" className="flex items-center gap-1">
-                      Sort: {getSortFieldLabel(sort.field)} ({sort.direction})
-                      <X 
-                        className="w-3 h-3 cursor-pointer hover:bg-muted rounded" 
-                        onClick={() => onFilterStateChange({
-                          ...filterState,
-                          sort: filterState.sort.filter((_, i) => i !== index),
-                          page: 1
-                        })}
-                      />
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            </>
+              <X className="w-4 h-4" />
+            </Button>
           )}
+        </div>
+      </div>
 
-          {/* Results Summary */}
-          {countLabel !== undefined && (
-            <div className="text-sm text-muted-foreground">
-              {isPending ? 'Loading...' : countLabel}
+      {groups.map((field) => {
+        const values = field.enumValues ?? FALLBACK_VALUES[field.key] ?? [];
+        const selected = selectedFor(filterState.conditions, field.key);
+        return (
+          <fieldset key={field.key} className="space-y-3">
+            <legend className="text-sm font-medium">{field.label}</legend>
+            {field.key === 'difficulty' && (
+              <p className="text-xs text-muted-foreground -mt-1">Beginner is grade 1–2, Intermediate 3–4, Advanced 5+.</p>
+            )}
+            <div className="grid grid-cols-1 gap-2">
+              {values.map((value) => {
+                const checked = selected.includes(value);
+                return (
+                  <div
+                    key={value}
+                    className={`flex items-center gap-3 text-sm rounded-md border px-3 py-2 transition-colors ${
+                      checked ? 'border-primary bg-primary/10 font-medium text-foreground' : 'border-border'
+                    }`}
+                  >
+                    <Checkbox
+                      checked={checked}
+                      id={ids.option(field.key, value)}
+                      onCheckedChange={() => toggleOption(field.key, value)}
+                    />
+                    <label htmlFor={ids.option(field.key, value)} className="flex-1 select-none cursor-pointer">
+                      {optionLabel(field.key, value)}
+                    </label>
+                  </div>
+                );
+              })}
             </div>
-          )}
-        </div>
-      </ScrollArea>
+          </fieldset>
+        );
+      })}
 
-      {/* Clear All Button */}
-      {activeFilterCount > 0 && (
-        <div className="border-t p-4">
-          <Button variant="outline" className="w-full" onClick={clearAllFilters}>
-            <RotateCcw className="w-4 h-4 mr-2" />
-            Clear All Filters
-          </Button>
-        </div>
+      {/* Sort */}
+      <div className="space-y-2">
+        <Label htmlFor={ids.sort} className="text-sm font-medium">
+          Sort by
+        </Label>
+        <Select value={currentSort} onValueChange={handleSortChange}>
+          <SelectTrigger id={ids.sort}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sortOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {!isMobile && resultCount !== undefined && (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {isPending ? 'Loading...' : resultCount}
+        </p>
       )}
     </div>
   );
 
-  // Mobile: Render as Sheet
   if (isMobile) {
     return (
       <Sheet>
@@ -575,21 +240,39 @@ export function FilterSidebar({
             )}
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-full sm:w-[400px] p-0">
-          <SheetHeader className="px-4 pt-6 pb-4">
+        {/* No autofocus: focusing the search box would open the phone keyboard over the filters. */}
+        <SheetContent side="left" className="w-full sm:w-[400px] p-0 flex flex-col" onOpenAutoFocus={(e) => e.preventDefault()}>
+          <SheetHeader className="px-4 pt-6 pb-2">
             <SheetTitle>Filters</SheetTitle>
           </SheetHeader>
-          {sidebarContent}
+          <ScrollArea className="flex-1 px-4">{controls}</ScrollArea>
+          <div className="border-t p-4 flex gap-3">
+            {activeFilterCount > 0 && (
+              <Button variant="outline" className="flex-1" onClick={clearAllFilters}>
+                Clear all
+              </Button>
+            )}
+            <SheetClose asChild>
+              <Button className="flex-1">{isPending ? 'Loading...' : <>See {resultCount}</>}</Button>
+            </SheetClose>
+          </div>
         </SheetContent>
       </Sheet>
     );
   }
 
-  // Desktop: Render as fixed sidebar
+  // Desktop: sticks below the 66 px site header, so nothing slides under it.
   return (
-    <aside className="w-80 flex-shrink-0 border-r border-border bg-muted/30 sticky top-0 h-screen">
-      {sidebarContent}
+    <aside className="w-80 flex-shrink-0 border-r border-border bg-muted/30 sticky top-[66px] h-[calc(100vh-66px)] flex flex-col">
+      <ScrollArea className="flex-1 px-4">{controls}</ScrollArea>
+      {activeFilterCount > 0 && (
+        <div className="border-t p-4">
+          <Button variant="outline" className="w-full" onClick={clearAllFilters}>
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Clear all filters
+          </Button>
+        </div>
+      )}
     </aside>
   );
 }
-

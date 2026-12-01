@@ -35,7 +35,8 @@ export function CatalogPlayButton({ track, variant }: { track: AudioTrack; varia
       <button
         type="button"
         onClick={onClick}
-        className="shrink-0 w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center text-primary hover:bg-primary/20 transition-colors"
+        // Solid yellow with midnight icon: a yellow icon on a pale tint read at about 1.5:1.
+        className="shrink-0 w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={label}
       >
         {isThisPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}

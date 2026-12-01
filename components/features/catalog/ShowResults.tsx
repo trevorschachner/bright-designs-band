@@ -81,7 +81,7 @@ export function ShowResults({ items, prioritizeFirst }: { items: ShowCardItem[];
       </div>
 
       {viewMode === 'grid' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3 mb-8">
           {items.map((item, index) => (
             <ShowCard key={item.id} item={item} priority={prioritizeFirst && index === 0} />
           ))}

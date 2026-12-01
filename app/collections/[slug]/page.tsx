@@ -10,7 +10,8 @@ import { createBreadcrumbSchema, createFAQSchema, createCollectionPageSchema } f
 import { ShowCard } from "@/components/features/shows/ShowCard";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { contactHref } from "@/lib/contact-link";
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
 
@@ -85,71 +86,65 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   return (
     <div className="min-h-screen">
       <JsonLd data={schemas} />
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary/10 via-background to-primary/5 border-b border-border">
-        <div className="container mx-auto px-4 py-16 sm:py-24">
-          <div className="max-w-4xl mx-auto text-center">
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground mb-6">
-              <Link href="/shows" className="hover:text-primary transition-colors">
-                Shows
-              </Link>
-              <ChevronRight className="w-4 h-4" />
-              <span className="text-foreground font-medium">Collections</span>
-            </div>
-            
+      {/* Hero: short, so the first row of shows starts on the first screen. */}
+      <section className="border-b border-border bg-background">
+        <div className="container mx-auto px-4 py-8 sm:py-12">
+          <div className="max-w-3xl">
+            <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
+              <ol className="flex flex-wrap items-center gap-1.5">
+                <li>
+                  <Link href="/shows" className="underline-offset-4 hover:underline hover:text-foreground">Shows</Link>
+                </li>
+                <li aria-hidden="true"><ChevronRight className="w-4 h-4" /></li>
+                <li>
+                  <Link href="/collections" className="underline-offset-4 hover:underline hover:text-foreground">Collections</Link>
+                </li>
+                <li aria-hidden="true"><ChevronRight className="w-4 h-4" /></li>
+                <li aria-current="page" className="font-medium text-foreground">{collection.h1}</li>
+              </ol>
+            </nav>
+
             {/* Specific H1 for SEO */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight mb-6 text-brand-midnight">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight mb-4 text-brand-midnight">
               {collection.h1}
             </h1>
-            
-            <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
+
+            <p className="text-base sm:text-lg text-muted-foreground mb-6 leading-relaxed">
               {lede}
             </p>
 
-            <div className="flex justify-center gap-4">
-              <Button size="lg" asChild>
-                <Link href="/contact">
-                  Start Your Design
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Link>
+            <p className="text-sm text-foreground/80 mb-6">
+              Every show here is for sale as-is, as arrangements for a build-your-own show, or as the start of a partial
+              custom show. Pricing is quoted per program.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
+              <Button asChild>
+                <Link href={contactHref(`Collection: ${collection.h1}`)}>Ask about a show in this collection</Link>
               </Button>
-              <Button variant="outline" size="lg" asChild>
-                <Link href="/shows">
-                  Browse Full Catalog
-                </Link>
+              <Button variant="outline" asChild>
+                <Link href="/shows">See all shows</Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Customization Banner */}
-      <div className="bg-brand-midnight text-white py-4 border-y border-white/10">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-base sm:text-lg font-medium">
-            Every show here is for sale as-is, as arrangements for a build-your-own show, or as the start of a partial custom show. Pricing is quoted per program.
-          </p>
-        </div>
-      </div>
-
       {/* Show List */}
-      <section className="py-16 sm:py-20 bg-background">
+      <section className="py-8 sm:py-12 bg-background">
         <div className="container mx-auto px-4">
           {shows.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {shows.map((show) => (
                 <ShowCard key={show.id} item={show} />
               ))}
             </div>
           ) : (
             <div className="text-center py-12 bg-muted/30 rounded-xl border border-border">
-              <h3 className="text-xl font-bold mb-2">Coming Soon</h3>
-              <p className="text-muted-foreground mb-6">
-                We are currently curating shows for this specific collection. 
-                Browse our full catalog to see all available designs.
-              </p>
+              <h2 className="text-xl font-bold mb-2">No shows in this collection yet</h2>
+              <p className="text-muted-foreground mb-6">The full catalog has every show we have for sale.</p>
               <Button asChild>
-                <Link href="/shows">View All Shows</Link>
+                <Link href="/shows">See all shows</Link>
               </Button>
             </div>
           )}
