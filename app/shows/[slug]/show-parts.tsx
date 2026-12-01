@@ -31,24 +31,36 @@ const linkClass =
 /**
  * The show's parts as one numbered track list: each row plays in place
  * (through the site-wide player, which shows progress) and carries the
- * part's details, credits and links.
+ * part's details, credits and links (title and meta only when `compact`).
  */
-export function ShowParts({ parts, showTitle }: { parts: ShowPart[]; showTitle: string }) {
+export function ShowParts({
+  parts,
+  showTitle,
+  compact = false,
+  currentId,
+}: {
+  parts: ShowPart[]
+  showTitle: string
+  /** Title and meta only: for listing a show's parts on one part's page. */
+  compact?: boolean
+  /** The part whose page this is: marked, not linked. */
+  currentId?: number
+}) {
   const { play, toggle } = useAudioActions()
   const { track: loaded, playing } = useAudioState()
-  const queue = useMemo(
-    () => parts.flatMap((p) => (p.track ? [toPlayable(p.track, showTitle)] : [])),
-    [parts, showTitle],
-  )
+  const queue = useMemo(() => parts.flatMap((p) => (p.track ? [toPlayable(p.track, showTitle)] : [])), [parts, showTitle])
 
   return (
     <ol className="divide-y divide-border border-y border-border">
       {parts.map((part, index) => {
-        const item = part.track ? queue.find((q) => q.src === part.track!.url) ?? null : null
+        const item = part.track ? (queue.find((q) => q.src === part.track!.url) ?? null) : null
         const isLoaded = item !== null && loaded?.src === item.src
         const isPlaying = isLoaded && playing
         return (
-          <li key={part.id} className={cn('flex gap-3 py-4 sm:gap-4', isLoaded && 'bg-primary/10 -mx-3 px-3 sm:-mx-4 sm:px-4')}>
+          <li
+            key={part.id}
+            className={cn('flex gap-3 sm:gap-4', compact ? 'py-3 items-center' : 'py-4', isLoaded && 'bg-primary/10 -mx-3 px-3 sm:-mx-4 sm:px-4')}
+          >
             {item ? (
               <button
                 type="button"
@@ -59,27 +71,43 @@ export function ShowParts({ parts, showTitle }: { parts: ShowPart[]; showTitle: 
                 {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 ml-0.5 fill-current" />}
               </button>
             ) : (
-              <span aria-hidden="true" className="shrink-0 w-11 h-11 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-semibold tabular-nums">
+              <span
+                aria-hidden="true"
+                className="shrink-0 w-11 h-11 rounded-full bg-muted text-muted-foreground flex items-center justify-center text-sm font-semibold tabular-nums"
+              >
                 {index + 1}
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-heading font-bold leading-snug text-foreground">
+              <h3 className={cn(compact ? 'text-base' : 'text-lg', 'font-heading font-bold leading-snug text-foreground')}>
                 {item && <span className="mr-2 font-normal text-muted-foreground tabular-nums">{index + 1}</span>}
-                <Link href={`/arrangements/${part.slug}`} className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm">
-                  {part.title}
-                </Link>
+                {part.id === currentId ? (
+                  <span aria-current="page">
+                    {part.title} <span className="text-sm font-normal text-muted-foreground">(this page)</span>
+                  </span>
+                ) : (
+                  <Link
+                    href={`/arrangements/${part.slug}`}
+                    className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                  >
+                    {part.title}
+                  </Link>
+                )}
               </h3>
               {part.meta && <p className="mt-0.5 text-sm text-muted-foreground">{part.meta}</p>}
-              {part.credits && <p className="mt-0.5 text-sm text-muted-foreground">{part.credits}</p>}
-              <SourcePieces part={part} pieces={part.pieces} className="mt-1" />
-              {part.description && (
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground max-w-prose">{part.description}</p>
+              {!compact && part.credits && <p className="mt-0.5 text-sm text-muted-foreground">{part.credits}</p>}
+              {!compact && <SourcePieces part={part} pieces={part.pieces} className="mt-1" />}
+              {!compact && part.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground max-w-prose">{part.description}</p>}
+              {!compact && (
+                <div className="mt-1 flex flex-wrap gap-x-5">
+                  <Link href={arrangementContactHref(part.title)} className={linkClass}>
+                    Ask about this arrangement
+                  </Link>
+                  <Link href={contactHref(`Score: ${part.title}`)} className={linkClass}>
+                    Ask for the score
+                  </Link>
+                </div>
               )}
-              <div className="mt-1 flex flex-wrap gap-x-5">
-                <Link href={arrangementContactHref(part.title)} className={linkClass}>Ask about this arrangement</Link>
-                <Link href={contactHref(`Score: ${part.title}`)} className={linkClass}>Ask for the score</Link>
-              </div>
             </div>
           </li>
         )

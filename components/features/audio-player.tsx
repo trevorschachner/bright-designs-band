@@ -121,7 +121,7 @@ export function PlayQueueButton({ tracks, showTitle, label, className, variant =
       onClick={() => (isMine ? toggle() : play(queue[0], queue))}
     >
       {isPlaying ? <Pause className="w-4 h-4 mr-2 fill-current" aria-hidden="true" /> : <Play className="w-4 h-4 mr-2 fill-current" aria-hidden="true" />}
-      {isPlaying ? "Pause" : isMine ? "Resume" : label}
+      {isPlaying ? "Pause" : label}
     </Button>
   )
 }
