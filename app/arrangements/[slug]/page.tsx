@@ -12,7 +12,7 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb"
 import Link from "next/link"
-import { AudioPlayerComponent, audioPlayerStyles } from "@/components/features/audio-player"
+import { AudioPlayerComponent } from "@/components/features/audio-player"
 import { getArrangementBySlug, getArrangementSlugById } from "@/lib/services/arrangements"
 import { SourcePieces } from '@/components/features/source-pieces'
 import type { Metadata } from 'next'
@@ -122,7 +122,6 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
 
   return (
     <div className="min-h-screen bg-background">
-      <style dangerouslySetInnerHTML={{ __html: audioPlayerStyles }} />
       <JsonLd data={[breadcrumbSchema, compositionSchema]} />
 
       <div className="container mx-auto px-4 py-8">
