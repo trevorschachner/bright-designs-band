@@ -4,6 +4,7 @@ import {
   barsByStartStop,
   fillTemplate,
   firstSentences,
+  quoteSentences,
   parseInline,
   splitHighlight,
   spansWholeLine,
@@ -29,6 +30,8 @@ describe('services display helpers', () => {
     expect(firstSentences(t, 2)).toBe('One thing! Two things.');
     expect(firstSentences(t, 9)).toBe(t);
     expect(firstSentences('no stop at all', 1)).toBe('no stop at all');
+    expect(quoteSentences(t, 2, 1)).toBe('Three?');
+    expect(quoteSentences(t, 3, 5)).toBe('Four.');
   });
 
   it('splits around a highlight, or returns null', () => {
@@ -76,7 +79,7 @@ describe('services content', () => {
     for (const q of copy.testimonials.quotes) {
       const t = testimonials.find((x) => x.author === q.author);
       expect(t, q.author).toBeDefined();
-      expect(firstSentences(t!.content, q.sentences)).toContain(q.highlight);
+      expect(quoteSentences(t!.content, q.from ?? 0, q.sentences)).toContain(q.highlight);
     }
   });
 

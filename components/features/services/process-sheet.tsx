@@ -35,7 +35,7 @@ export function ProcessSheet({ process }: { process: ServicesContent["process"] 
               </th>
               <td className={`${cell} text-base max-md:mt-1.5 max-md:block`}>{step.what}</td>
               <td className={`${cell} text-[15px] md:w-[32%] md:text-base max-md:mt-1.5 max-md:block ${MUTED}`}>
-                <span className="font-semibold text-brand-midnight md:hidden">{process.getPrefix}</span>
+                <span className="mb-0.5 block font-semibold text-brand-midnight md:hidden">{process.getPrefix}</span>
                 <Rich text={step.get} linkClassName="font-medium text-brand-midnight underline underline-offset-[3px]" />
               </td>
             </tr>
@@ -43,7 +43,7 @@ export function ProcessSheet({ process }: { process: ServicesContent["process"] 
         </tbody>
       </table>
       <div className="flex flex-wrap justify-between gap-x-6 gap-y-3 border-t-2 border-brand-midnight px-5 py-4 text-base md:px-6">
-        <span>{process.footer.question}</span>
+        <span>{process.footer.label}</span>
         <span>
           {process.footer.links.map((link, i) => (
             <span key={link.href}>

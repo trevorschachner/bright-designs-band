@@ -5,7 +5,7 @@ import Link from "next/link"
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import { servicesContent as copy, type ServiceRow } from "@/lib/content/services"
 import { testimonials } from "@/lib/data/testimonials"
-import { firstSentences, splitHighlight } from "@/lib/services-display"
+import { quoteSentences, splitHighlight } from "@/lib/services-display"
 import { DrillTile } from "@/components/features/services/drill-diagram"
 import { InboxPacket } from "@/components/features/services/inbox-packet"
 import { PosterWall } from "@/components/features/services/poster-wall"
@@ -36,7 +36,7 @@ const GRID_LINES = {
   backgroundImage: "linear-gradient(#EEF0F5 1px, transparent 1px), linear-gradient(90deg, #EEF0F5 1px, transparent 1px)",
 }
 
-/** "What we write" / "How we write it" labels: visible when the row stacks, screen-reader only in the wide table. */
+/** "What you get" / "How we work" labels: visible when the row stacks, screen-reader only in the wide table. */
 function RowLabel({ children }: { children: string }) {
   return <span className={`mb-1.5 block font-heading text-sm font-medium min-[1100px]:sr-only ${MUTED}`}>{children}</span>
 }
@@ -94,7 +94,7 @@ function ServiceRowItem({ row }: { row: ServiceRow }) {
 function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }) {
   const t = testimonials.find((x) => x.author === choice.author)
   if (!t) return null
-  const text = firstSentences(t.content, choice.sentences)
+  const text = quoteSentences(t.content, choice.from ?? 0, choice.sentences)
   const parts = splitHighlight(text, choice.highlight)
   return (
     <figure>

@@ -25,9 +25,14 @@ export function parseInline(text: string): InlinePart[] {
 
 /** The first `n` sentences of a quote, each ending at ".", "!" or "?" before a space or the end. */
 export function firstSentences(text: string, n: number): string {
+  return quoteSentences(text, 0, n);
+}
+
+/** `n` sentences of a quote starting at sentence `from` (0-based). Returns the whole text when it has no sentence breaks. */
+export function quoteSentences(text: string, from: number, n: number): string {
   const sentences = text.match(/[^.!?]*[.!?]+(?=\s|$)/g);
   if (!sentences || n <= 0) return text;
-  return sentences.slice(0, n).join('').trim();
+  return sentences.slice(Math.max(0, from), Math.max(0, from) + n).join('').trim();
 }
 
 /** Splits text around the first occurrence of `highlight`; null when it isn't there. */
