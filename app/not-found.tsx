@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 
 export const metadata: Metadata = {
-  title: 'Page not found',
+  title: 'Page not found | Bright Designs',
   robots: { index: false, follow: true },
 }
 
