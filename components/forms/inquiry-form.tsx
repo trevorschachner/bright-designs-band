@@ -407,7 +407,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...
               </span>
             ) : (
-              "Send inquiry"
+              "Submit inquiry"
             )}
           </Button>
           <p className="mt-3 text-center text-sm text-muted-foreground">
