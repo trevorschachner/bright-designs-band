@@ -210,6 +210,21 @@ describe('AudioProvider', () => {
     expect(state()).toMatchObject({ time: 12.5, duration: 180 });
   });
 
+  // Safari's currentTime keeps advancing between reads during playback, where
+  // Chrome holds it steady within a task. React reads a store snapshot more than
+  // once per render; a value that differs every read made it re-render forever
+  // (React error #185, iOS and macOS Safari only).
+  it('survives a clock that advances on every read, as Safari\'s does', () => {
+    render(<AudioProvider><Probe /></AudioProvider>);
+    act(() => api.play(intro));
+    const el = audioEl();
+    vi.spyOn(HTMLMediaElement.prototype, 'currentTime', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return (stateOf(this).time += 0.001);
+    });
+    expect(() => act(() => { el.dispatchEvent(new Event('timeupdate')); })).not.toThrow();
+    expect(state().time).toBeGreaterThan(0);
+  });
+
   it('plays the next track in the queue when one ends', () => {
     render(<AudioProvider><Probe /></AudioProvider>);
     act(() => api.play(intro, [intro, ballad]));
