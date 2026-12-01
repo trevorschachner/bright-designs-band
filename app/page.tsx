@@ -53,7 +53,7 @@ export default async function HomePage() {
       <PageHero
         title={<>Student centered <span className="text-brand-sky-deep">marching band design.</span></>}
         subtitle={
-          "We design marching band shows that help students shine, for bands in every competitive circuit."
+          "We design marching band shows that help students shine. More than 100 shows performed nationwide, in every competitive circuit."
         }
       >
         <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto">
