@@ -1,13 +1,21 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Mail } from "lucide-react"
+import { Mail, Youtube, Instagram, Facebook, Linkedin } from "lucide-react"
 import Image from "next/image"
-import type { NavigationItem, FooterGroup } from "@/config/site"
+import type { FooterGroup } from "@/config/site"
+import { SOCIAL_PROFILES } from "@/lib/seo/social"
 
 type SiteFooterProps = {
   footer?: { groups: FooterGroup[]; copyright?: string }
-  social?: NavigationItem[]
 }
+
+// Official profiles live in lib/seo/social.ts; an empty URL there means no icon here.
+const SOCIAL_ICONS = [
+	{ key: "youtube", name: "YouTube", Icon: Youtube },
+	{ key: "instagram", name: "Instagram", Icon: Instagram },
+	{ key: "facebook", name: "Facebook", Icon: Facebook },
+	{ key: "linkedin", name: "LinkedIn", Icon: Linkedin },
+] as const
 
 const linkClass =
 	"inline-block py-2 text-sm text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -66,9 +74,26 @@ export function SiteFooter({ footer }: SiteFooterProps) {
 							<Link href="/terms" className={linkClass}>Terms of Use</Link>
 						</nav>
 					</div>
-					<p className="text-xs text-muted-foreground">
-						© {new Date().getFullYear()} Bright Designs LLC
-					</p>
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+						<ul className="-ml-2.5 flex items-center sm:ml-0" aria-label="Social media">
+							{SOCIAL_ICONS.filter(({ key }) => SOCIAL_PROFILES[key].trim()).map(({ key, name, Icon }) => (
+								<li key={key}>
+									<a
+										href={SOCIAL_PROFILES[key]}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={`Bright Designs on ${name}`}
+										className="flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									>
+										<Icon className="h-5 w-5" aria-hidden="true" strokeWidth={1.75} />
+									</a>
+								</li>
+							))}
+						</ul>
+						<p className="text-xs text-muted-foreground">
+							© {new Date().getFullYear()} Bright Designs LLC
+						</p>
+					</div>
 				</div>
 			</div>
 		</footer>

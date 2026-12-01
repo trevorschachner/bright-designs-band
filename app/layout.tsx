@@ -5,7 +5,7 @@ import "./globals.css"
 import { SiteHeader } from "@/components/layout/site-header"
 import { SiteFooter } from "@/components/layout/site-footer"
 import { CTASection } from "@/components/layout/cta-section"
-import { brand, navigation, resources, ctas, footer, social } from "@/config/site"
+import { brand, navigation, resources, ctas, footer } from "@/config/site"
 import { generateMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
 import { JsonLd } from "@/components/features/seo/JsonLd"
 import { organizationSchema, localBusinessSchema } from "@/lib/seo/structured-data"
@@ -71,7 +71,7 @@ export default function RootLayout({
           <SiteHeader brand={brand} navigation={navigation} resources={resources} ctas={ctas} />
           <main id="main" tabIndex={-1} className="focus:outline-none">{children}</main>
           <CTASection />
-          <SiteFooter footer={footer} social={social} />
+          <SiteFooter footer={footer} />
           <GlobalAudioPlayerBar />
         </AudioProvider>
         <Toaster />

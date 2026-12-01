@@ -28,7 +28,6 @@ export interface SiteConfig {
     groups: FooterGroup[]
     copyright?: string
   }
-  social?: NavigationItem[]
 }
 
 export const siteConfig: SiteConfig = {
@@ -77,11 +76,6 @@ export const siteConfig: SiteConfig = {
     ],
     copyright: `© ${new Date().getFullYear()} Bright Designs LLC`,
   },
-  social: [
-    { label: "Instagram", href: "https://instagram.com/brightdesignsband" },
-    { label: "Facebook", href: "https://facebook.com/brightdesignsband" },
-    // { label: "Twitter", href: "https://twitter.com/brightdesigns" },
-  ],
 }
 
 // Export individual properties for backward compatibility
@@ -90,6 +84,5 @@ export const navigation = siteConfig.navigation
 export const resources = siteConfig.resources
 export const ctas = siteConfig.ctas
 export const footer = siteConfig.footer
-export const social = siteConfig.social
 
 
