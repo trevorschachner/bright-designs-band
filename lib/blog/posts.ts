@@ -29,10 +29,10 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       'A comprehensive guide for band directors on selecting the right custom show designer — avoid ghosting, missed deadlines, and unplayable parts.',
     excerpt:
-      'Choosing a design team is the single most important decision you make for your competitive season. The right partner elevates your students and makes your life easier.',
+      'Choosing a design team is one of the biggest decisions you make for your competitive season. Here is what to look for, and what to avoid.',
     author: 'Bright Designs',
     datePublished: '2024-11-01',
-    dateModified: '2025-01-15',
+    dateModified: '2026-12-01',
     category: 'guide',
     tags: ['band director', 'show design', 'BOA', 'tips', 'reliability'],
     readingTime: 6,
@@ -48,7 +48,7 @@ export const BLOG_POSTS: BlogPost[] = [
       'Real results from real programs — from 14th place to State Medalist, and from regional to national-caliber competition.',
     author: 'Bright Designs',
     datePublished: '2024-10-01',
-    dateModified: '2025-01-15',
+    dateModified: '2026-12-01',
     category: 'case-study',
     tags: ['case study', 'success stories', 'BOA', 'state finalist', 'South Carolina', 'Georgia'],
     readingTime: 4,
@@ -66,10 +66,10 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'How strategic show design helped Travelers Rest High School become a consistent State Medalist and BOA Regional Finalist.',
     excerpt:
-      'Competing in South Carolina\'s fierce AAA classification, the band was stuck around 14th place at Upper State — just missing finals. We built them a ladder.',
+      'Competing in South Carolina\'s AAA classification, the band was stuck around 14th place at Upper State — just missing finals.',
     author: 'Bright Designs',
     datePublished: '2024-10-01',
-    dateModified: '2025-01-15',
+    dateModified: '2026-12-01',
     category: 'case-study',
     tags: ['case study', 'Travelers Rest', 'South Carolina', 'state medalist', 'BOA regional'],
     readingTime: 5,
@@ -87,7 +87,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       'Dorman fields one of the largest ensembles in South Carolina. While size is an advantage for volume, it presents significant design hurdles.',
     author: 'Bright Designs',
     datePublished: '2024-10-05',
-    dateModified: '2025-01-15',
+    dateModified: '2026-12-01',
     category: 'case-study',
     tags: ['case study', 'Dorman', 'South Carolina', 'SCBDA 5A', 'state finalist'],
     readingTime: 5,
@@ -102,10 +102,10 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'Custom wind and percussion arrangements tailored for Alpharetta High School\'s specific section strengths and BOA competition.',
     excerpt:
-      'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country. Clean isn\'t enough. You need to be artistically sophisticated.',
+      'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country.',
     author: 'Bright Designs',
     datePublished: '2024-10-10',
-    dateModified: '2025-01-15',
+    dateModified: '2026-12-01',
     category: 'case-study',
     tags: ['case study', 'Alpharetta', 'Georgia', 'BOA', 'BOA finalist', 'Atlanta'],
     readingTime: 5,

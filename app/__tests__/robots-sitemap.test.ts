@@ -75,6 +75,6 @@ describe('sitemap', () => {
   it('carries lastModified where known', async () => {
     const entries = await sitemap()
     expect(entries.find((e) => e.url.endsWith('/shows/true-north'))?.lastModified).toBe('2026-09-01T00:00:00.000Z')
-    expect(entries.find((e) => e.url.endsWith('/blog/how-to-choose-a-designer'))?.lastModified).toBe('2025-01-15')
+    expect(entries.find((e) => e.url.endsWith('/blog/how-to-choose-a-designer'))?.lastModified).toBe('2026-12-01')
   })
 })

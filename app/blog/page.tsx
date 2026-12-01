@@ -1,18 +1,12 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, Clock, BookOpen, Trophy } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import PageHero from '@/components/layout/page-hero'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import {
   BLOG_POSTS,
   CASE_STUDIES,
-  CATEGORY_COLORS,
-  CATEGORY_LABELS,
   formatDate,
-  type BlogPost,
 } from '@/lib/blog/posts'
 import { absoluteUrl, createBreadcrumbSchema } from '@/lib/seo/structured-data'
 
@@ -67,37 +61,23 @@ const breadcrumbSchema = createBreadcrumbSchema([
   { name: 'Blog', url: '/blog' },
 ])
 
-const featuredPost = BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0]
-const otherPosts = BLOG_POSTS.filter((p) => p.slug !== featuredPost.slug)
+// Guides are listed once; the case-study overview post is the same content as
+// the case-study list below, so it is not repeated here.
+const articles = BLOG_POSTS.filter((p) => p.category !== 'case-study')
 
-function PostCard({ post }: { post: BlogPost }) {
+function PostRow({ title, href, date, excerpt, meta }: { title: string; href: string; date?: string; excerpt: string; meta?: string }) {
   return (
-    <Link href={post.href} className="group block h-full">
-      <Card className="flex flex-col h-full hover:shadow-lg transition-all duration-300 border-t-4 border-t-brand-electric group-hover:-translate-y-1">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2 mb-3">
-            <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${CATEGORY_COLORS[post.category]}`}>
-              {CATEGORY_LABELS[post.category]}
-            </span>
-            <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <Clock className="w-3 h-3" /> {post.readingTime} min read
-            </span>
-          </div>
-          <CardTitle className="line-clamp-2 group-hover:text-brand-electric transition-colors leading-snug">
-            {post.title}
-          </CardTitle>
-          <CardDescription className="text-xs">{formatDate(post.datePublished)}</CardDescription>
-        </CardHeader>
-        <CardContent className="flex-1">
-          <p className="text-sm text-muted-foreground line-clamp-3">{post.excerpt}</p>
-        </CardContent>
-        <CardFooter>
-          <span className="text-brand-electric font-medium text-sm flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
-            Read Article <ArrowRight className="w-4 h-4" />
-          </span>
-        </CardFooter>
-      </Card>
-    </Link>
+    <li className="py-6">
+      <Link href={href} className="group block">
+        <h3 className="text-xl font-heading font-semibold text-foreground group-hover:underline underline-offset-4">
+          {title}
+        </h3>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {[meta, date && formatDate(date)].filter(Boolean).join(' · ')}
+        </p>
+        <p className="mt-2 text-base leading-relaxed text-muted-foreground">{excerpt}</p>
+      </Link>
+    </li>
   )
 }
 
@@ -109,100 +89,47 @@ export default function BlogIndexPage() {
 
       <PageHero
         title="The Blog"
-        subtitle="Insights, guides, and success stories for directors who want their programs to compete at the highest level."
+        subtitle="What we've learned writing shows for band directors, and the bands we've written for."
       />
 
-      <div className="plus-container py-16 sm:py-20">
-        {/* Featured post */}
-        <section aria-label="Featured article" className="mb-16">
-          <Link href={featuredPost.href} className="group block">
-            <div className="relative overflow-hidden rounded-2xl border bg-card shadow-sm hover:shadow-xl transition-all duration-300 group-hover:-translate-y-0.5">
-              <div className="grid md:grid-cols-2 gap-0">
-                {/* Image placeholder */}
-                <div className="relative h-64 md:h-full bg-gradient-to-br from-brand-midnight to-brand-electric/80 flex items-center justify-center min-h-[280px]">
-                  <div className="text-white/20 text-8xl font-bold font-heading select-none">BD</div>
-                  <div className="absolute inset-0 bg-brand-midnight/40" />
-                </div>
+      <div className="plus-container py-12 sm:py-16">
+        <div className="mx-auto max-w-3xl">
+          <section aria-labelledby="articles-heading" className="mb-12">
+            <h2 id="articles-heading" className="plus-h3 mb-2">Articles</h2>
+            <ul className="divide-y border-y">
+              {articles.map((post) => (
+                <PostRow
+                  key={post.slug}
+                  title={post.title}
+                  href={post.href}
+                  date={post.datePublished}
+                  meta={`${post.readingTime} min read`}
+                  excerpt={post.excerpt}
+                />
+              ))}
+            </ul>
+          </section>
 
-                {/* Content */}
-                <div className="p-8 md:p-10 flex flex-col justify-center">
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[featuredPost.category]}`}>
-                      Featured · {CATEGORY_LABELS[featuredPost.category]}
-                    </span>
-                    <span className="text-xs text-muted-foreground flex items-center gap-1">
-                      <Clock className="w-3 h-3" /> {featuredPost.readingTime} min read
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-heading font-bold tracking-tight text-foreground mb-4 group-hover:text-brand-electric transition-colors">
-                    {featuredPost.title}
-                  </h2>
-
-                  <p className="text-muted-foreground leading-relaxed mb-6">{featuredPost.excerpt}</p>
-
-                  <div className="flex items-center justify-between">
-                    <time className="text-sm text-muted-foreground" dateTime={featuredPost.datePublished}>
-                      {formatDate(featuredPost.datePublished)}
-                    </time>
-                    <span className="text-brand-electric font-semibold text-sm flex items-center gap-1.5 group-hover:gap-3 transition-all">
-                      Read the guide <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </Link>
-        </section>
-
-        {/* All articles grid */}
-        <section aria-label="All articles">
-          <h2 className="plus-h3 mb-8">All Articles</h2>
-
-          <div className="plus-grid-3 mb-16">
-            {otherPosts.map((post) => (
-              <PostCard key={post.slug} post={post} />
-            ))}
-            {featuredPost && <PostCard post={featuredPost} />}
-          </div>
-        </section>
-
-        {/* Case Studies spotlight */}
-        <section aria-label="Case studies" className="border-t pt-16">
-          <div className="flex items-center gap-3 mb-8">
-            <Trophy className="w-6 h-6 text-brand-electric" />
-            <h2 className="plus-h3">Success Stories</h2>
-          </div>
-
-          <div className="plus-grid-3">
-            {CASE_STUDIES.map((study) => (
-              <Link key={study.slug} href={study.href} className="group block h-full">
-                <Card className="h-full hover:shadow-lg transition-all duration-300 group-hover:-translate-y-1 border-t-4 border-t-brand-midnight">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Badge variant="secondary" className="text-xs">
-                        <Trophy className="w-3 h-3 mr-1 text-brand-electric" />
-                        {study.badge}
-                      </Badge>
-                    </div>
-                    <CardTitle className="group-hover:text-brand-electric transition-colors text-base leading-snug">
-                      {study.school}
-                    </CardTitle>
-                    <CardDescription className="text-xs">{study.location}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex-1">
-                    <p className="text-sm text-muted-foreground line-clamp-3">{study.excerpt}</p>
-                  </CardContent>
-                  <CardFooter>
-                    <span className="text-brand-electric font-medium text-sm flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
-                      Read case study <ArrowRight className="w-4 h-4" />
-                    </span>
-                  </CardFooter>
-                </Card>
+          <section aria-labelledby="case-studies-heading">
+            <h2 id="case-studies-heading" className="plus-h3 mb-2">Case studies</h2>
+            <ul className="divide-y border-y">
+              {CASE_STUDIES.map((study) => (
+                <PostRow
+                  key={study.slug}
+                  title={study.school}
+                  href={study.href}
+                  meta={`${study.location} · ${study.badge}`}
+                  excerpt={study.excerpt}
+                />
+              ))}
+            </ul>
+            <p className="mt-6">
+              <Link href="/blog/case-studies" className="text-foreground font-medium underline underline-offset-4">
+                All case studies
               </Link>
-            ))}
-          </div>
-        </section>
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   )

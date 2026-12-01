@@ -1,7 +1,6 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ChevronRight, Check, Layers, Users, Star, Music, Award, Quote, Trophy, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -44,7 +43,7 @@ function TravelersRestContent() {
       <h2>The Context</h2>
       <p>
         Travelers Rest High School (TR) had a passionate student base and dedicated staff, but they were stuck in a
-        competitive plateau. Competing in South Carolina&apos;s fierce AAA and AAAA classifications, the band was
+        competitive plateau. Competing in South Carolina&apos;s AAA and AAAA classifications, the band was
         consistently finishing around 14th place at Upper State—just missing the cutoff for State Finals.
       </p>
       <p>
@@ -52,26 +51,25 @@ function TravelersRestContent() {
         designs were often &quot;too safe&quot; to be competitive or &quot;too difficult&quot; to be clean.
       </p>
 
-      <div className="my-12 p-8 bg-muted rounded-xl border-l-4 border-brand-electric not-prose">
-        <Quote className="w-8 h-8 text-brand-electric mb-4 opacity-50" />
-        <p className="text-xl font-medium italic text-muted-foreground mb-4">
+      <figure className="my-12 p-8 bg-muted rounded-xl not-prose">
+        <Quote className="w-8 h-8 text-brand-midnight mb-4 opacity-50" aria-hidden="true" />
+        <blockquote className="text-xl font-medium italic text-foreground/80 mb-4">
           &quot;We needed a change. We needed a design team that understood where we were and, more importantly, where
           we wanted to go. Bright Designs didn&apos;t just write us a show; they built us a ladder.&quot;
-        </p>
-        <div className="font-bold text-brand-midnight">– Ryan Wilhite, Former Director of Bands</div>
-      </div>
+        </blockquote>
+        <figcaption className="font-bold text-brand-midnight">– Ryan Wilhite, Former Director of Bands</figcaption>
+      </figure>
 
       <h2>The Strategy: &quot;Maximize GE&quot;</h2>
       <p>
-        To jump from 14th place to the Top 3, we couldn&apos;t just be &quot;better.&quot; We had to be{' '}
-        <strong>smarter</strong>. As <strong>Program Coordinators</strong> and <strong>Music Designers</strong>, Bright
+        To move up from 14th, the show itself had to change. As <strong>Program Coordinators</strong> and <strong>Music Designers</strong>, Bright
         Designs partnered with TR&apos;s staff to implement a comprehensive strategy.
       </p>
 
       <h3>1. Program Coordination: The Vision</h3>
       <p>
         We worked to align every element of the production—music, visual, and props—under a single, cohesive vision.
-        With a mid-sized ensemble, &quot;looking small&quot; is a death sentence on the score sheets. We coordinated
+        With a mid-sized ensemble, &quot;looking small&quot; costs points on the score sheets. We coordinated
         with the visual team to ensure:
       </p>
       <ul>
@@ -96,15 +94,14 @@ function TravelersRestContent() {
 
       <h2>The Outcome</h2>
       <p>
-        The results were historic for the program. In the first year of our partnership, Travelers Rest didn&apos;t
-        just make finals—they skyrocketed up the rankings.
+        In the first year of our partnership, Travelers Rest made State Finals, and they kept moving up from there.
       </p>
       <ul>
         <li><strong>State Finals:</strong> TR became a consistent State Medalist (Top 3), earning multiple caption awards for Visual Performance and General Effect.</li>
         <li><strong>Regional Success:</strong> The success translated to the national stage, with the band becoming a frequent <strong>BOA Regional Finalist</strong>, competing against some of the best programs in the Southeast.</li>
       </ul>
       <p>
-        Most importantly, the culture of the program shifted. The students now <em>expect</em> excellence because they
+        The culture of the program shifted too. The students now <em>expect</em> excellence because they
         know their show gives them the opportunity to achieve it.
       </p>
     </div>
@@ -139,18 +136,18 @@ function DormanContent() {
 
       <div className="grid md:grid-cols-2 gap-8 my-12 not-prose">
         <div className="bg-muted p-6 rounded-xl">
-          <Layers className="w-8 h-8 text-brand-electric mb-4" />
+          <Layers className="w-8 h-8 text-brand-midnight mb-4" aria-hidden="true" />
           <h3 className="text-xl font-bold mb-2">Music Design: Orchestration</h3>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-base leading-relaxed">
             We scored the winds to ensure the melody always cuts through. By using &quot;pyramid balance&quot; in the
             writing itself, we ensure the low brass provides a massive, warm foundation without obscuring the woodwind
             flourishes.
           </p>
         </div>
         <div className="bg-muted p-6 rounded-xl">
-          <Users className="w-8 h-8 text-brand-electric mb-4" />
+          <Users className="w-8 h-8 text-brand-midnight mb-4" aria-hidden="true" />
           <h3 className="text-xl font-bold mb-2">Program Coordination: Visual Scope</h3>
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-base leading-relaxed">
             Working with the drill writer, we coordinated a visual package that utilized the full field. We ensured
             large-scale forms allowed the sheer mass of the band to be a &quot;wow&quot; factor while using staging to
             hide transitions and maintain flow.
@@ -167,10 +164,9 @@ function DormanContent() {
 
       <h2>The Outcome</h2>
       <p>
-        Dorman continues to be a perennial <strong>State Finalist</strong> and a dominant force in SCBDA 5A
-        competition. Their productions are renowned for their massive, wall-of-sound impact and visual grandeur. Year
-        after year, judges comment on the &quot;professionalism&quot; and &quot;maturity&quot; of the
-        ensemble&apos;s sound—a direct result of design that prioritizes clarity and tone quality.
+        Dorman continues to be a perennial <strong>State Finalist</strong> in SCBDA 5A. Judges regularly comment on
+        the &quot;professionalism&quot; and &quot;maturity&quot; of the ensemble&apos;s sound, which is what
+        writing for clarity and tone quality is for.
       </p>
     </div>
   )
@@ -199,7 +195,7 @@ function AlpharettaContent() {
       <h2>The Solution: Custom Tailoring</h2>
       <p>
         As <strong>Program Coordinators</strong> and <strong>Music Designers</strong>, Bright Designs delivered a
-        fully custom package designed to exploit the band&apos;s specific strengths.
+        fully custom package written around the band&apos;s specific strengths.
       </p>
 
       <div className="my-10 space-y-6 not-prose">
@@ -212,7 +208,7 @@ function AlpharettaContent() {
           {
             Icon: Music,
             title: 'Sonic Depth',
-            body: "The arrangements utilized extended harmonies and varied textures. Instead of just \"loud,\" we explored the full dynamic range, creating moments of silence and intimacy that drew the audience in before hitting them with the full ensemble impact.",
+            body: "The arrangements utilized extended harmonies and varied textures. Instead of just \"loud,\" we explored the full dynamic range, with quiet, intimate moments that drew the audience in before the full ensemble came back in.",
           },
           {
             Icon: Award,
@@ -225,8 +221,8 @@ function AlpharettaContent() {
               <Icon className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-xl font-bold mb-1">{title}</h4>
-              <p className="text-muted-foreground text-sm">{body}</p>
+              <h3 className="text-xl font-bold mb-1">{title}</h3>
+              <p className="text-muted-foreground text-base leading-relaxed">{body}</p>
             </div>
           </div>
         ))}
@@ -234,10 +230,8 @@ function AlpharettaContent() {
 
       <h2>The Outcome</h2>
       <p>
-        Alpharetta has solidified its reputation as a sophisticated, high-achieving program. They are a consistent{' '}
-        <strong>BOA Regional Finalist</strong>, earning high praise specifically for General Effect and Music
-        Performance. The custom design allows them to compete toe-to-toe with the largest programs in the Southeast by
-        being smarter, clearer, and more musical.
+        Alpharetta is a consistent <strong>BOA Regional Finalist</strong>, with judges singling out General Effect
+        and Music Performance.
       </p>
     </div>
   )
@@ -249,24 +243,6 @@ const CONTENT_MAP: Record<string, () => React.JSX.Element> = {
   alpharetta: AlpharettaContent,
 }
 
-const STATS_MAP: Record<string, Array<{ value: string; label: string }>> = {
-  'travelers-rest': [
-    { value: '14th', label: 'Previous Ranking' },
-    { value: 'Top 3', label: 'Consistent Medalist' },
-    { value: '10+', label: 'Caption Awards' },
-  ],
-  dorman: [
-    { value: '200+', label: 'Students' },
-    { value: 'State', label: 'Finalist' },
-    { value: '5A', label: 'Classification' },
-  ],
-  alpharetta: [
-    { value: 'BOA', label: 'Regional Finalist' },
-    { value: 'ATL', label: 'Metro Area' },
-    { value: 'Top 5', label: 'GE Scores' },
-  ],
-}
-
 export default async function CaseStudyPage({ params }: Props) {
   const { school } = await params
   const study = getCaseStudyBySlug(school)
@@ -276,7 +252,6 @@ export default async function CaseStudyPage({ params }: Props) {
   // should 404 rather than render `undefined` and throw a 500.
   const ContentComponent = CONTENT_MAP[school]
   if (!ContentComponent) notFound()
-  const stats = STATS_MAP[school] ?? []
 
   const articleSchema = createArticleSchema({
     headline: study.title,
@@ -336,46 +311,19 @@ export default async function CaseStudyPage({ params }: Props) {
       <article className="py-12 sm:py-16">
         <div className="plus-container">
           <div className="mx-auto max-w-3xl">
-            {/* Hero image */}
-            <div className="relative aspect-video w-full rounded-2xl overflow-hidden mb-12 border shadow-xl bg-gradient-to-br from-brand-midnight to-brand-electric/60">
-              <Image
-                src="/placeholder.svg"
-                alt={`${study.school} Marching Band`}
-                fill
-                className="object-cover mix-blend-overlay opacity-20"
-              />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-white/20 text-7xl font-bold font-heading select-none">BD</span>
-              </div>
-            </div>
-
             {/* Content */}
             <ContentComponent />
 
-            {/* Stats */}
-            {stats.length > 0 && (
-              <div className="mt-16 p-8 bg-brand-midnight text-white rounded-2xl shadow-lg">
-                <h3 className="text-2xl font-bold mb-8 font-heading text-center">By The Numbers</h3>
-                <div className="grid sm:grid-cols-3 gap-8 text-center">
-                  {stats.map(({ value, label }) => (
-                    <div key={label}>
-                      <div className="text-5xl font-bold text-brand-electric mb-2">{value}</div>
-                      <div className="text-sm text-gray-300 uppercase tracking-wider">{label}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             {/* CTA */}
             <div className="mt-16 text-center">
-              <h3 className="text-2xl font-bold mb-4 font-heading">Ready to write your own turnaround story?</h3>
+              <h2 className="text-2xl font-bold mb-2 font-heading">Tell us about your band</h2>
+              <p className="text-muted-foreground mb-6">We&apos;ll talk through what your students need from this season&apos;s show.</p>
               <Button
                 size="lg"
-                className="bg-brand-electric text-brand-midnight hover:bg-brand-midnight hover:text-white transition-colors"
+                className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90"
                 asChild
               >
-                <Link href="/contact">Let&apos;s Talk Design</Link>
+                <Link href="/contact">Contact us</Link>
               </Button>
             </div>
 
