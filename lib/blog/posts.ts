@@ -66,7 +66,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'How strategic show design helped Travelers Rest High School become a consistent State Medalist and BOA Regional Finalist.',
     excerpt:
-      'Competing in South Carolina\'s fierce AAA classification, the band was stuck around 14th place at Upper State — just missing finals.',
+      'Competing in South Carolina\'s AAA classification, the band was stuck around 14th place at Upper State — just missing finals.',
     author: 'Bright Designs',
     datePublished: '2024-10-01',
     dateModified: '2026-12-01',
@@ -102,7 +102,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'Custom wind and percussion arrangements tailored for Alpharetta High School\'s specific section strengths and BOA competition.',
     excerpt:
-      'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country. Clean isn\'t enough. You need to be artistically sophisticated.',
+      'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country.',
     author: 'Bright Designs',
     datePublished: '2024-10-10',
     dateModified: '2026-12-01',
