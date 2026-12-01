@@ -10,8 +10,14 @@ import type { FilterCondition, FilterField, FilterOperator, FilterState, SortCon
  *
  * Query string:
  *   search   free text, trimmed, whitespace collapsed, at most 80 characters
- *   filters  JSON array of { field, operator, value?, values? }
- *   sort     JSON array of { field, direction }
+ *   <enum>   one param per enum field, comma-separated, lower case
+ *            (`difficulty=beginner,intermediate`, `size=small`); the name is
+ *            the field's `param` or its key
+ *   sort     `field` (ascending) or `-field` (descending), e.g. `sort=-popularity`
+ *   filters  JSON array of { field, operator, value?, values? }: anything the
+ *            flat params cannot say (old links, admin ranges). Still read, so
+ *            links shared before the flat params keep working.
+ *   sort     also still read as a JSON array of { field, direction }
  *   page     1-based page number
  *   limit    page size, 1..48
  *   featured "true" | "1" (shows only)
@@ -143,20 +149,78 @@ function cleanSort(raw: unknown, allowed: Set<string>): SortCondition | null {
   return { field, direction }
 }
 
+/** Params the catalog itself uses; a field's flat param may not shadow them. */
+const RESERVED_PARAMS = new Set(['search', 'filters', 'sort', 'page', 'limit', 'featured'])
+
+/** The URL name of an enum field's flat param. */
+export function flatParamName(field: FilterField): string {
+  return field.param ?? field.key
+}
+
+/** Enum fields that get a flat `name=a,b` param. */
+function flatFields(fields: FilterField[]): FilterField[] {
+  return fields.filter(
+    (f) => f.type === 'enum' && f.enumValues && f.enumValues.length > 0 && !RESERVED_PARAMS.has(flatParamName(f))
+  )
+}
+
+/** `beginner,Intermediate` to the enum's own spellings, in the enum's order. Unknown values drop. */
+function flatValues(raw: string, field: FilterField): string[] {
+  const wanted = new Set(
+    raw
+      .split(',')
+      .map((v) => v.trim().toLowerCase())
+      .filter(Boolean)
+  )
+  return (field.enumValues ?? []).filter((v) => wanted.has(v.toLowerCase()))
+}
+
+/** A flat-param condition: an enum field, `in` or `equals`, every value a member. */
+function isFlatCondition(condition: FilterCondition, field: FilterField | undefined): field is FilterField {
+  if (!field || !flatFields([field]).length) return false
+  if (condition.operator !== 'in' && condition.operator !== 'equals') return false
+  const vals = condition.operator === 'in' ? condition.values ?? [] : [condition.value]
+  return vals.length > 0 && vals.every((v) => typeof v === 'string' && field.enumValues!.includes(v))
+}
+
+/** `sort=-popularity,title` (flat) or the older JSON array. */
+function parseSortParam(raw: string | undefined, allowed: Set<string>): SortCondition[] {
+  if (!raw) return []
+  const list: unknown[] = raw.trim().startsWith('[')
+    ? parseJsonArray(raw)
+    : raw.split(',').map((part) => {
+        const p = part.trim()
+        return p.startsWith('-') ? { field: p.slice(1), direction: 'desc' } : { field: p, direction: 'asc' }
+      })
+  return list
+    .map((s) => cleanSort(s, allowed))
+    .filter((s): s is SortCondition => s !== null)
+    .slice(0, 2)
+}
+
 /** A query string (or Next `searchParams`) to bounded, allowlisted catalog filters. */
 export function parseCatalogQuery(input: QueryInput, options: ParseOptions): CatalogFilters {
   const get = reader(input)
   const { fields, defaultLimit = CATALOG_DEFAULT_LIMIT, allowFeatured = false } = options
   const allowedSort = sortable(fields)
 
-  const conditions = parseJsonArray(get('filters'))
-    .map((c) => cleanCondition(c, fields))
-    .filter((c): c is FilterCondition => c !== null)
-    .slice(0, MAX_CONDITIONS)
-  const sort = parseJsonArray(get('sort'))
-    .map((s) => cleanSort(s, allowedSort))
-    .filter((s): s is SortCondition => s !== null)
-    .slice(0, 2)
+  // Flat enum params first; a JSON condition on the same field is then ignored.
+  const flat: FilterCondition[] = []
+  for (const field of flatFields(fields)) {
+    const raw = get(flatParamName(field))
+    if (!raw) continue
+    const values = flatValues(raw.slice(0, MAX_VALUES * (MAX_VALUE_LENGTH + 1)), field)
+    if (values.length > 0) flat.push({ field: field.key, operator: 'in', value: undefined, values })
+  }
+  const flatKeys = new Set(flat.map((c) => c.field))
+
+  const conditions = [
+    ...flat,
+    ...parseJsonArray(get('filters'))
+      .map((c) => cleanCondition(c, fields))
+      .filter((c): c is FilterCondition => c !== null && !flatKeys.has(c.field)),
+  ].slice(0, MAX_CONDITIONS)
+  const sort = parseSortParam(get('sort'), allowedSort)
 
   const filters: CatalogFilters = {
     search: normalizeSearch(get('search')),
@@ -179,13 +243,27 @@ export function parseCatalogQuery(input: QueryInput, options: ParseOptions): Cat
  */
 export function serializeCatalogQuery(
   state: Partial<FilterState> & { featured?: boolean },
-  defaultLimit: number = CATALOG_DEFAULT_LIMIT
+  defaultLimit: number = CATALOG_DEFAULT_LIMIT,
+  fields: FilterField[] = []
 ): string {
   const params = new URLSearchParams()
   const search = normalizeSearch(state.search)
   if (search) params.set('search', search)
-  if (state.conditions && state.conditions.length > 0) params.set('filters', JSON.stringify(state.conditions))
-  if (state.sort && state.sort.length > 0) params.set('sort', JSON.stringify(state.sort))
+  const rest: FilterCondition[] = []
+  for (const condition of state.conditions ?? []) {
+    const field = fields.find((f) => f.key === condition.field)
+    if (isFlatCondition(condition, field)) {
+      const vals = (condition.operator === 'in' ? condition.values! : [condition.value]) as string[]
+      const ordered = field.enumValues!.filter((v) => vals.includes(v))
+      params.set(flatParamName(field), ordered.map((v) => v.toLowerCase()).join(','))
+    } else {
+      rest.push(condition)
+    }
+  }
+  if (rest.length > 0) params.set('filters', JSON.stringify(rest))
+  if (state.sort && state.sort.length > 0) {
+    params.set('sort', state.sort.map((s) => (s.direction === 'desc' ? `-${s.field}` : s.field)).join(','))
+  }
   if (state.featured) params.set('featured', 'true')
   if (state.page && state.page > 1) params.set('page', String(state.page))
   if (state.limit && state.limit !== defaultLimit) params.set('limit', String(state.limit))
@@ -196,9 +274,10 @@ export function serializeCatalogQuery(
 export function catalogHref(
   basePath: string,
   state: Partial<FilterState> & { featured?: boolean },
-  defaultLimit: number = CATALOG_DEFAULT_LIMIT
+  defaultLimit: number = CATALOG_DEFAULT_LIMIT,
+  fields: FilterField[] = []
 ): string {
-  const qs = serializeCatalogQuery(state, defaultLimit)
+  const qs = serializeCatalogQuery(state, defaultLimit, fields)
   return qs ? `${basePath}?${qs}` : basePath
 }
 
