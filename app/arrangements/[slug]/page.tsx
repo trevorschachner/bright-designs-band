@@ -1,4 +1,4 @@
-import { ArrowLeft, Play, Download, Clock, Music2, FileText, Users, Music } from "lucide-react"
+import { Download, Clock, Music2, FileText, Users, Music } from "lucide-react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -12,7 +12,7 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb"
 import Link from "next/link"
-import { AudioPlayerComponent, audioPlayerStyles } from "@/components/features/audio-player"
+import { AudioPlayerComponent, PlayQueueButton } from "@/components/features/audio-player"
 import { getArrangementBySlug, getArrangementSlugById } from "@/lib/services/arrangements"
 import { SourcePieces } from '@/components/features/source-pieces'
 import type { Metadata } from 'next'
@@ -23,6 +23,9 @@ import { isIndexableArrangement } from '@/lib/seo/indexable'
 import { arrangementTitle } from '@/lib/seo/titles'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { ResaleCallout } from '@/components/features/resale-callout'
+import { ShowParts, type ShowPart } from '@/app/shows/[slug]/show-parts'
+import { getShowArrangements } from '@/lib/services/shows'
+import { arrangementContactHref, contactHref } from '@/lib/contact-link'
 import { createMusicCompositionSchema, createBreadcrumbSchema } from '@/lib/seo/structured-data'
 import { durationLabel, ensembleLabel, gradeLabel } from '@/lib/display';
 import { showArt } from '@/lib/media/show-art';
@@ -119,10 +122,42 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
 
   const displayGrade = gradeLabel(arr.grade);
   const displayEnsembleSize = ensembleLabel(arr.ensembleSize);
+  const audioUrl = audio?.url ? mediaProxyUrl(audio.url) : null;
+  const credits = [
+    arr.arranger ? `Arranged by ${arr.arranger}` : null,
+    arr.percussionArranger ? `percussion by ${arr.percussionArranger}` : null,
+  ].filter(Boolean).join(', ');
+  const track = audioUrl
+    ? {
+        id: String(arr.id),
+        title: arr.title || 'Full Arrangement',
+        duration: arr.durationSeconds ? durationLabel(arr.durationSeconds) : '',
+        // Credits, not the description: the description is already in the header.
+        description: credits || undefined,
+        url: audioUrl,
+        imageUrl: showImage ?? undefined,
+      }
+    : null;
+
+  // The other parts of the show, so a director can hear them without leaving.
+  const siblings: ShowPart[] = parentShow
+    ? (await getShowArrangements(parentShow.id)).map((a) => ({
+        id: a.id,
+        slug: a.slug,
+        title: a.title,
+        composer: a.composer,
+        meta: [a.scene, a.durationSeconds ? durationLabel(a.durationSeconds) : null].filter(Boolean).join(' · '),
+        credits: null,
+        description: null,
+        pieces: [],
+        track: a.audioUrl
+          ? { id: String(a.id), title: a.title, url: a.audioUrl, imageUrl: showImage ?? undefined }
+          : null,
+      }))
+    : [];
 
   return (
     <div className="min-h-screen bg-background">
-      <style dangerouslySetInnerHTML={{ __html: audioPlayerStyles }} />
       <JsonLd data={[breadcrumbSchema, compositionSchema]} />
 
       <div className="container mx-auto px-4 py-8">
@@ -166,38 +201,23 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
           </BreadcrumbList>
         </Breadcrumb>
 
-        {/* Arrangement Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          {/* Left side - Image */}
-          <div className="relative bg-muted rounded-lg shadow-lg overflow-hidden aspect-video" id="listen">
-            {displayImage ? (
+        {/* Arrangement Header. Without art, the text takes the full width. */}
+        <div className={displayImage ? "grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mb-12" : "mb-12 max-w-3xl"}>
+          {displayImage && (
+            <div className="relative bg-muted rounded-lg overflow-hidden aspect-video">
               <Image
                 src={displayImage}
                 alt={arr.title || 'Arrangement image'}
                 fill
-                className="object-cover rounded-lg"
+                className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
               />
-            ) : (
-              <div className="relative w-full h-full overflow-hidden bg-muted/30">
-                <div className="absolute inset-0 bg-gradient-to-br from-background/95 via-background/75 to-background/90" />
-                <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-8">
-                  {parentShow?.title && (
-                    <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-2">
-                      {parentShow.title}
-                    </p>
-                  )}
-                  <p className="text-3xl font-heading font-bold text-foreground">{arr.title}</p>
-                  <p className="mt-2 text-sm text-muted-foreground">Arrangement preview</p>
-                </div>
-              </div>
-            )}
-          </div>
+            </div>
+          )}
 
-          {/* Right side - Content */}
-          <div>
-            <div className="flex items-center gap-3 mb-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               {arr.scene && (
                 <Badge variant="outline" className="text-sm">{String(arr.scene)}</Badge>
               )}
@@ -209,19 +229,19 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
               )}
             </div>
 
-            <h1 className="text-4xl font-heading font-bold mb-4 text-foreground">{arr.title}</h1>
-            
+            <h1 className="text-3xl sm:text-4xl font-heading font-bold mb-3 text-foreground">{arr.title}</h1>
+
             {parentShow && (
-              <p className="text-lg text-primary mb-4">
-                From:{" "}
-                <Link href={`/shows/${parentShow.slug}`} className="hover:underline">
+              <p className="text-lg text-foreground mb-4">
+                From{" "}
+                <Link href={`/shows/${parentShow.slug}`} className="font-medium underline underline-offset-4">
                   {parentShow.title}
                 </Link>
               </p>
             )}
 
             {arr.description && (
-              <p className="text-lg text-muted-foreground mb-6">{arr.description}</p>
+              <p className="text-base sm:text-lg text-muted-foreground mb-6 max-w-prose">{arr.description}</p>
             )}
 
             <SourcePieces
@@ -230,97 +250,81 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
               className="mb-6"
             />
 
-            {/* Metadata Grid */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              {arr.composer && (
-                <div className="flex items-center">
-                  <Music2 className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm"><span className="font-medium">Composer:</span> {arr.composer}</span>
-                </div>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-6">
+              {track && (
+                <PlayQueueButton tracks={[track]} showTitle={parentShow?.title} label="Play" className="w-full sm:w-auto" />
               )}
-              {arr.arranger && (
-                <div className="flex items-center">
-                  <Music className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm"><span className="font-medium">Music Arranger:</span> {arr.arranger}</span>
-                </div>
-              )}
-              {arr.percussionArranger && (
-                <div className="flex items-center">
-                  <Music className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm"><span className="font-medium">Percussion Arranger:</span> {arr.percussionArranger}</span>
-                </div>
-              )}
-              {arr.durationSeconds && (
-                <div className="flex items-center">
-                  <Clock className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm"><span className="font-medium">Duration:</span> {durationLabel(arr.durationSeconds)}</span>
-                </div>
-              )}
-              {displayEnsembleSize && (
-                <div className="flex items-center">
-                  <Users className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm"><span className="font-medium">Ensemble Size:</span> {displayEnsembleSize}</span>
-                </div>
-              )}
-              {arr.commissioned && (
-                <div className="flex items-center">
-                  <FileText className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm"><span className="font-medium">Commissioned:</span> {arr.commissioned}</span>
-                </div>
-              )}
+              <Button size="lg" variant={track ? "outline" : "default"} className="w-full sm:w-auto" asChild>
+                <Link href={arrangementContactHref(arr.title || 'this arrangement')}>Ask about this arrangement</Link>
+              </Button>
+              <Link
+                href={contactHref(`Score: ${arr.title}`)}
+                className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline underline-offset-4"
+              >
+                Ask for the score
+              </Link>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col gap-3">
-              {audio?.url && (
-                <Button className="btn-primary w-full" asChild>
-                  <Link href="#audio-player">
-                    <Play className="w-4 h-4 mr-2" />
-                    Listen Now
-                  </Link>
-                </Button>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-sm text-foreground">
+              {arr.composer && (
+                <li className="flex items-start gap-2">
+                  <Music2 className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span><span className="font-medium">Composer:</span> {arr.composer}</span>
+                </li>
               )}
-              {parentShow && (
-                <Button variant="ghost" className="w-full" asChild>
-                  <Link href={`/shows/${parentShow.slug}`}>
-                    <ArrowLeft className="w-4 h-4 mr-2" />
-                    View Full Show
-                  </Link>
-                </Button>
+              {arr.arranger && (
+                <li className="flex items-start gap-2">
+                  <Music className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span><span className="font-medium">Winds:</span> {arr.arranger}</span>
+                </li>
               )}
-            </div>
+              {arr.percussionArranger && (
+                <li className="flex items-start gap-2">
+                  <Music className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span><span className="font-medium">Percussion:</span> {arr.percussionArranger}</span>
+                </li>
+              )}
+              {arr.durationSeconds && (
+                <li className="flex items-start gap-2">
+                  <Clock className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span><span className="font-medium">Duration:</span> {durationLabel(arr.durationSeconds)}</span>
+                </li>
+              )}
+              {displayEnsembleSize && (
+                <li className="flex items-start gap-2">
+                  <Users className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span><span className="font-medium">Ensemble:</span> {displayEnsembleSize}</span>
+                </li>
+              )}
+              {arr.commissioned && (
+                <li className="flex items-start gap-2">
+                  <FileText className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span><span className="font-medium">Written for:</span> {arr.commissioned}</span>
+                </li>
+              )}
+            </ul>
           </div>
         </div>
 
-        {/* Audio Player Section */}
-        {audio?.url ? (
+        {track && (
           <div id="audio-player" className="mb-12 scroll-mt-8">
-            <h2 className="text-2xl font-heading font-bold mb-4 text-foreground">Listen to Arrangement</h2>
-            <AudioPlayerComponent  
-              tracks={[{ 
-                id: String(arr.id),
-                title: arr.title || 'Full Arrangement', 
-                duration: arr.durationSeconds ? durationLabel(arr.durationSeconds) : '', 
-                description: arr.description || '', 
-                type: 'Full Track', 
-                url: mediaProxyUrl(audio.url),
-                imageUrl: showImage ?? undefined
-              }]}
-              title="Arrangement Audio Preview"
-              className="bg-card/80 backdrop-blur-sm"
+            <AudioPlayerComponent
+              tracks={[track]}
+              showTitle={parentShow?.title}
+              title="Listen to this arrangement"
               allowDownload={false}
             />
           </div>
-        ) : (
-          <div className="mb-12">
-            <h2 className="text-2xl font-heading font-bold mb-4 text-foreground">Audio Sample</h2>
-            <Card className="bg-muted/50">
-              <CardContent className="p-6 text-center">
-                <Music2 className="w-12 h-12 mx-auto mb-3 text-muted-foreground" />
-                <p className="text-muted-foreground">No audio sample available for this arrangement.</p>
-              </CardContent>
-            </Card>
-          </div>
+        )}
+
+        {parentShow && siblings.length > 1 && (
+          <section className="mb-12 max-w-3xl" aria-labelledby="siblings-heading">
+            <h2 id="siblings-heading" className="text-2xl font-heading font-bold mb-2 text-foreground">
+              The full show:{" "}
+              <Link href={`/shows/${parentShow.slug}`} className="underline underline-offset-4">{parentShow.title}</Link>
+            </h2>
+            <ShowParts parts={siblings} showTitle={parentShow.title} compact currentId={arr.id} />
+          </section>
         )}
 
         <ResaleCallout kind="arrangement" title={arr.title || 'this arrangement'} className="mb-12" />
