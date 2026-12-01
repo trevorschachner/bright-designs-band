@@ -77,7 +77,7 @@ export function CheckAvailabilityModal({ showTitle, triggerButton }: CheckAvaila
 
       toast({
         title: "Inquiry Submitted!",
-        description: "Thank you for your interest. We will get back to you shortly.",
+        description: "Thank you for your interest. We'll get back to you within 24 hours.",
       })
       setSubmitted(true)
     } catch (error) {
@@ -107,7 +107,7 @@ export function CheckAvailabilityModal({ showTitle, triggerButton }: CheckAvaila
         <DialogHeader className="border-b pb-6">
           <DialogTitle className="text-xl">Ask about {showTitle}</DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Tell us about your band and we&apos;ll get back to you within a day to talk it through.
+            Tell us about your band and we&apos;ll get back to you within 24 hours to talk it through.
           </DialogDescription>
         </DialogHeader>
         <div className="py-6">

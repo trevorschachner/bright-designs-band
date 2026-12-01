@@ -50,7 +50,7 @@ export function ResaleCallout({ kind, title, className }: ResaleCalloutProps) {
         <h2 className="text-xl font-heading font-bold text-foreground mb-1">{text.heading}</h2>
         <p className="text-sm text-muted-foreground">
           {text.body} The price depends on how you buy, your band size and which services you need. Tell us
-          what you&apos;re looking at and we&apos;ll send a quote within a day.
+          what you&apos;re looking at and we&apos;ll send a quote within 24 hours.
         </p>
       </div>
       <Button asChild className="shrink-0">
