@@ -370,19 +370,20 @@ describe('GlobalAudioPlayerBar cover art', () => {
   });
 });
 
-describe('GlobalAudioPlayerBar on phones', () => {
+describe('GlobalAudioPlayerBar before playback', () => {
   const tracks = [
     { id: '1', title: 'Intro', url: intro.src },
     { id: '2', title: 'Ballad', url: ballad.src },
   ];
-  it('stays hidden on phones while a track is only cued, and shows once playback starts', () => {
+  it('stays hidden at every width while a track is only cued, and shows once playback starts', () => {
     render(
       <AudioProvider>
         <AudioPlayerComponent tracks={tracks} showTitle="True North" />
         <GlobalAudioPlayerBar />
       </AudioProvider>,
     );
-    expect(screen.getByTestId('audio-bar').className).toMatch(/(^|\s)hidden sm:block/);
+    expect(screen.getByTestId('audio-bar').className).toMatch(/(^|\s)hidden(\s|$)/);
+    expect(screen.getByTestId('audio-bar').className).not.toMatch(/sm:block/);
     fireEvent.click(screen.getByRole('button', { name: 'Play audio' }));
     expect(screen.getByTestId('audio-bar').className).not.toMatch(/(^|\s)hidden(\s|$)/);
   });
