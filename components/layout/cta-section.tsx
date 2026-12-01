@@ -7,7 +7,7 @@ import Link from "next/link"
 import { FREE_SHOW_PATH } from "@/lib/free-show"
 
 // Pages that close with their own call to action.
-const HIDDEN_ON = new Set([FREE_SHOW_PATH])
+const HIDDEN_ON = new Set([FREE_SHOW_PATH, "/about"])
 
 export function CTASection() {
   const pathname = usePathname()
