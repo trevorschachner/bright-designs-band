@@ -9,9 +9,10 @@ import { FreeShowForm } from "@/components/forms/free-show-form"
 import { DrillYearArt } from "@/components/features/free-show/drill-year-art"
 import { FREE_SHOW_DEADLINE_LABEL, FREE_SHOW_PATH, freeShowOpen } from "@/lib/free-show"
 
+// Entries closed on FREE_SHOW_DEADLINE, so the description describes the closed page.
 export const metadata: Metadata = buildMetadata({
-  title: "2027 Indoor Winds Show Giveaway: Custom Wind Music and Drill | Bright Designs",
-  description: "Enter your indoor winds group to win a custom show from Bright Designs: wind music and drill, with copyright costs covered. Free to enter. One winner, drawn at random.",
+  title: "2027 Indoor Winds Show Giveaway (Closed) | Bright Designs",
+  description: "The 2027 indoor winds show giveaway from Bright Designs is closed. Browse our indoor winds shows or ask about a custom show for your winds group.",
   keywords: [
     "free indoor winds show",
     "indoor winds show giveaway",
@@ -48,8 +49,46 @@ const rules = [
 
 const hoverLift = "transition-transform duration-[calc(var(--count)/4)] ease-linear hover:-translate-y-1"
 
+function ClosedPage() {
+  return (
+    <div className="bg-background pb-16">
+      <section className="mx-2 mt-2 rounded-3xl bg-brand-midnight text-white md:mx-4">
+        <div className="plus-container py-16 sm:py-24">
+          <h1 className="max-w-3xl font-heading text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+            The 2027 indoor winds giveaway is closed
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-gray-200">
+            Entries closed on {FREE_SHOW_DEADLINE_LABEL}. Thank you to every group that entered. We&apos;re
+            drawing one winner at random and will email them directly.
+          </p>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-gray-200">
+            Our indoor winds shows have won WGI regional and circuit championships, and we still write
+            custom shows for winds groups every season.
+          </p>
+          <div className="mt-10 flex flex-col gap-4 sm:flex-row">
+            <Button size="lg" className="h-12 bg-brand-electric px-6 text-base font-semibold text-brand-midnight hover:bg-brand-electric/90" asChild>
+              <Link href="/collections/indoor-winds-shows">See our indoor winds shows</Link>
+            </Button>
+            <Button size="lg" variant="outline" className="h-12 border-white/30 bg-transparent px-6 text-base text-white hover:bg-white/10 hover:text-white" asChild>
+              <Link href={contactHref("Indoor winds show")}>Ask about a custom show</Link>
+            </Button>
+          </div>
+          <p className="mt-8 text-sm text-gray-300">
+            Entered and have a question? Email{" "}
+            <a href="mailto:hello@brightdesigns.band" className="font-medium text-brand-sky underline underline-offset-4">
+              hello@brightdesigns.band
+            </a>
+            .
+          </p>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 export default function IndoorWinds2027Page() {
   const open = freeShowOpen()
+  if (!open) return <ClosedPage />
 
   return (
     <div className="free-show min-h-screen bg-background">
