@@ -122,7 +122,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(submit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(submit)} noValidate className="space-y-8">
         {showInterestField && (
         <FormField
           control={form.control}

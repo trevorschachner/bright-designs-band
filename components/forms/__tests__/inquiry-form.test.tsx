@@ -59,6 +59,8 @@ describe('InquiryForm', () => {
     const email = screen.getByLabelText('Email')
     expect(email).toHaveAttribute('type', 'email')
     expect(email).toHaveAttribute('autocomplete', 'email')
+    // The browser's own email bubble would block the form's messages.
+    expect(email.closest('form')).toHaveAttribute('novalidate')
     await user.type(email, 'director@')
     await user.tab()
     expect(await screen.findByText(/Enter an email address/)).toBeInTheDocument()
