@@ -217,22 +217,41 @@ const searchTagNames = (pattern: string) =>
 const LIST_TAGS = () => [TAGS.shows, TAGS.arrangements, TAGS.tags];
 
 async function fetchRelatedShows(showId: number, difficulty: ShowDifficulty | null, tagNames: string[]): Promise<ShowSummary[]> {
-  const themes = tagNames.filter((t) => t.startsWith('Theme: '));
-  const rows = await db.query.shows.findMany({
-    columns: SUMMARY_COLUMNS,
+  const themes = new Set(tagNames.filter((t) => t.startsWith('Theme: ')));
+  // Rank from a light read of the whole catalog (id, difficulty, tag names;
+  // no cap, which hid the oldest shows), then load card data for the top 3.
+  const candidates = (await db.query.shows.findMany({
+    columns: { id: true, difficulty: true },
     where: ne(shows.id, showId),
     orderBy: [desc(shows.createdAt)],
-    limit: 40,
+    with: { showsToTags: { columns: {}, with: { tag: { columns: { name: true } } } } },
+  })) as { id: number; difficulty: ShowDifficulty | null; showsToTags: { tag: { name: string } | null }[] }[];
+  // Score: 2 per shared theme tag, 1 for the same difficulty. Candidates arrive
+  // newest first and the sort is stable, so date only breaks ties.
+  const top = candidates
+    .map((c) => ({
+      id: c.id,
+      score:
+        2 * c.showsToTags.filter((r) => r.tag && themes.has(r.tag.name)).length +
+        (difficulty && c.difficulty === difficulty ? 1 : 0),
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((x) => x.id);
+  if (top.length === 0) return [];
+
+  const rows = await db.query.shows.findMany({
+    columns: SUMMARY_COLUMNS,
+    where: inArray(shows.id, top),
     with: summaryRelations(),
   });
-  const summaries = (rows as SummaryRow[]).map(toSummary);
-  const sameTheme = summaries.filter((s) => s.showsToTags.some((r) => themes.includes(r.tag.name)));
-  const sameLevel = summaries.filter((s) => s.difficulty === difficulty && !sameTheme.includes(s));
-  return [...sameTheme, ...sameLevel].slice(0, 3);
+  const byId = new Map((rows as SummaryRow[]).map((r) => [r.id, toSummary(r)]));
+  return top.flatMap((id) => byId.get(id) ?? []);
 }
 
-/** Up to 3 shows to link from a show page: same theme tag first, then same difficulty. */
-export const getRelatedShows = cachedRead('related-shows-v3', fetchRelatedShows, {
+/** Up to 3 shows to link from a show page, ranked by shared theme tags (x2) plus same difficulty; newest wins ties. */
+export const getRelatedShows = cachedRead('related-shows-v4', fetchRelatedShows, {
   tags: LIST_TAGS,
   atBuildWithoutDb: [] as ShowSummary[],
 });

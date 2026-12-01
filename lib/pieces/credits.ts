@@ -16,6 +16,8 @@ export function formatPiece(piece: PublicPiece): string {
  * The pieces worth crediting under a part. Most single-song parts are linked to
  * a piece with the same title, so crediting it would just repeat the heading.
  * That piece is kept only when it adds a composer the part doesn't show.
+ * A kept piece by the part's own composer drops the composer, so the line
+ * under "Composer: Alan Menken" reads "Newsies: Overture", not "(Alan Menken)" again.
  */
 export function piecesToCredit(
   part: { title: string | null; composer: string | null },
@@ -27,5 +29,6 @@ export function piecesToCredit(
     const nothingNew = !norm(only.composer) || norm(only.composer) === norm(part.composer);
     if (sameTitle && nothingNew) return [];
   }
-  return [...pieces];
+  const partComposer = norm(part.composer);
+  return pieces.map((p) => (partComposer && norm(p.composer) === partComposer ? { ...p, composer: null } : p));
 }

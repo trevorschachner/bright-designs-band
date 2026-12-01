@@ -114,9 +114,9 @@ export function GlobalAudioPlayerBar() {
   const trackImage = track.imageUrl?.trim() ? track.imageUrl : null
   const index = queue.findIndex((t) => t.src === track.src)
   const hasQueue = queue.length > 1
-  // On phones a track that is only cued stays in the page player; the bar
-  // appears once something plays.
-  const hiddenOnPhone = !started || dismissedAt === playId
+  // A track that is only cued stays in the page player; the bar appears once
+  // something plays, so a page never shows two players for one track.
+  const hiddenOnPhone = dismissedAt === playId
 
   const handleVolumeChange = (value: number[]) => {
     const newVolume = value[0]
@@ -135,7 +135,7 @@ export function GlobalAudioPlayerBar() {
       data-testid="audio-bar"
       className={cn(
         'fixed bottom-0 left-0 right-0 z-[100] bg-background/95 backdrop-blur-sm border-t border-border shadow-lg transition-shadow duration-500 pb-[env(safe-area-inset-bottom)]',
-        hiddenOnPhone && 'hidden sm:block',
+        !started ? 'hidden' : hiddenOnPhone && 'hidden sm:block',
         highlight && 'ring-2 ring-primary border-primary shadow-[0_-5px_20px_-5px_hsl(var(--primary)/0.3)]',
       )}
     >
