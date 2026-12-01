@@ -17,7 +17,7 @@ export default function PrivacyPolicyPage() {
 
   return (
     <div className="container mx-auto px-4 py-12 sm:py-16 md:py-20">
-      <div className="max-w-3xl mx-auto prose lg:prose-lg dark:prose-invert">
+      <div className="max-w-3xl mx-auto prose lg:prose-lg">
         <h1>Privacy Policy</h1>
         <p className="text-muted-foreground">
           Last updated: <time dateTime={LEGAL_LAST_UPDATED.iso}>{LEGAL_LAST_UPDATED.label}</time>

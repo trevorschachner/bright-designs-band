@@ -43,7 +43,6 @@ const config: Config = {
         secondary: {
           DEFAULT: "hsl(var(--secondary))",
           foreground: "hsl(var(--secondary-foreground))",
-          hover: "hsl(var(--secondary-hover))",
         },
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
@@ -101,24 +100,10 @@ const config: Config = {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
+      // Poppins only. `heading` is kept as a name for headings; both are the same face.
       fontFamily: {
-        primary: ["var(--font-poppins)", "Georgia", "serif"],
-        secondary: ["var(--font-poppins)", '"Helvetica Neue"', "Helvetica", "Arial", "sans-serif"],
         sans: ["var(--font-poppins)", '"Helvetica Neue"', "Helvetica", "Arial", "sans-serif"],
-        display: ["var(--font-poppins)", "Impact", "sans-serif"],
-        heading: ["var(--font-poppins)", "sans-serif"],
-      },
-      letterSpacing: {
-        'march': '0.1em',
-        'fanfare': '0.15em',
-      },
-      transitionDuration: {
-        "2000": "2000ms",
-        "3000": "3000ms",
-      },
-      boxShadow: {
-        button: "0 2px 4px 0 rgba(0, 0, 0, 0.1)",
-        "button-hover": "0 4px 8px 0 rgba(0, 0, 0, 0.15)",
+        heading: ["var(--font-poppins)", '"Helvetica Neue"', "Helvetica", "Arial", "sans-serif"],
       },
     },
   },

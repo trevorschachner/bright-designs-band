@@ -54,7 +54,7 @@ export function ArrangementResults({ items }: { items: ArrangementListItem[] }) 
                   <TableCell className="font-medium">
                     <Link
                       href={`/arrangements/${arrangement.slug}`}
-                      className="text-brand-midnight hover:underline font-primary text-lg"
+                      className="text-brand-midnight hover:underline font-heading text-lg"
                     >
                       {title}
                     </Link>
