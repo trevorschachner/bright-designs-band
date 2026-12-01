@@ -221,7 +221,7 @@ function ServiceMenu() {
 }
 
 export default function ServicesPage() {
-  const { hero, music, visual, coordination, judging, process, season, inbox, posterWall, contact } = copy
+  const { hero, music, visual, coordination, judging, process, season, inbox, posterWall } = copy
 
   return (
     <div className="overflow-x-clip bg-white pb-2 text-brand-midnight selection:bg-brand-electric selection:text-brand-midnight">
@@ -365,23 +365,6 @@ export default function ServicesPage() {
         <PosterWall slugs={posterWall.shows} />
       </section>
 
-      {/* Contact */}
-      <section aria-labelledby="contact-h" className="pb-20 pt-24 md:pb-[136px] md:pt-40">
-        <div className={WRAP}>
-          <h2
-            id="contact-h"
-            className="max-w-[16ch] font-heading text-[clamp(40px,6.4vw,88px)] font-bold leading-[1.08] tracking-[-0.04em] [text-wrap:balance]"
-          >
-            <Rich text={contact.heading} emClassName={SKY_DISPLAY} />
-          </h2>
-          <div className="mt-10 grid grid-cols-1 items-end gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
-            <p className={`max-w-[56ch] text-[17px] md:text-[19px] ${MUTED}`}>{contact.body}</p>
-            <div>
-              <Button cta={contact.cta} tone="primary" />
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   )
 }

@@ -4,7 +4,9 @@
  *
  *   hero (with the menu of every service) → music → visual → coordination →
  *   judging →
- *   process → season → inbox → testimonials → posterWall → contact
+ *   process → season → inbox → testimonials → posterWall
+ *
+ * The page ends with the site-wide call to action (components/layout/cta-section.tsx).
  *
  * followed by `shows`, the show art the page uses (title, slug, image).
  *
@@ -197,12 +199,6 @@ export type ServicesContent = {
     cta: Cta;
     /** Show slugs, in order. Phones show the first eight. */
     shows: string[];
-  };
-  contact: {
-    /** Rich. Emphasis is colored. */
-    heading: string;
-    body: string;
-    cta: Cta;
   };
   /** Alt text for show art; {title} is replaced with the show title. */
   showAlt: string;
@@ -477,12 +473,6 @@ export const servicesContent: ServicesContent = {
       'bewitched',
       'art-shaped-box',
     ],
-  },
-
-  contact: {
-    heading: 'Contact',
-    body: 'If you have a tune in mind or a show from the catalog you keep coming back to, we can talk through what it would take to put it on the field.',
-    cta: { label: 'Request a quote', href: '/contact' },
   },
 
   showAlt: '{title} show art',
