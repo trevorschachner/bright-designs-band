@@ -22,24 +22,21 @@ import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { toast } from "@/lib/hooks/use-toast"
 import { Turnstile, type TurnstileHandle } from "@/components/forms/turnstile"
 
 const inquiryFormSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  email: z.string().email("Please enter a valid email address."),
-  school: z.string().min(2, "School name is required."),
+  name: z.string().trim().min(1, "Enter your name."),
+  email: z.string().trim().email("Enter an email address like you@school.org."),
+  school: z.string().trim().min(1, "Enter your school or organization."),
   showInterest: z.string(),
   bandSize: z.enum(["1-50", "51-100", "101-150", "150+"], {
-    required_error: "You need to select a band size.",
+    required_error: "Choose your band's size.",
   }),
   abilityLevel: z.enum(["1-2", "3-4", "5-6+"], {
-    required_error: "You need to select an ability level.",
+    required_error: "Choose the difficulty your band plays well.",
   }),
   instrumentation: z.string().optional(),
-  services: z.array(z.string()).refine(value => value.some(item => item), {
-    message: "You have to select at least one service.",
-  }),
+  services: z.array(z.string()),
   message: z.string().optional(),
   referralSource: z.string().optional(),
   referralBandDirector: z.string().optional(),
@@ -56,6 +53,8 @@ interface InquiryFormProps {
   onSubmit: (data: InquirySubmission) => void | Promise<void>
   isLoading: boolean
   isGeneralInquiry?: boolean
+  /** A send failure reported by the caller, shown above the submit button. */
+  submitError?: string | null
 }
 
 const serviceItems = [
@@ -66,10 +65,15 @@ const serviceItems = [
   { id: "copyright", label: "Copyright Acquisition" },
   { id: "percussion", label: "Percussion Writing/Right-Sizing" },
   { id: "solos", label: "Solo Adjustments" },
-  { id: "other", label: "Other (please specify in message)" },
+  { id: "other", label: "Other (tell us in the notes)" },
 ]
 
-export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }: InquiryFormProps) {
+// Shown when the spam check never produced a token (blocked by a privacy
+// browser, an ad blocker or a school network) or the server rejected it.
+export const VERIFICATION_HELP =
+  "We couldn't confirm this came from a person. Reload the page and try again, or email us at hello@brightdesigns.band."
+
+export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, submitError }: InquiryFormProps) {
   const form = useForm<InquiryFormValues>({
     resolver: zodResolver(inquiryFormSchema),
     defaultValues: {
@@ -87,11 +91,19 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
 
   const turnstileRef = useRef<TurnstileHandle>(null)
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [verificationMissing, setVerificationMissing] = useState(false)
 
   // Tokens are single-use, so the widget is reset after every attempt; on
   // success the callers unmount or navigate away, on failure the user can
   // retry with a fresh token.
   const submit = async (values: InquiryFormValues) => {
+    // Submit is never pre-disabled: without a token, say why instead of
+    // leaving a dead button. The server still verifies every token.
+    if (turnstileToken === null) {
+      setVerificationMissing(true)
+      return
+    }
+    setVerificationMissing(false)
     try {
       await onSubmit({ ...values, turnstileToken: turnstileToken ?? "" })
     } finally {
@@ -102,12 +114,16 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
   const referralSource = useWatch({ control: form.control, name: "referralSource" })
   const showReferralBandDirector = referralSource === "band-director"
 
-  const showInterestLabel = isGeneralInquiry ? "Inquiry Topic or Project" : "Show of Interest"
-  const showInterestPlaceholder = isGeneralInquiry ? "e.g., Custom Show Inquiry, General Question" : ""
+  // A general inquiry with nothing prefilled skips the topic field; the
+  // notes field covers it.
+  const showInterestField = !isGeneralInquiry || Boolean(showTitle)
+  const showInterestLabel = isGeneralInquiry ? "What you're asking about" : "Show of interest"
+  const formError = verificationMissing ? VERIFICATION_HELP : submitError
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(submit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(submit)} noValidate className="space-y-8">
+        {showInterestField && (
         <FormField
           control={form.control}
           name="showInterest"
@@ -119,21 +135,21 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
                   {...field}
                   readOnly={!isGeneralInquiry}
                   className={isGeneralInquiry ? "" : "bg-muted"}
-                  placeholder={showInterestPlaceholder}
                 />
               </FormControl>
             </FormItem>
           )}
         />
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Your Name</FormLabel>
+                <FormLabel>Your name</FormLabel>
                 <FormControl>
-                  <Input placeholder="Jane Doe" {...field} />
+                  <Input autoComplete="name" placeholder="Jane Doe" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -146,7 +162,19 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="director@school.com" {...field} />
+                  <Input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="director@school.com"
+                    {...field}
+                    // A typo is flagged when the user leaves the field; an
+                    // empty field waits for submit.
+                    onBlur={() => {
+                      field.onBlur()
+                      if (field.value.trim()) void form.trigger("email")
+                    }}
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -158,9 +186,9 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
           name="school"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>School or Organization</FormLabel>
+              <FormLabel>School or organization</FormLabel>
               <FormControl>
-                <Input placeholder="Anytown High School" {...field} />
+                <Input autoComplete="organization" placeholder="Anytown High School" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -172,36 +200,36 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
             name="bandSize"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel>Approximate Band Size</FormLabel>
+                <FormLabel>Approximate band size</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={field.onChange}
                     defaultValue={field.value}
-                    className="flex flex-col space-y-1"
+                    className="flex flex-col gap-0"
                   >
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="1-50" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="1-50" />
                       </FormControl>
-                      <FormLabel className="font-normal">1-50 members</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">1-50 members</FormLabel>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="51-100" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="51-100" />
                       </FormControl>
-                      <FormLabel className="font-normal">51-100 members</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">51-100 members</FormLabel>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="101-150" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="101-150" />
                       </FormControl>
-                      <FormLabel className="font-normal">101-150 members</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">101-150 members</FormLabel>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="150+" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="150+" />
                       </FormControl>
-                      <FormLabel className="font-normal">150+ members</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">150+ members</FormLabel>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>
@@ -214,33 +242,30 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
             name="abilityLevel"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel>Ensemble Ability Level</FormLabel>
-                <FormDescription className="text-[0.8rem] text-muted-foreground">
-                  This helps us understand how to best serve your program.
-                </FormDescription>
+                <FormLabel>Music difficulty your band plays well</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={field.onChange}
                     defaultValue={field.value}
-                    className="flex flex-col space-y-1"
+                    className="flex flex-col gap-0"
                   >
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="1-2" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="1-2" />
                       </FormControl>
-                      <FormLabel className="font-normal">Grades 1-2</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 1–2</FormLabel>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="3-4" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="3-4" />
                       </FormControl>
-                      <FormLabel className="font-normal">Grades 3-4</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 3–4</FormLabel>
                     </FormItem>
-                    <FormItem className="flex items-center space-x-3 space-y-0">
+                    <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
-                        <RadioGroupItem value="5-6+" />
+                        <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="5-6+" />
                       </FormControl>
-                      <FormLabel className="font-normal">Grades 5-6+</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 5–6</FormLabel>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>
@@ -255,9 +280,9 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
           render={() => (
             <FormItem>
               <div className="mb-6 pt-6 wireframe-border-dashed border-t">
-                <FormLabel className="text-lg wireframe-heading">Services</FormLabel>
+                <FormLabel className="text-lg wireframe-heading">Services (optional)</FormLabel>
                 <FormDescription className="mt-2 text-muted-foreground">
-                  Select the services you may be interested in.
+                  Pick any you might want. Not sure yet? Leave them blank.
                 </FormDescription>
               </div>
               {serviceItems.map(item => (
@@ -269,10 +294,11 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
                     return (
                       <FormItem
                         key={item.id}
-                        className="flex flex-row items-start space-x-3 space-y-0"
+                        className="flex min-h-10 flex-row items-center space-x-3 space-y-0"
                       >
                         <FormControl>
                           <Checkbox
+                            className="border-muted-foreground data-[state=checked]:border-primary"
                             checked={field.value?.includes(item.id)}
                             onCheckedChange={checked => {
                               return checked
@@ -285,7 +311,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
                             }}
                           />
                         </FormControl>
-                        <FormLabel className="font-normal">
+                        <FormLabel className="flex-1 cursor-pointer py-2 font-normal">
                           {item.label}
                         </FormLabel>
                       </FormItem>
@@ -302,7 +328,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
           name="instrumentation"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Additional Notes or Questions</FormLabel>
+              <FormLabel>Notes or questions (optional)</FormLabel>
               <FormControl>
                 <Textarea
                   placeholder="Share instrumentation context, logistics, timelines, or anything else we should know."
@@ -319,10 +345,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
           name="referralSource"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>How did you hear about us?</FormLabel>
-              <FormDescription className="text-[0.8rem] text-muted-foreground">
-                This helps us understand how to reach more band directors like you.
-              </FormDescription>
+              <FormLabel>How did you hear about us? (optional)</FormLabel>
               <Select 
                 onValueChange={(value) => {
                   field.onChange(value);
@@ -359,7 +382,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
             name="referralBandDirector"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Who referred you?</FormLabel>
+                <FormLabel>Who referred you? (optional)</FormLabel>
                 <FormControl>
                   <Input
                     placeholder="Band director's name or school"
@@ -373,7 +396,12 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry }
         )}
         <div className="pt-10 mt-2 wireframe-border-dashed border-t">
           <Turnstile ref={turnstileRef} onToken={setTurnstileToken} className="mb-4" />
-          <Button type="submit" disabled={isLoading || turnstileToken === null} className="btn-wireframe-primary w-full h-12 text-sm uppercase tracking-wide">
+          {formError && (
+            <p role="alert" className="mb-4 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+              {formError}
+            </p>
+          )}
+          <Button type="submit" disabled={isLoading} className="btn-wireframe-primary w-full h-12 text-sm uppercase tracking-wide">
             {isLoading ? (
               <span className="inline-flex items-center">
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...
