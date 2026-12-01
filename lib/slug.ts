@@ -13,10 +13,15 @@ export function normaliseSlug(value: string): string {
   return value.trim().toLowerCase().replace(/-+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-/** A slug from a free-text title: drops punctuation, spaces become hyphens. */
+/**
+ * A slug from a free-text title: accented letters lose their accents
+ * ("Bartók" → "bartok"), punctuation is dropped, spaces become hyphens.
+ */
 export function slugFromTitle(title: string): string {
   return normaliseSlug(
     title
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .trim()
       .replace(/[^\w\s-]/g, '')
