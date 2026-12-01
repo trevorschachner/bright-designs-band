@@ -28,7 +28,11 @@ import {
   showArt,
 } from "@/components/features/services/shared"
 
-export const metadata: Metadata = buildMetadata({ title: "Custom Marching Band Show Design, Drill and Arrangements | Bright Designs", description: "Custom music, drill, choreography and program coordination for competitive high school bands. Clear timelines, music by May 1, drill by Labor Day.", path: '/services' })
+export const metadata: Metadata = buildMetadata({
+  title: "Marching Band Show Design, Music Arranging and Drill | Bright Designs",
+  description: "Custom music, drill, choreography and design coordination for competitive high school marching bands, plus partial custom music and catalog shows.",
+  path: "/services",
+})
 
 // All copy lives in lib/content/services.ts.
 
@@ -125,7 +129,7 @@ function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }
 }
 
 export default function ServicesPage() {
-  const { hero, ways, season, services, inbox, process, support, posterWall, contact } = copy
+  const { hero, services, ways, process, season, inbox, support, posterWall, contact } = copy
 
   return (
     <div className="overflow-x-clip bg-white pb-2 text-brand-midnight selection:bg-brand-electric selection:text-brand-midnight">
@@ -148,7 +152,27 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Three ways to get a show */}
+      {/* Show design services */}
+      <section aria-labelledby="svc-h" className="pb-8 pt-[88px] md:pb-16 md:pt-32">
+        <div className={WRAP}>
+          <SectionHead id="svc-h" heading={services.heading}>
+            <p className={`text-[17px] md:text-lg ${MUTED}`}>{services.intro}</p>
+          </SectionHead>
+          <div
+            aria-hidden="true"
+            className={`hidden gap-8 pb-3 font-heading text-sm font-medium min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,4fr)_240px] ${MUTED}`}
+          >
+            <span>{services.columns.service}</span>
+            <span>{services.columns.writes}</span>
+            <span>{services.columns.how}</span>
+          </div>
+          {services.rows.map((row) => (
+            <ServiceRowItem key={row.id} row={row} />
+          ))}
+        </div>
+      </section>
+
+      {/* Custom and catalog shows */}
       <section aria-labelledby="ways-h" className="pb-10 pt-[88px] md:pb-[72px] md:pt-[120px]">
         <div className={WRAP}>
           <SectionHead id="ways-h" heading={ways.heading}>
@@ -170,9 +194,19 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Process */}
+      <section id="process" aria-labelledby="proc-h" className="scroll-mt-24 py-[88px] md:pb-[120px] md:pt-32">
+        <div className={WRAP}>
+          <SectionHead id="proc-h" heading={process.heading}>
+            <p className={`text-[17px] md:text-lg ${MUTED}`}>{process.intro}</p>
+          </SectionHead>
+          <ProcessSheet process={process} />
+        </div>
+      </section>
+
       {/* Season timeline */}
       <section aria-labelledby="season-h" className={PANEL}>
-        <div className={`${WRAP} py-16 md:pb-[104px] md:pt-24`}>
+        <div className={`${WRAP} py-12 md:py-16`}>
           <SectionHead id="season-h" heading={season.heading}>
             <p className={`text-[17px] md:text-lg ${ON_DARK_MUTED}`}>
               <Rich text={season.intro} dark linkClassName="font-medium text-white underline underline-offset-[3px]" />
@@ -182,27 +216,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
-      {/* Each service */}
-      <section aria-labelledby="svc-h" className="pb-8 pt-[88px] md:pb-16 md:pt-32">
-        <div className={WRAP}>
-          <SectionHead id="svc-h" heading={services.heading}>
-            <p className={`text-[17px] md:text-lg ${MUTED}`}>{services.intro}</p>
-          </SectionHead>
-          <div
-            aria-hidden="true"
-            className={`hidden gap-8 pb-3 font-heading text-sm font-medium min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,4fr)_240px] ${MUTED}`}
-          >
-            <span>{services.columns.service}</span>
-            <span>{services.columns.writes}</span>
-            <span>{services.columns.how}</span>
-          </div>
-          {services.rows.map((row) => (
-            <ServiceRowItem key={row.id} row={row} />
-          ))}
-        </div>
-      </section>
-
-      {/* What lands in your inbox */}
+      {/* Show files */}
       <section
         id="inbox"
         aria-labelledby="inbox-h"
@@ -227,16 +241,6 @@ export default function ServicesPage() {
             </dl>
           </div>
           <InboxPacket packet={inbox.packet} />
-        </div>
-      </section>
-
-      {/* Process */}
-      <section id="process" aria-labelledby="proc-h" className="scroll-mt-24 py-[88px] md:pb-[120px] md:pt-32">
-        <div className={WRAP}>
-          <SectionHead id="proc-h" heading={process.heading}>
-            <p className={`text-[17px] md:text-lg ${MUTED}`}>{process.intro}</p>
-          </SectionHead>
-          <ProcessSheet process={process} />
         </div>
       </section>
 

@@ -2,7 +2,7 @@
  * Services page copy (/services). This is the single place to edit Services
  * copy. Sections appear below in the order they appear on the page:
  *
- *   hero → ways → season → services → inbox → process → support →
+ *   hero → services → ways → process → season → inbox → support →
  *   testimonials → posterWall → contact
  *
  * followed by `shows`, the show art the page uses (title, slug, image).
@@ -18,33 +18,6 @@
  *
  * Show references (`show: '...'`) are slugs; each must exist in `shows` below.
  * Service ids (`service: '...'`) are the anchors of the rows in `services`.
- */
-
-/*
- * Open questions before launch
- * ----------------------------
- * Numbers match OPEN-QUESTIONS.md from the copy deck. Items 1–7 are shown on
- * the page as the bracketed [ASK TREVOR: …] text so they can't ship by
- * accident; replace each with Trevor's answer.
- *
- *  1. Partial custom scope       ways.paths[partial] "You receive", 3rd item
- *  2. Partial custom timing      ways.paths[partial] "Timing"
- *  3. Partial custom revisions   ways.paths[partial] "Revisions"
- *  4. Partial custom exclusivity ways.paths[partial] "Exclusivity"
- *  5. Catalog files              ways.paths[catalog] "You receive"
- *  6. Catalog timing             ways.paths[catalog] "Timing"
- *  7. Catalog edits              ways.paths[catalog] "Revisions" (the sentence
- *                                before the bracket also needs approval)
- *
- * Items 8–15 ask Trevor to approve copy that is already in place:
- *  8. Custom music dates         hero.headline, season stops/bars, process step 5
- *  9. Consultation chart         process step 1 "You get"
- * 10. Design calls and playlists services.rows[design|coordination].how, process step 3
- * 11. Cut track                  process step 3
- * 12. Two arrangers              services.rows[music].how
- * 13. Custom revisions           ways.paths[custom] "Revisions"
- * 14. Staging                    services.rows[visual].how
- * 15. About                      not on this page (About copy)
  */
 
 export type Cta = { label: string; href: string };
@@ -136,11 +109,28 @@ export type ServicesContent = {
     primary: Cta;
     secondary: Cta;
   };
+  services: {
+    heading: string;
+    intro: string;
+    columns: { service: string; writes: string; how: string };
+    rows: ServiceRow[];
+  };
   ways: {
     heading: string;
     intro: string;
     legend: { newMusic: string; existing: string };
     paths: Way[];
+  };
+  process: {
+    heading: string;
+    intro: string;
+    columns: { step: string; what: string; get: string };
+    /** Label above the "You get" text on phones, where the table stacks. */
+    getPrefix: string;
+    /** `get` is rich (it may link to #inbox). */
+    steps: ProcessStep[];
+    /** `label` sits before the links. */
+    footer: { label: string; links: Cta[] };
   };
   season: {
     heading: string;
@@ -153,12 +143,6 @@ export type ServicesContent = {
     /** Screen-reader label for the list of bars on wide screens. */
     barsLabel: string;
   };
-  services: {
-    heading: string;
-    intro: string;
-    columns: { service: string; writes: string; how: string };
-    rows: ServiceRow[];
-  };
   inbox: {
     heading: string;
     intro: string;
@@ -170,17 +154,6 @@ export type ServicesContent = {
       parts: { title: string; subtitle: string; tag: string };
       score: { title: string; subtitle: string; kicker: string; tag: string };
     };
-  };
-  process: {
-    heading: string;
-    intro: string;
-    columns: { step: string; what: string; get: string };
-    /** Label above the "You get" text on phones, where the table stacks. */
-    getPrefix: string;
-    /** `get` is rich (it may link to #inbox). */
-    steps: ProcessStep[];
-    /** `label` sits before the links. */
-    footer: { label: string; links: Cta[] };
   };
   support: {
     heading: string;
@@ -215,32 +188,80 @@ const ART = 'https://yibokqolsyxosftcupgz.supabase.co/storage/v1/object/public/B
 
 export const servicesContent: ServicesContent = {
   hero: {
-    headline: 'We get you **winds by May 1** and **drill by Labor Day**.',
-    body: 'We write competitive marching band shows for high school bands. Bring us a concept, a favorite tune or the box show you keep coming back to. We’ll tell you what we’d do with it.',
-    primary: { label: 'Start a custom show', href: '/contact' },
+    headline: 'Marching band show design',
+    body: 'We write music and drill for competitive high school marching bands. We answer messages promptly and deliver on the dates we agree to. We finish the full show before summer, including music and drill.',
+    primary: { label: 'Request a call', href: '/contact' },
     secondary: { label: 'Browse the catalog', href: '/shows' },
   },
 
+  services: {
+    heading: 'Show design services',
+    intro:
+      'Music and drill are separate services. We can also help with choreography or coordinate the design team if your staff is already handling part of the show.',
+    columns: { service: 'Service', writes: 'What you get', how: 'How we work' },
+    rows: [
+      {
+        id: 'design',
+        name: 'Full show design',
+        when: 'Concept and storyboard',
+        writes: ['Show concept', 'Storyboard', 'Music, visual design, choreography and coordination'],
+        how: 'We bring a few ideas to the first design calls and storyboard the one we settle on. The visual designer joins us so we can talk through what the biggest musical moments might look like on the field.',
+        tile: { kind: 'show', show: 'art-shaped-box' },
+      },
+      {
+        id: 'music',
+        name: 'Music arranging',
+        when: 'Winds and percussion',
+        writes: ['Wind book', 'Percussion book', 'Sound design and electronics'],
+        how: 'Trevor and Brighton both go through every piece in the wind book. One writes the draft and the other reads it. We talk about who can carry a solo before we write one.',
+        tile: { kind: 'drill', diagram: 'arc', caption: 'Hornline arc at the front of the field' },
+      },
+      {
+        id: 'visual',
+        name: 'Drill and staging',
+        when: 'Sets and transitions',
+        writes: ['Drill', 'Staging'],
+        how: 'Ryan goes through the score letter by letter to work out what the audience should be looking at. He plans how a soloist gets out of the form before their entrance.',
+        tile: { kind: 'drill', diagram: 'diagonal', caption: 'Diagonal into a company front' },
+      },
+      {
+        id: 'choreo',
+        name: 'Wind and guard choreography',
+        when: 'Alongside drill',
+        writes: ['Wind choreography', 'Guard choreography'],
+        how: 'We write movement to the counts in the book. We look at the drill to see how much room the guard and winds have to move in each set.',
+        tile: { kind: 'drill', diagram: 'choreo', caption: 'Guard in yellow around the winds' },
+      },
+      {
+        id: 'coordination',
+        name: 'Design team coordination',
+        when: 'First call to last show',
+        writes: ['One point of contact', 'A schedule for the season'],
+        how: 'One person keeps the director and writers up to date. While we’re settling on ideas, we get the team on a call every week or two.',
+        tile: { kind: 'drill', diagram: 'leader', caption: 'One contact for the design team' },
+      },
+    ],
+  },
+
   ways: {
-    heading: 'Three ways to get a show',
-    intro: 'Pick how much of the book you want us to write from scratch.',
-    legend: { newMusic: 'Written for your band', existing: 'From the catalog' },
+    heading: 'Custom and catalog shows',
+    intro: 'For the music, we can write a new book, mix a few new pieces with catalog arrangements or work from the catalog.',
+    legend: { newMusic: 'New music', existing: 'Catalog music' },
     paths: [
       {
         id: 'custom',
-        name: 'Fully custom',
+        name: 'Full custom',
         newMusicDots: 6,
-        dotsLabel: 'All the music is written for your band',
-        summary:
-          'We start with who you have in each section, who can carry a solo and where you want to take the band over the next few years.',
+        dotsLabel: 'When music is included, every piece is written for your band',
+        summary: 'We can design the whole show, write just the music or write just the drill.',
         facts: [
           {
-            label: 'You receive',
+            label: 'Whole-show option',
             value: [
               'Show concept and storyboard',
               'Wind and percussion books written for your band',
               'Sound design and electronics',
-              'Drill and visual coordination',
+              'Drill, choreography and visual coordination',
               'Consultation through the season',
             ],
           },
@@ -248,7 +269,7 @@ export const servicesContent: ServicesContent = {
           { label: 'Revisions', value: 'We keep editing the music and drill until they work for your band.' },
           { label: 'Exclusivity', value: 'Only your program gets this show.' },
         ],
-        cta: { label: 'Start a custom show', href: '/contact?type=custom' },
+        cta: { label: 'Ask about a custom show', href: '/contact?type=custom' },
         ctaStyle: 'primary',
         art: {
           main: { show: 'the-night-circus', caption: '[The Night Circus](/shows/the-night-circus)' },
@@ -260,40 +281,25 @@ export const servicesContent: ServicesContent = {
       },
       {
         id: 'partial',
-        name: 'Partial custom',
+        name: 'Partial custom music',
         newMusicDots: 2,
-        dotsLabel: 'New music mixed with catalog arrangements',
-        summary:
-          'We can write a tune or two for your band and build the rest of the book from arrangements we already have.',
+        dotsLabel: 'Music only, with new pieces and catalog arrangements',
+        summary: 'We write a few new pieces and fill out the book with catalog arrangements.',
         facts: [
           {
             label: 'You receive',
             value: [
-              'New pieces for your instrumentation and ability',
-              'Catalog arrangements to finish the book',
-              // Open question 1.
-              '[ASK TREVOR: Are drill and visual coordination included with partial custom or booked separately?]',
+              'New pieces scored for the band’s instrumentation',
+              'Catalog arrangements for the rest of the music',
             ],
           },
-          // Open question 2.
-          { label: 'Timing', value: '[ASK TREVOR: What turnaround should we publish for partial custom?]' },
-          // Open question 3.
-          {
-            label: 'Revisions',
-            value: '[ASK TREVOR: Does the custom revision policy also cover partial custom, including reused charts?]',
-          },
-          // Open question 4.
-          {
-            label: 'Exclusivity',
-            value: '[ASK TREVOR: Are new charts exclusive to the program and reused charts exclusive within its circuit?]',
-          },
         ],
-        cta: { label: 'Plan a partial custom show', href: '/contact?type=partial' },
+        cta: { label: 'Ask about partial custom music', href: '/contact?type=partial' },
         ctaStyle: 'outline',
         art: {
           main: {
             show: 'hive-mind',
-            caption: 'Start with a show like [Hive Mind](/shows/hive-mind) and we can write new pieces around it.',
+            caption: '[Hive Mind](/shows/hive-mind) is an example of a book we could write new pieces around.',
           },
           row: [
             { show: 'mechanica', caption: '[Mechanica](/shows/mechanica)' },
@@ -303,33 +309,16 @@ export const servicesContent: ServicesContent = {
       },
       {
         id: 'catalog',
-        name: 'From the catalog',
+        name: 'Catalog shows',
         newMusicDots: 0,
         dotsLabel: 'Music from the catalog',
-        summary:
-          'If you can already hear your band in a box show, you don’t need to hire us for custom. Pick the book you want and we can take it from there.',
+        summary: 'Every box show in the catalog started as a show we wrote for a band.',
         facts: [
           {
             label: 'Two options',
-            value: ['Take a complete show as written.', 'Build your own show from movements in the catalog.'],
+            value: ['A complete show as written.', 'A show assembled from catalog movements.'],
           },
-          // Open question 5.
-          {
-            label: 'You receive',
-            value:
-              '[ASK TREVOR: What files come with a full catalog show and with a build-your-own show? Is drill separate for both?]',
-          },
-          // Open question 6.
-          {
-            label: 'Timing',
-            value: '[ASK TREVOR: What turnaround should we publish for a show as written and for a build-your-own show?]',
-          },
-          // Open question 7.
-          {
-            label: 'Revisions',
-            value:
-              'We can re-score a book for your instrumentation or swap in a different tune. [ASK TREVOR: Which catalog changes are included, and when does a swap count as partial custom?]',
-          },
+          { label: 'You receive', value: 'Scores, parts, MP3s and XML files.' },
           { label: 'Exclusivity', value: 'We reserve the show for your band in your circuit.' },
         ],
         cta: { label: 'Browse the catalog', href: '/shows' },
@@ -343,142 +332,49 @@ export const servicesContent: ServicesContent = {
               { show: 'snow-angels', caption: 'A movement from [Snow Angels](/shows/snow-angels)' },
               { show: 'ignite', caption: 'A movement from [Ignite](/shows/ignite)' },
             ],
-            note: 'Pick the movements you want and we’ll put them together into one show.',
+            note: 'Each movement comes from a different book.',
           },
         },
       },
     ],
   },
 
-  season: {
-    heading: 'From first call to championships',
-    intro:
-      'We work backward from when you need to teach the show. This is how we schedule a custom season. For what we send you along the way, [read the design steps](#process).',
-    stops: [
-      { id: 'first-call', label: 'First call', kind: 'stop' },
-      { id: 'contracts', label: 'Contracts', kind: 'stop' },
-      { id: 'concepts', label: 'Concepts', kind: 'stop' },
-      { id: 'drafts', label: 'Drafts', kind: 'stop' },
-      { id: 'music', label: 'May 1', kicker: 'Wind book by', kind: 'milestone' },
-      { id: 'drill', label: 'Labor Day', kicker: 'Drill by', kind: 'milestone' },
-      { id: 'season', label: 'Season support', kind: 'stop' },
-      { id: 'championships', label: 'Championships', kind: 'end' },
-    ],
-    bars: [
-      { service: 'coordination', label: 'Program coordination', note: 'First call to last show', from: 'first-call', to: 'championships', tone: 'outline' },
-      { service: 'design', label: 'Custom show design', from: 'concepts', to: 'drafts', tone: 'lampshade' },
-      { service: 'music', label: 'Music design', note: 'Winds by May 1', from: 'drafts', to: 'music', tone: 'sky' },
-      { service: 'visual', label: 'Visual design', note: 'Drill by Labor Day', from: 'music', to: 'drill', tone: 'white' },
-      { service: 'choreo', label: 'Choreography', from: 'drill', to: 'season', tone: 'deep' },
-      { service: 'support', label: 'In-season support', from: 'season', to: 'championships', tone: 'deep' },
-    ],
-    wholeLineNote: 'runs from the first call to the last show.',
-    barsLabel: 'Services across the season',
-  },
-
-  services: {
-    heading: 'What we do for your band',
-    intro:
-      'We can take on the whole show. If your staff already has part of it covered, you can hire us for music, visual design, choreography or coordination on its own.',
-    columns: { service: 'Service', writes: 'What you get', how: 'How we work' },
-    rows: [
-      {
-        id: 'design',
-        name: 'Custom show design',
-        when: 'From concept onward',
-        writes: ['Show concept', 'Storyboard', 'Music, visual design, choreography and coordination'],
-        how: 'We bring you a few ideas and storyboard the one you pick. We get the visual designer on the calls so we can plan the big hits together before anyone starts writing. Included in a [fully custom show](#custom).',
-        tile: { kind: 'show', show: 'art-shaped-box' },
-      },
-      {
-        id: 'music',
-        name: 'Music design',
-        when: 'Winds by May 1',
-        writes: ['Wind book', 'Percussion book', 'Sound design and electronics'],
-        how: 'Trevor and Brighton both go through every piece in the wind book. One of us writes the draft and the other gets a turn with the red pen. We write for the players you have, down to who can carry a solo.',
-        tile: { kind: 'drill', diagram: 'arc', caption: 'Hornline arc at the front of the field' },
-      },
-      {
-        id: 'visual',
-        name: 'Visual design',
-        when: 'Drill by Labor Day',
-        writes: ['Drill', 'Staging'],
-        how: 'We go through the score letter by letter to decide what people should be looking at. If a player has a solo, we work out how to get them out of the form before they need to play.',
-        tile: { kind: 'drill', diagram: 'diagonal', caption: 'Diagonal into a company front' },
-      },
-      {
-        id: 'choreo',
-        name: 'Choreography',
-        when: 'Alongside drill',
-        writes: ['Wind choreography', 'Guard choreography'],
-        how: 'We write movement to the counts in the book and to what your students can do. The guard and winds need to know where they fit in the same picture.',
-        tile: { kind: 'drill', diagram: 'choreo', caption: 'Guard in yellow around the winds' },
-      },
-      {
-        id: 'coordination',
-        name: 'Program coordination',
-        when: 'First call to last show',
-        writes: ['One point of contact', 'A schedule for the season'],
-        how: 'You have one person to call while we keep the writers talking to each other. We like to get the team on a design call every week or two while we’re hashing out ideas.',
-        tile: { kind: 'drill', diagram: 'leader', caption: 'One contact for the design team' },
-      },
-    ],
-  },
-
-  inbox: {
-    heading: 'What lands in your inbox',
-    intro:
-      'Here’s what we usually send for a fully custom show. We work with bands across the country, mostly by video call and shared files.',
-    items: [
-      { label: 'Scores', detail: 'Full wind and percussion scores.' },
-      { label: 'Individual parts', detail: 'Parts for the instrumentation you gave us.' },
-      { label: 'Audio recordings', detail: 'Recordings your students can rehearse with.' },
-      { label: 'Drill files', detail: 'The full drill, set by set.' },
-    ],
-    packet: {
-      drill: 'Drill files',
-      audio: 'Audio recordings',
-      parts: { title: 'Mellophone 1', subtitle: 'Individual part', tag: 'Individual parts' },
-      score: { title: 'Movement I', subtitle: 'Full score', kicker: 'Your show', tag: 'Scores' },
-    },
-  },
-
   process: {
-    heading: 'How we write your show',
+    heading: 'The design process',
     intro:
-      'Strong opinions, loosely held. We’ll tell you why we picked a tune, and we want you to tell us if you can’t hear your band playing it.',
+      'We talk through the music and staging with the director while there’s still time to change them. Sometimes that means taking a trumpet part down or giving a soloist more counts to get out of the form.',
     columns: { step: 'Step', what: 'What happens', get: 'You get' },
     getPrefix: 'You get',
     steps: [
       {
-        name: 'Consultation',
-        what: 'We talk about last season, your goals and who’s coming back. Tell us where the band is strong and where it needs room to grow.',
-        get: 'A strengths and weaknesses chart for your instrumentation, difficulty and soloists.',
+        name: 'First call',
+        what: 'We talk about last season, who’s coming back and where you want to take the band.',
+        get: 'A starting point for the book, including instrumentation, difficulty and possible soloists.',
       },
       {
-        name: 'Contracts',
+        name: 'Agreement',
         what: 'We agree on what we’re writing and when you need it.',
         get: 'A written agreement and delivery schedule.',
       },
       {
-        name: 'Design concepts',
-        what: 'We share playlists, settle on a concept and splice the music into a cut track. We listen for where the big moments land before we write the book.',
-        get: 'Show ideas to choose from and a cut track to sign off on.',
+        name: 'Concept and cut track',
+        what: 'We bring playlists to the design calls. Once we’ve picked the music, we splice it into a cut track and listen to the pacing before we start writing the book.',
+        get: 'A cut track to listen through and approve.',
       },
       {
         name: 'Drafts',
-        what: 'We send drafts as we write them. Tell us if a part sits too high or a transition drags, and we’ll go back into the score.',
+        what: 'We send drafts as we write them and talk through what needs another pass.',
         get: 'Drafts you can hear and mark up as the book takes shape.',
       },
       {
-        name: 'Completion',
-        what: 'We aim to have the whole wind book in your hands by your first spring camp. Let the kids play it and tell us what needs another pass.',
+        name: 'Delivery',
+        what: 'We send the whole wind book so the band can read it together. If something feels different with students playing it, we can go back into the score.',
         get: '[Scores, parts, audio and drill files](#inbox-h) on your delivery schedule.',
       },
       {
-        name: 'Support',
-        what: 'Once the band is on the field, we can adjust the music, pacing or staging based on what you’re seeing in rehearsal.',
-        get: 'A design team you can still call before your last show.',
+        name: 'Rehearsal adjustments',
+        what: 'Once the band is on the field, we can watch a run and talk about what needs to change.',
+        get: 'Edits to the music, pacing or staging.',
       },
     ],
     footer: {
@@ -490,10 +386,52 @@ export const servicesContent: ServicesContent = {
     },
   },
 
+  season: {
+    heading: 'Season schedule',
+    intro: 'We work backward from the first read-through and the first drill rehearsal when we set the schedule.',
+    stops: [
+      { id: 'first-call', label: 'First call', kind: 'stop' },
+      { id: 'contracts', label: 'Agreement', kind: 'stop' },
+      { id: 'concepts', label: 'Concepts', kind: 'stop' },
+      { id: 'drafts', label: 'Drafts', kind: 'stop' },
+      { id: 'music', label: 'Wind book', kind: 'stop' },
+      { id: 'drill', label: 'Drill files', kind: 'stop' },
+      { id: 'season', label: 'Rehearsals', kind: 'stop' },
+      { id: 'championships', label: 'Championships', kind: 'end' },
+    ],
+    bars: [
+      { service: 'coordination', label: 'Design coordination', note: 'First call to last show', from: 'first-call', to: 'championships', tone: 'outline' },
+      { service: 'design', label: 'Custom show design', from: 'concepts', to: 'drafts', tone: 'lampshade' },
+      { service: 'music', label: 'Music arranging', from: 'drafts', to: 'music', tone: 'sky' },
+      { service: 'visual', label: 'Drill and staging', from: 'music', to: 'drill', tone: 'white' },
+      { service: 'choreo', label: 'Choreography', from: 'music', to: 'drill', tone: 'deep' },
+      { service: 'support', label: 'Show support', from: 'season', to: 'championships', tone: 'deep' },
+    ],
+    wholeLineNote: 'runs from the first call to the last show.',
+    barsLabel: 'Services across the season',
+  },
+
+  inbox: {
+    heading: 'Scores, parts and drill',
+    intro: 'Included when we write both the music and drill for a full show.',
+    items: [
+      { label: 'Scores', detail: 'Full wind and percussion scores.' },
+      { label: 'Individual parts', detail: 'Parts for each instrument in the book.' },
+      { label: 'Audio recordings', detail: 'Recordings your students can rehearse with.' },
+      { label: 'Drill files', detail: 'The full drill, set by set.' },
+    ],
+    packet: {
+      drill: 'Drill files',
+      audio: 'Audio recordings',
+      parts: { title: 'Mellophone 1', subtitle: 'Individual part', tag: 'Individual parts' },
+      score: { title: 'Movement I', subtitle: 'Full score', kicker: 'Wind book', tag: 'Scores' },
+    },
+  },
+
   support: {
-    heading: 'In-season support',
+    heading: 'Clinics and show support',
     intro:
-      'If something takes too long to move or the big hit gets lost from the box, call us. We can help even if we didn’t write your show.',
+      'We can watch a rehearsal and help work out why a set takes too long to teach or a hit gets lost from the box. This is available to bands marching any show.',
     tileCaption: 'View from the judges’ box',
     items: [
       { name: 'Clinics', detail: 'We work with your students on music or visual, at your school or over video.' },
@@ -503,29 +441,28 @@ export const servicesContent: ServicesContent = {
       },
       {
         name: 'Consultation & teaching',
-        detail:
-          'Bring us in once or keep us on through the season. We can help with teaching, pacing and staging as the show goes on the field.',
+        detail: 'We can help teach drill for a rehearsal or work with the band through the season.',
       },
       {
         name: 'Licensing',
         detail: 'We can handle music licensing or walk you through it for BOA, WGI and state associations.',
       },
     ],
-    cta: { label: 'Book a clinic', href: '/contact?type=support' },
+    cta: { label: 'Ask about a clinic', href: '/contact?type=support' },
   },
 
   testimonials: {
-    label: 'What directors say',
+    label: 'Director testimonials',
     quotes: [
-      { author: 'Dr. Chris Lee', sentences: 1, highlight: 'a major part of our success' },
-      { author: 'Jared Kaufman', sentences: 1, highlight: 'came together so quickly' },
-      { author: 'Dillon Watkins', from: 2, sentences: 1, highlight: 'we had just as much fun teaching it' },
+      { author: 'Dr. Chris Lee', sentences: 1, highlight: 'timeliness and the ability to listen' },
+      { author: 'Tyler Vandermeer', sentences: 1, highlight: 'timely, professional and accomplished' },
+      { author: 'Dillon Watkins', from: 1, sentences: 1, highlight: 'professional and timely' },
       { author: 'Kolman McMurphy', sentences: 1, highlight: 'achievable and engaging' },
     ],
   },
 
   posterWall: {
-    heading: 'Shows we’ve written',
+    heading: 'Show examples',
     cta: { label: 'Browse the catalog', href: '/shows' },
     shows: [
       'fast-lane',
@@ -544,8 +481,8 @@ export const servicesContent: ServicesContent = {
   },
 
   contact: {
-    heading: 'Tell us when **you start teaching**',
-    body: 'Send us your spring camp date, what you know about your numbers and where you compete. If you’ve got a tune you can’t get out of your head, send us that too.',
+    heading: 'Contact',
+    body: 'If you have a tune in mind or a show from the catalog you keep coming back to, we can talk through what it would take to put it on the field.',
     cta: { label: 'Request a quote', href: '/contact' },
   },
 
