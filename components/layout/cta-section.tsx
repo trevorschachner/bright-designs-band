@@ -20,7 +20,7 @@ export function CTASection() {
           Give your students a show <span className="text-brand-sky">they deserve to perform.</span>
         </h2>
         <p className="mx-auto max-w-2xl text-lg md:text-xl mb-10 text-gray-200 leading-relaxed">
-          We write each show around your students: what they play and march well now, and what will stretch them. Every part arrives on time, and we answer when you write.
+          We write each show around your students: what they play and march well now, and what will stretch them. We pride ourselves on our timeliness and responsiveness. You don&apos;t have to worry about another designer ghosting you.
         </p>
         <Button
           size="lg"
