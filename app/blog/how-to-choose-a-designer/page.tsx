@@ -154,7 +154,7 @@ export default function HowToChooseADesignerPage() {
             {/* CTA */}
             <div className="bg-brand-midnight text-white p-8 sm:p-10 rounded-2xl text-center">
               <h2 className="text-2xl font-bold mb-4 font-heading">Talk to us about your season</h2>
-              <p className="mb-8 text-gray-300 max-w-md mx-auto">
+              <p className="mb-8 text-white/70 max-w-md mx-auto">
                 Tell us about your band and what you want your students to get out of the show.
               </p>
               <div className="flex flex-wrap justify-center gap-4">

@@ -72,7 +72,7 @@ export default function Testimonials() {
                   <Card className="h-full border-none bg-white/10 text-white">
                     <CardContent className="p-6 flex flex-col h-full">
                       <div className="flex-grow">
-                        <blockquote className="text-base leading-relaxed text-gray-100 mb-6">
+                        <blockquote className="text-base leading-relaxed text-white/90 mb-6">
                           &ldquo;{testimonial.content}&rdquo;
                         </blockquote>
                       </div>
@@ -83,7 +83,7 @@ export default function Testimonials() {
                         <div className="text-sm text-brand-electric">
                           {testimonial.title}
                         </div>
-                        <div className="text-sm text-gray-300">
+                        <div className="text-sm text-white/70">
                           {testimonial.school}
                         </div>
                       </div>

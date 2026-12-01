@@ -113,15 +113,15 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-bright-primary/5 via-white to-bright-third/5 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <Card className="frame-card">
+        <Card>
           <CardHeader className="text-center space-y-4 pb-8">
-            <div className="mx-auto w-16 h-16 bg-bright-primary rounded-xl flex items-center justify-center">
+            <div className="mx-auto w-16 h-16 bg-action rounded-xl flex items-center justify-center">
               <Shield className="w-8 h-8 text-foreground" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-bold text-foreground font-primary">
+              <CardTitle className="text-2xl font-bold text-foreground font-heading">
                 Admin Access
               </CardTitle>
               <CardDescription className="text-muted-foreground mt-2">
@@ -134,18 +134,18 @@ function LoginForm() {
           
           <CardContent className="space-y-6">
             {error && (
-              <Alert className="border-red-200 bg-red-50">
-                <AlertCircle className="h-4 w-4 text-red-600" />
-                <AlertDescription className="text-red-800">
+              <Alert className="border-destructive/30 bg-destructive/10">
+                <AlertCircle className="h-4 w-4 text-destructive" />
+                <AlertDescription className="text-destructive">
                   {error}
                 </AlertDescription>
               </Alert>
             )}
 
             {success && (
-              <Alert className="border-green-200 bg-green-50">
-                <Check className="h-4 w-4 text-green-600" />
-                <AlertDescription className="text-green-800">
+              <Alert className="border-success/30 bg-success/10">
+                <Check className="h-4 w-4 text-success" />
+                <AlertDescription className="text-success">
                   {success}
                 </AlertDescription>
               </Alert>
@@ -212,7 +212,7 @@ function LoginForm() {
                   <p>Didn&apos;t receive a code?</p>
                   <Button 
                     variant="link" 
-                    className="p-0 h-auto font-normal text-bright-primary hover:text-bright-primary/80"
+                    className="p-0 h-auto font-normal"
                     onClick={sendMagicLink}
                     disabled={loading}
                   >

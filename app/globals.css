@@ -120,8 +120,13 @@
     --accent: 194 100% 64%;
     --accent-foreground: 229 50% 20%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    /* Status colours, shown only where a status is. Both pass 4.5:1 as text on
+       white and on their own /10 tint, and carry white text when filled. */
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    /* "Turf" #0C3825 */
+    --success: 154 65% 13%;
+    --success-foreground: 0 0% 100%;
 
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
