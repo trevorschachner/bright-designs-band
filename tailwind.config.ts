@@ -1,7 +1,12 @@
 import type { Config } from "tailwindcss"
 
 const config: Config = {
+  // Light only: `dark:` classes never apply (no .dark class is ever set).
   darkMode: ["class"],
+  // hover: styles only on devices that can hover, so taps on phones do not leave sticky hover states.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./pages/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
