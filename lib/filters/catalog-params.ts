@@ -123,13 +123,18 @@ function cleanCondition(raw: unknown, fields: FilterField[]): FilterCondition | 
 
   // `value` stays undefined when `values` carries the operands; JSON drops it,
   // so the serialised form (and the cache key) has one spelling per filter.
+  // An enum operand must be a member: anything else reaches a Postgres enum
+  // comparison and fails the whole query ("invalid input value for enum").
+  const member = (v: Scalar) => !def.enumValues || (typeof v === 'string' && def.enumValues.includes(v))
   const condition: FilterCondition = { field: def.key, operator: operator as FilterOperator, value: undefined }
   if (Array.isArray(values)) {
-    const kept = values.filter(isScalar).slice(0, MAX_VALUES).map(cleanScalar)
+    const kept = values.filter(isScalar).slice(0, MAX_VALUES).map(cleanScalar).filter(member)
     if (kept.length === 0) return null
     condition.values = kept
   } else if (isScalar(value)) {
-    condition.value = cleanScalar(value)
+    const v = cleanScalar(value)
+    if (!member(v)) return null
+    condition.value = v
   } else if (operator !== 'isNull' && operator !== 'isNotNull') {
     return null
   }

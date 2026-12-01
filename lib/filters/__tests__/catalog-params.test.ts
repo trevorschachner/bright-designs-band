@@ -98,3 +98,28 @@ describe('catalogHref', () => {
     ).toBe('/arrangements?scene=ballad')
   })
 })
+
+describe('enum values are checked against the enum', () => {
+  const json = (conditions: unknown[]) => 'filters=' + encodeURIComponent(JSON.stringify(conditions))
+
+  it('drops a legacy JSON condition whose enum value is not a member', () => {
+    expect(parse(json([{ field: 'ensembleSize', operator: 'equals', value: 'bogus' }])).conditions).toEqual([])
+    expect(parse(json([{ field: 'difficulty', operator: 'in', values: ['Expert', 7, null] }])).conditions).toEqual([])
+  })
+
+  it('keeps only the members of a mixed list', () => {
+    expect(parse(json([{ field: 'ensembleSize', operator: 'in', values: ['bogus', 'large'] }])).conditions).toEqual([
+      { field: 'ensembleSize', operator: 'in', values: ['large'] },
+    ])
+  })
+
+  it('drops unknown flat values too', () => {
+    expect(parse('size=bogus,huge&difficulty=expert').conditions).toEqual([])
+  })
+
+  it('leaves non-enum fields alone', () => {
+    expect(parse(json([{ field: 'year', operator: 'gte', value: 2025 }])).conditions).toEqual([
+      { field: 'year', operator: 'gte', value: 2025 },
+    ])
+  })
+})
