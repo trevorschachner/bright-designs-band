@@ -36,7 +36,7 @@ interface AudioPlayerComponentProps {
   showTitle?: string // Show these tracks belong to (shown in analytics/bar metadata)
 }
 
-const toPlayable = (track: AudioTrack, showTitle?: string): PlayableTrack => ({
+export const toPlayable = (track: AudioTrack, showTitle?: string): PlayableTrack => ({
   src: track.url,
   title: track.title,
   showTitle,
@@ -91,6 +91,38 @@ function Progress({ currentTime, duration, compact, onSeek }: {
         <span>{playerTime(duration)}</span>
       </div>
     </div>
+  )
+}
+
+/**
+ * One button that plays a page's whole queue from the top (or pauses/resumes
+ * it once one of its tracks is loaded). For a page's first screen, where the
+ * full player sits further down.
+ */
+export function PlayQueueButton({ tracks, showTitle, label, className, variant = "default" }: {
+  tracks: AudioTrack[]
+  showTitle?: string
+  label: string
+  className?: string
+  variant?: "default" | "outline"
+}) {
+  const { play, toggle } = useAudioActions()
+  const { track, playing } = useAudioState()
+  const queue = useMemo(() => tracks.map((t) => toPlayable(t, showTitle)), [tracks, showTitle])
+  const isMine = track !== null && queue.some((q) => q.src === track.src)
+  const isPlaying = isMine && playing
+  if (queue.length === 0) return null
+  return (
+    <Button
+      type="button"
+      size="lg"
+      variant={variant}
+      className={className}
+      onClick={() => (isMine ? toggle() : play(queue[0], queue))}
+    >
+      {isPlaying ? <Pause className="w-4 h-4 mr-2 fill-current" aria-hidden="true" /> : <Play className="w-4 h-4 mr-2 fill-current" aria-hidden="true" />}
+      {isPlaying ? "Pause" : isMine ? "Resume" : label}
+    </Button>
   )
 }
 

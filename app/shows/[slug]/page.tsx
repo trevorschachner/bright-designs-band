@@ -1,6 +1,5 @@
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Breadcrumb,
   BreadcrumbList,
@@ -9,8 +8,8 @@ import {
   BreadcrumbSeparator,
   BreadcrumbPage,
 } from '@/components/ui/breadcrumb'
-import { Clock, Users, School, Download, Play, Calendar, Music, Music2, Target, ArrowLeft, MessageSquare } from 'lucide-react'
-import { AudioPlayerComponent } from '@/components/features/audio-player'
+import { Clock, ListMusic, School } from 'lucide-react'
+import { PlayQueueButton, type AudioTrack } from '@/components/features/audio-player'
 import { YouTubeFacade } from '@/components/features/youtube-facade'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -18,10 +17,11 @@ import { CheckAvailabilityModal } from '@/components/forms/check-availability-mo
 import { getShowBySlug, getShowArrangements, getPublicShowFiles, getAllShowSlugs, getSlugRedirect, getRelatedShows, type ShowDifficulty } from '@/lib/services/shows'
 import { getPublicPiecesByArrangementIds } from '@/lib/services/pieces'
 import { showArt } from '@/lib/media/show-art'
-import { SourcePieces } from '@/components/features/source-pieces'
+import { ShowParts, type ShowPart } from './show-parts'
 import { WhatIsIncluded } from '@/components/features/what-is-included'
 import { ResaleCallout } from '@/components/features/resale-callout'
-import { arrangementContactHref } from '@/lib/contact-link'
+import { showContactHref } from '@/lib/contact-link'
+import { durationLabel, ensembleLabel, gradeLabel } from '@/lib/display'
 import type { Metadata } from 'next'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import { showTitle } from '@/lib/seo/titles'
@@ -177,12 +177,47 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
   // Determine display image: graphicUrl > thumbnailUrl > show image file > null
   const displayImageUrl = showArt({ ...show, imageUrl: showImageFile?.url })
 
-  const formatSeconds = (total?: number | null) => {
-    if (!total || total < 0) return '—'
-    const m = Math.floor(total / 60)
-    const s = total % 60
-    return `${m}:${String(s).padStart(2, '0')}`
-  }
+  // Each part once, for the track list and the header's play button.
+  const parts: ShowPart[] = arrangements.map((a, index) => {
+    const title = a.title || `${show.title}, part ${index + 1}`
+    // The scene is left out when the title already says it ("… (Opener)").
+    const scene = a.scene && !title.toLowerCase().includes(String(a.scene).toLowerCase()) ? String(a.scene) : null
+    const meta = [
+      scene,
+      gradeLabel(a.grade),
+      a.durationSeconds ? durationLabel(a.durationSeconds) : null,
+      ensembleLabel(a.ensembleSize),
+      // Only when it differs from the show's year, which the header shows.
+      a.year && a.year !== show.year ? String(a.year) : null,
+    ].filter(Boolean).join(' · ')
+    const credits = [
+      a.composer ? `Composer: ${a.composer}` : null,
+      a.arranger ? `Winds: ${a.arranger}` : null,
+      a.percussionArranger ? `Percussion: ${a.percussionArranger}` : null,
+    ].filter(Boolean).join(' · ') || null
+    const track: AudioTrack | null = a.audioUrl
+      ? {
+          id: String(a.id),
+          title,
+          url: a.audioUrl,
+          duration: a.durationSeconds ? durationLabel(a.durationSeconds) : undefined,
+          imageUrl: displayImageUrl || undefined,
+        }
+      : null
+    return {
+      id: a.id,
+      slug: a.slug,
+      title,
+      composer: a.composer,
+      meta,
+      credits,
+      description: a.description || null,
+      pieces: piecesByArrangement[a.id] ?? [],
+      track,
+    }
+  })
+  const tracks = parts.flatMap((p) => (p.track ? [p.track] : []))
+  const partsLabel = `${arrangements.length} ${arrangements.length === 1 ? 'arrangement' : 'arrangements'}`
 
   const showPath = `/shows/${show.slug}`
 
@@ -226,8 +261,6 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Audio player styles are now included in globals.css */}
-
       <div className="container mx-auto px-4 py-8">
         {/* Breadcrumb Navigation */}
         <Breadcrumb className="mb-6">
@@ -251,265 +284,121 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
         </Breadcrumb>
 
         {/* Show Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-          {/* Left side - Image */}
-          <div className="relative bg-muted rounded-lg shadow-lg overflow-hidden aspect-video">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 mb-12">
+          <div className="relative bg-muted rounded-lg overflow-hidden aspect-video">
             {displayImageUrl ? (
               <Image
                 src={displayImageUrl}
                 alt={show.title}
                 fill
-                className="object-cover rounded-lg"
+                className="object-cover"
                 priority
                 fetchPriority="high"
                 sizes="(max-width: 1024px) 100vw, 50vw"
               />
             ) : (
-              <div className="relative w-full h-full overflow-hidden bg-muted/30">
-                <div className="absolute inset-0">
-                  <Image
-                    src="/placeholder-logo.png"
-                    alt="Bright Designs"
-                    fill
-                    className="object-contain opacity-10"
-                  />
-                </div>
-                <div className="absolute inset-0 bg-gradient-to-br from-background/95 via-background/80 to-background/95" />
-                <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-8">
-                  <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground mb-3">Bright Designs Show</p>
-                  <p className="text-3xl font-heading font-bold text-foreground">{show.title}</p>
-                  {show.description && (
-                    <p className="mt-3 text-sm text-muted-foreground line-clamp-3">{show.description}</p>
-                  )}
-                </div>
+              <div className="h-full flex items-center justify-center text-center px-8">
+                <p className="text-3xl font-heading font-bold text-foreground">{show.title}</p>
               </div>
             )}
           </div>
 
-          {/* Right side - Content */}
-          <div>
-            <div className="flex items-center gap-3 mb-4">
-              <Badge variant="outline" className="text-sm">{show.year}</Badge>
-              <Badge variant="secondary" className="text-sm">{displayDifficulty}</Badge>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              {show.year && <Badge variant="outline" className="text-sm">{show.year}</Badge>}
+              {displayDifficulty && <Badge variant="secondary" className="text-sm">{displayDifficulty}</Badge>}
             </div>
 
-            <h1 className="text-4xl font-heading font-bold mb-4 text-foreground">{show.title}</h1>
-            <p className="text-lg text-muted-foreground mb-6">{show.description}</p>
+            <h1 className="text-3xl sm:text-4xl font-heading font-bold mb-4 text-foreground">{show.title}</h1>
+            {show.description && (
+              <p className="text-base sm:text-lg text-muted-foreground mb-6 max-w-prose">{show.description}</p>
+            )}
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="flex items-center">
-                <Clock className="w-4 h-4 text-muted-foreground mr-2" />
-                <span className="text-sm">{show.duration}</span>
-              </div>
-              <div className="flex items-center">
-                <Users className="w-4 h-4 text-muted-foreground mr-2" />
-                <span className="text-sm">{arrangements.length} Arrangements</span>
-              </div>
-              {showRow.commissioned && (
-                <div className="flex items-center col-span-2">
-                  <School className="w-4 h-4 text-muted-foreground mr-2" />
-                  <span className="text-sm">Written for {showRow.commissioned}{show.year ? `, ${show.year}` : ''}</span>
-                </div>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-6">
+              {tracks.length > 0 && (
+                <PlayQueueButton
+                  tracks={tracks}
+                  showTitle={show.title}
+                  label={show.duration ? `Play full show · ${show.duration}` : 'Play full show'}
+                  className="w-full sm:w-auto"
+                />
               )}
+              <CheckAvailabilityModal
+                showTitle={show.title}
+                triggerButton={
+                  tracks.length > 0 ? (
+                    <Button size="lg" variant="outline" className="w-full sm:w-auto">Ask about this show</Button>
+                  ) : undefined
+                }
+              />
             </div>
 
-            <div className="flex flex-wrap gap-2 mb-6">
-              {showsToTags?.map((relation: any) => (
-                <Badge key={relation.tag.id} variant="outline" className="text-xs">
-                  {displayTagName(relation.tag.name)}
-                </Badge>
-              ))}
-            </div>
+            <ul className="space-y-2 mb-4 text-sm text-foreground">
+              {show.duration && tracks.length === 0 && (
+                <li className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  {show.duration}
+                </li>
+              )}
+              {arrangements.length > 0 && (
+                <li className="flex items-center gap-2">
+                  <ListMusic className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  {partsLabel}
+                </li>
+              )}
+              {showRow.commissioned && (
+                <li className="flex items-center gap-2">
+                  <School className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  Written for {showRow.commissioned}{show.year ? `, ${show.year}` : ''}
+                </li>
+              )}
+            </ul>
 
-            <div className="flex flex-col gap-3">
-              <CheckAvailabilityModal showTitle={show.title} />
-            </div>
+            {showsToTags && showsToTags.length > 0 && (
+              <div className="flex flex-wrap gap-2">
+                {showsToTags.map((relation: any) => (
+                  <Badge key={relation.tag.id} variant="outline" className="text-xs">
+                    {displayTagName(relation.tag.name)}
+                  </Badge>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
-        {/* One grid, so What's Included renders once. It is last in source order
-            (so last on mobile, after the arrangements); on desktop it is placed
-            back in row 1, left of the player. */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-8 mb-8">
-          {/* Master Audio Player - Compact */}
-          {arrangements.filter((a: any) => a.audioUrl).length > 0 && (
-            <div id="master-player" className="min-w-0 lg:col-start-2 lg:row-start-1">
-              <AudioPlayerComponent
-                showTitle={show.title}
-                className="border-primary/20 shadow-sm"
-                tracks={arrangements
-                  .filter((a: any) => a.audioUrl)
-                  .map((arrangement: any, index: number) => {
-                    const parts = [];
-                    if (arrangement.arranger) parts.push(`${arrangement.arranger} (Winds)`);
-                    if (arrangement.percussionArranger) parts.push(`${arrangement.percussionArranger} (Percussion)`);
-                  
-                    const description = parts.length > 0 
-                      ? `Arranged by ${parts.join(', ')}`
-                      : arrangement.description || undefined;
-
-                    return {
-                      id: arrangement.id.toString(),
-                      title: arrangement.title || `Movement ${index + 1}`,
-                      description: description,
-                      url: arrangement.audioUrl,
-                      duration: arrangement.durationSeconds ? formatSeconds(arrangement.durationSeconds) : undefined,
-                      imageUrl: displayImageUrl || undefined,
-                    };
-                  })}
-                title="Listen to Full Show"
-                compact
-                showNavigation={true}
-              />
-            </div>
-          )}
-
-          {/* The performance video. Shown whenever a VideoObject is emitted: the
-              same youtubeUrl drives both, and both render nothing without an id. */}
-          {videoObjectSchema && (
-            <section className="min-w-0 lg:col-span-2" aria-labelledby="watch-heading">
-              <h2 id="watch-heading" className="text-2xl font-heading font-bold text-foreground mb-4">
-                Watch the Performance
-              </h2>
-              <YouTubeFacade youtubeUrl={showRow.youtubeUrl} title={`${show.title} performance`} className="max-w-3xl" />
-            </section>
-          )}
-
-          <ResaleCallout kind="show" title={show.title} className="lg:col-span-2" />
-
-          {/* Show Arrangements Section */}
-          <div className="min-w-0 space-y-4 lg:col-span-2" id="listen">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-3xl font-heading font-bold text-foreground">Show Arrangements</h2>
-              <Badge variant="secondary" className="text-sm font-medium">
-                {arrangements.length} {arrangements.length === 1 ? 'Movement' : 'Movements'}
-              </Badge>
-            </div>
-          
-            {arrangements.map((arrangement, index) => {
-              const displayGrade = (() => {
-                const value = String(arrangement.grade || '').toLowerCase();
-                if (value === '1_2') return 'Grade 1-2';
-                if (value === '3_4') return 'Grade 3-4';
-                if (value === '5_plus' || value === '5+') return 'Grade 5+';
-                return null;
-              })();
-
-              const displayEnsembleSize = (() => {
-                const value = String(arrangement.ensembleSize || '').toLowerCase();
-                if (value === 'small') return 'Small Ensemble';
-                if (value === 'medium') return 'Medium Ensemble';
-                if (value === 'large') return 'Large Ensemble';
-                return null;
-              })();
-
-              return (
-                <Card 
-                  key={arrangement.id} 
-                  className="frame-card overflow-hidden group hover:shadow-lg transition-all duration-200 border border-border hover:border-primary/20"
-                >
-                  <CardContent className="p-4">
-                    {/* Header Row */}
-                    <div className="flex items-start gap-3 mb-3">
-                      {/* Order Number */}
-                      <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 text-primary font-bold text-base">
-                        {index + 1}
-                      </div>
-                    
-                      {/* Title and Scene */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-3 mb-1.5">
-                          <h3 className="text-lg font-heading font-bold text-foreground group-hover:text-primary transition-colors">
-                            <Link href={`/arrangements/${arrangement.slug}`} className="hover:underline focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded">
-                              {arrangement.title}
-                            </Link>
-                          </h3>
-                          {arrangement.scene && (
-                            <Badge variant="outline" className="text-xs font-medium shrink-0">
-                              {String(arrangement.scene)}
-                            </Badge>
-                          )}
-                        </div>
-                      
-                        {/* Metadata Grid */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
-                          {arrangement.composer && (
-                            <div className="flex items-center gap-2">
-                              <Music2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              <span><span className="font-medium">Composer:</span> {arrangement.composer}</span>
-                            </div>
-                          )}
-                          {arrangement.percussionArranger && (
-                            <div className="flex items-center gap-2">
-                              <Music className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              <span><span className="font-medium">Percussion:</span> {arrangement.percussionArranger}</span>
-                            </div>
-                          )}
-                          {displayGrade && (
-                            <div className="flex items-center gap-2">
-                              <Target className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              <span><span className="font-medium">Grade:</span> {displayGrade}</span>
-                            </div>
-                          )}
-                          {arrangement.year && (
-                            <div className="flex items-center gap-2">
-                              <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              <span><span className="font-medium">Year:</span> {arrangement.year}</span>
-                            </div>
-                          )}
-                          {displayEnsembleSize && (
-                            <div className="flex items-center gap-2">
-                              <Users className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              <span><span className="font-medium">Ensemble:</span> {displayEnsembleSize}</span>
-                            </div>
-                          )}
-                          {arrangement.durationSeconds && (
-                            <div className="flex items-center gap-2">
-                              <Clock className="w-4 h-4 shrink-0" aria-hidden="true" />
-                              <span><span className="font-medium">Duration:</span> {formatSeconds(arrangement.durationSeconds)}</span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Description */}
-                    {arrangement.description && (
-                      <p className="text-muted-foreground leading-relaxed mb-3 ml-12 text-sm">
-                        {arrangement.description}
-                      </p>
-                    )}
-
-                    <SourcePieces
-                      part={arrangement}
-                      pieces={piecesByArrangement[arrangement.id]}
-                      className="mb-3 ml-12"
-                    />
-
-                    {/* Action Buttons */}
-                    <div className="flex flex-wrap gap-2 ml-12">
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link href={`/arrangements/${arrangement.slug}`} className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                          View Details
-                          <ArrowLeft className="w-4 h-4 ml-2 rotate-180" aria-hidden="true" />
-                        </Link>
-                      </Button>
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link href={arrangementContactHref(arrangement.title ?? `${show.title}, part ${index + 1}`)} className="focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
-                          <MessageSquare className="w-4 h-4 mr-2" aria-hidden="true" />
-                          Ask about this arrangement
-                        </Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        {/* The parts, then What's Included: beside them on desktop, after them on mobile. */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-8 mb-12">
+          <section className="min-w-0 lg:col-span-2" id="listen" aria-labelledby="parts-heading">
+            <h2 id="parts-heading" className="text-2xl sm:text-3xl font-heading font-bold text-foreground mb-4">Show Arrangements</h2>
+            {parts.length > 0 ? (
+              <ShowParts parts={parts} showTitle={show.title} />
+            ) : (
+              <p className="text-muted-foreground">
+                The individual parts aren&apos;t posted here yet.{' '}
+                <Link href={showContactHref(show.title)} className="text-foreground underline underline-offset-4">
+                  Ask about this show
+                </Link>{' '}
+                and we&apos;ll tell you what&apos;s in it.
+              </p>
+            )}
+          </section>
+          <div className="min-w-0">
             <WhatIsIncluded />
           </div>
         </div>
+
+        {/* The performance video. Shown whenever a VideoObject is emitted: the
+            same youtubeUrl drives both, and both render nothing without an id. */}
+        {videoObjectSchema && (
+          <section className="mb-12" aria-labelledby="watch-heading">
+            <h2 id="watch-heading" className="text-2xl font-heading font-bold text-foreground mb-4">
+              Watch the Performance
+            </h2>
+            <YouTubeFacade youtubeUrl={showRow.youtubeUrl} title={`${show.title} performance`} className="max-w-5xl" />
+          </section>
+        )}
+
+        <ResaleCallout kind="show" title={show.title} />
 
         {(collectionLinks.length > 0 || related.length > 0) && (
           <section aria-labelledby="more-heading" className="mt-12">
