@@ -52,7 +52,7 @@ export default async function CollectionsIndexPage() {
       <section className="py-12 sm:py-16 bg-background">
         <div className="container mx-auto px-4">
           <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed mb-12">
-            Collections are the quickest way into the catalog. Every show here is a complete marching band production we wrote for a real program, and every one is for sale as-is, as separate arrangements, or as the start of a partial custom show. Start with your band&apos;s grade level or size, or browse by theme if you already know the story you want to tell. Pricing is quoted per program; tell us which show you are looking at and we will send a quote within a day.
+            Collections are the quickest way into the catalog. Every show here is a complete marching band production we wrote for a real program, and every one is for sale as-is, as separate arrangements, or as the start of a partial custom show. Start with your band&apos;s grade level or size, or browse by theme if you already know the story you want to tell. Pricing is quoted per program; tell us which show you are looking at and we will send a quote within 24 hours.
           </p>
           {SECTIONS.map(({ heading, match }) => {
             const items = published.filter(match);
