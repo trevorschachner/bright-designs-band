@@ -1,69 +1,56 @@
 'use client';
 
 import { useState, useEffect, type ReactNode } from 'react';
-import { Search, X, SortAsc, SortDesc, RotateCcw } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel
-} from '@/components/ui/dropdown-menu';
-import { FilterField, FilterState, SortCondition, FilterPreset } from '@/lib/filters/types';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+import type { FilterField, FilterState } from '@/lib/filters/types';
 import { useCatalogUrlState } from '@/lib/hooks/use-catalog-url-state';
 import { normalizeSearch } from '@/lib/filters/catalog-params';
+import { ARRANGEMENT_SORT_OPTIONS, optionLabel, sortValue, type SortOption } from '@/lib/filters/labels';
+import { ActiveFilterChips } from '@/components/features/catalog/ActiveFilterChips';
 
 interface FilterBarProps {
   /** The allowlist from lib/filters/filter-definitions.ts, passed from the server page. */
   filterFields: FilterField[];
-  presets?: FilterPreset[];
   /** The result count, server-rendered in its own Suspense boundary. */
   resultCount?: ReactNode;
   defaultLimit?: number;
-  /**
-   * Legacy controlled mode. Its only caller (ResourcePage) was deleted; remove
-   * in a follow-up. When both are given the component reports changes instead
-   * of writing the URL.
-   */
-  filterState?: FilterState;
-  onFilterStateChange?: (state: FilterState) => void;
-  /** Legacy: a plain count instead of `resultCount`. */
-  totalResults?: number;
-  isLoading?: boolean;
+  /** Enum fields offered as toggle chips, in order (e.g. scene, grade). */
+  toggleFields?: string[];
+  sortOptions?: SortOption[];
+  searchPlaceholder?: string;
+}
+
+function selectedFor(conditions: FilterState['conditions'], field: string): string[] {
+  const cond = conditions.find((c) => c.field === field);
+  if (!cond) return [];
+  if (cond.operator === 'in' && Array.isArray(cond.values)) return cond.values as string[];
+  if (cond.operator === 'equals' && typeof cond.value === 'string') return [cond.value];
+  return [];
 }
 
 /**
- * Inline catalog filters (search, sort, active chips). Same URL contract as
- * FilterSidebar: one 300 ms debounce, then router.replace. Reads
+ * Inline catalog filters for the arrangements page: search, toggle chips per
+ * enum field (Opener / Ballad / Closer, grade), a sort, the active chips and
+ * the count. Same URL contract as FilterSidebar: a chip, the sort or Clear all
+ * pushes a history entry at once; typing replaces after 300 ms. Reads
  * useSearchParams, so render it inside a <Suspense> boundary.
  */
 export function FilterBar({
   filterFields,
-  presets = [],
   resultCount,
   defaultLimit,
-  filterState: controlledState,
-  onFilterStateChange: controlledChange,
-  totalResults,
-  isLoading = false,
+  toggleFields = ['scene', 'grade'],
+  sortOptions = ARRANGEMENT_SORT_OPTIONS,
+  searchPlaceholder = 'Search titles, composers, arrangers...',
 }: FilterBarProps) {
-  const url = useCatalogUrlState({ filterFields, defaultLimit });
-  const controlled = Boolean(controlledState && controlledChange);
-  const filterState = controlled ? controlledState! : url.filterState;
-  const onFilterStateChange = (next: FilterState, options?: { immediate?: boolean }) =>
-    controlled ? controlledChange!(next) : url.setFilterState(next, options);
-  const { hasPendingChange } = url;
-  const isPending = url.isPending || isLoading;
-  const countLabel =
-    resultCount ?? (totalResults !== undefined ? `${totalResults} result${totalResults !== 1 ? 's' : ''} found` : undefined);
+  const { filterState, setFilterState, isPending, hasPendingChange } = useCatalogUrlState({ filterFields, defaultLimit });
   const [searchValue, setSearchValue] = useState(filterState.search || '');
 
-  // Follow the URL unless the user is mid-edit.
-  // Normalised compare keeps a trailing space the URL dropped.
+  // Follow the URL unless the user is mid-edit (see FilterSidebar).
   useEffect(() => {
     if (hasPendingChange()) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- TODO(#59-followup): URL-to-box resync depends on a pending-change ref; doing it in render changes resync timing
@@ -72,233 +59,116 @@ export function FilterBar({
     );
   }, [filterState.search, hasPendingChange]);
 
-  // One debounce, in useCatalogUrlState (the box used to add its own 400 ms).
   const handleSearchChange = (value: string) => {
     setSearchValue(value);
-    onFilterStateChange({ ...filterState, search: value || undefined, page: 1 });
+    setFilterState({ ...filterState, search: value || undefined, page: 1 });
   };
 
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      onFilterStateChange(
-        { ...filterState, search: (e.target as HTMLInputElement).value || undefined, page: 1 },
-        { immediate: true }
-      );
+      setFilterState({ ...filterState, search: (e.target as HTMLInputElement).value || undefined, page: 1 }, { immediate: true });
     }
   };
 
   const clearSearch = () => {
     setSearchValue('');
-    onFilterStateChange({
-      ...filterState,
-      search: undefined,
-      page: 1
-    }, { immediate: true });
+    setFilterState({ ...filterState, search: undefined, page: 1 }, { immediate: true });
   };
 
-  const handleSortChange = (field: string, direction: 'asc' | 'desc') => {
-    const newSort: SortCondition[] = [{ field, direction }];
-    onFilterStateChange({
-      ...filterState,
-      sort: newSort,
-      page: 1
-    });
+  const toggleOption = (field: string, value: string) => {
+    const current = new Set(selectedFor(filterState.conditions, field));
+    if (current.has(value)) current.delete(value);
+    else current.add(value);
+    const others = filterState.conditions.filter((c) => c.field !== field);
+    const next = current.size > 0 ? [...others, { field, operator: 'in' as const, value: undefined, values: [...current] }] : others;
+    setFilterState({ ...filterState, conditions: next, page: 1 }, { immediate: true });
   };
 
-  const removeFilter = (index: number) => {
-    const newConditions = [...filterState.conditions];
-    newConditions.splice(index, 1);
-    onFilterStateChange({
-      ...filterState,
-      conditions: newConditions,
-      page: 1
-    });
+  const handleSortChange = (value: string) => {
+    const option = sortOptions.find((o) => o.value === value);
+    setFilterState({ ...filterState, sort: option?.sort ? [option.sort] : [], page: 1 }, { immediate: true });
   };
 
-  const clearAllFilters = () => {
-    onFilterStateChange({
-      search: undefined,
-      conditions: [],
-      sort: [],
-      page: 1,
-      limit: filterState.limit
-    }, { immediate: true });
-    setSearchValue('');
-  };
-
-  const applyPreset = (preset: FilterPreset) => {
-    onFilterStateChange({
-      ...preset.filters,
-      page: 1,
-      limit: filterState.limit
-    });
-  };
-
-  const activeFilterCount = filterState.conditions.length + 
-    (filterState.search ? 1 : 0) + 
-    filterState.sort.length;
-
-  const getSortFieldLabel = (fieldKey: string) => {
-    const field = filterFields.find(f => f.key === fieldKey);
-    return field?.label || fieldKey;
-  };
-
-  const getFilterFieldLabel = (fieldKey: string) => {
-    const field = filterFields.find(f => f.key === fieldKey);
-    return field?.label || fieldKey;
-  };
+  const groups = toggleFields
+    .map((key) => filterFields.find((f) => f.key === key))
+    .filter((f): f is FilterField => Boolean(f?.enumValues?.length));
 
   return (
     <div className="space-y-4">
-      {/* Search and Filter Controls */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        {/* Search Input */}
+      <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" aria-hidden="true" />
           <Input
-            placeholder="Search..."
+            type="search"
+            aria-label="Search arrangements"
+            placeholder={searchPlaceholder}
             value={searchValue}
             onChange={(e) => handleSearchChange(e.target.value)}
             onKeyDown={handleSearchKeyDown}
-            className="pl-10 pr-10"
+            className="pl-10 pr-10 text-base sm:text-sm"
           />
           {searchValue && (
             <Button
               variant="ghost"
               size="sm"
               onClick={clearSearch}
-              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-8 w-8 p-0"
+              aria-label="Clear search"
+              className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
             >
               <X className="w-4 h-4" />
             </Button>
           )}
         </div>
-
-        {/* Filter Controls */}
-        <div className="flex gap-2">
-
-          {/* Sort Dropdown */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                {filterState.sort.length > 0 ? (
-                  filterState.sort[0].direction === 'asc' ? (
-                    <SortAsc className="w-4 h-4 mr-2" />
-                  ) : (
-                    <SortDesc className="w-4 h-4 mr-2" />
-                  )
-                ) : (
-                  <SortAsc className="w-4 h-4 mr-2" />
-                )}
-                Sort
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {filterFields
-                .filter(field => ['text', 'number', 'date'].includes(field.type))
-                .map(field => (
-                  <div key={field.key}>
-                    <DropdownMenuItem onClick={() => handleSortChange(field.key, 'asc')}>
-                      <SortAsc className="w-4 h-4 mr-2" />
-                      {field.label} (A-Z)
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleSortChange(field.key, 'desc')}>
-                      <SortDesc className="w-4 h-4 mr-2" />
-                      {field.label} (Z-A)
-                    </DropdownMenuItem>
-                  </div>
-                ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-
-          {/* Presets Dropdown */}
-          {presets.length > 0 && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  Presets
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>Quick Filters</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {presets.map(preset => (
-                  <DropdownMenuItem key={preset.id} onClick={() => applyPreset(preset)}>
-                    <div>
-                      <div className="font-medium">{preset.name}</div>
-                      {preset.description && (
-                        <div className="text-xs text-muted-foreground">{preset.description}</div>
-                      )}
-                    </div>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
-
-          {/* Clear All */}
-          {activeFilterCount > 0 && (
-            <Button variant="ghost" size="sm" onClick={clearAllFilters}>
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Clear
-            </Button>
-          )}
-        </div>
+        <Select value={sortValue(filterState.sort)} onValueChange={handleSortChange}>
+          <SelectTrigger className="sm:w-44" aria-label="Sort by">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sortOptions.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {/* Active Filters Display */}
-      {(filterState.search || filterState.conditions.length > 0 || filterState.sort.length > 0) && (
-        <div className="flex flex-wrap gap-2">
-          {/* Search Badge */}
-          {filterState.search && (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              Search: &quot;{filterState.search}&quot;
-              <X 
-                className="w-3 h-3 cursor-pointer hover:bg-muted rounded" 
-                onClick={clearSearch}
-              />
-            </Badge>
-          )}
-
-          {/* Filter Condition Badges */}
-          {filterState.conditions.map((condition, index) => (
-            <Badge key={index} variant="secondary" className="flex items-center gap-1">
-              {getFilterFieldLabel(condition.field)} {condition.operator} {
-                Array.isArray(condition.values)
-                  ? (condition.values as unknown[]).map(String).join(', ')
-                  : String(condition.value ?? '')
-              }
-              <X 
-                className="w-3 h-3 cursor-pointer hover:bg-muted rounded" 
-                onClick={() => removeFilter(index)}
-              />
-            </Badge>
-          ))}
-
-          {/* Sort Badges */}
-          {filterState.sort.map((sort, index) => (
-            <Badge key={index} variant="outline" className="flex items-center gap-1">
-              Sort: {getSortFieldLabel(sort.field)} ({sort.direction})
-              <X 
-                className="w-3 h-3 cursor-pointer hover:bg-muted rounded" 
-                onClick={() => onFilterStateChange({
-                  ...filterState,
-                  sort: filterState.sort.filter((_, i) => i !== index),
-                  page: 1
+      {groups.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {groups.map((field) => {
+            const selected = selectedFor(filterState.conditions, field.key);
+            return (
+              <div key={field.key} role="group" aria-label={field.label} className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-medium mr-1">{field.label}</span>
+                {field.enumValues!.map((value) => {
+                  const on = selected.includes(value);
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggleOption(field.key, value)}
+                      className={cn(
+                        'h-9 rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        on ? 'border-primary bg-primary font-medium text-primary-foreground' : 'border-border bg-background hover:bg-muted'
+                      )}
+                    >
+                      {optionLabel(field.key, value)}
+                    </button>
+                  );
                 })}
-              />
-            </Badge>
-          ))}
+              </div>
+            );
+          })}
         </div>
       )}
 
-      {/* Results Summary */}
-      {countLabel !== undefined && (
-        <div className="text-sm text-muted-foreground">
-          {isPending ? 'Loading...' : countLabel}
-        </div>
+      <ActiveFilterChips filterFields={filterFields} defaultLimit={defaultLimit} sortOptions={sortOptions} />
+
+      {resultCount !== undefined && (
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {isPending ? 'Loading...' : resultCount}
+        </p>
       )}
     </div>
   );
