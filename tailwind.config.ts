@@ -1,7 +1,12 @@
 import type { Config } from "tailwindcss"
 
 const config: Config = {
+  // Light only: `dark:` classes never apply (no .dark class is ever set).
   darkMode: ["class"],
+  // hover: styles only on devices that can hover, so taps on phones do not leave sticky hover states.
+  future: {
+    hoverOnlyWhenSupported: true,
+  },
   content: [
     "./pages/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
@@ -58,6 +63,8 @@ const config: Config = {
         // New Bright Designs Color Palette
         brand: {
           sky: "#45D4FF",
+          // Sky as text on white/cream (4.2:1, large text only). Plain sky is for midnight backgrounds.
+          "sky-deep": "#0784B5",
           midnight: "#1A244D", 
           electric: "#FFD230",
           turf: "#0C3825",

@@ -1,7 +1,6 @@
-import { ArrowRight, Music, Play } from "lucide-react"
+import { ArrowRight, Music } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import ServicesGrid, { ServiceItem } from "@/components/features/services/services-grid"
 import Testimonials from "@/components/features/testimonials"
 import { JsonLd } from "@/components/features/seo/JsonLd"
 import PageHero from "@/components/layout/page-hero"
@@ -24,30 +23,27 @@ export default async function HomePage() {
   // Fetch cached featured shows from the service layer
   const featuredShows = await getFeaturedShows();
 
-  const homeServices: ServiceItem[] = [
+  // Music and drill are separate services; a band can book either one on its own.
+  const homeServices = [
     {
-      title: "Custom Show Design",
+      title: "Full show design",
       description:
-        "Complete show design for effective bands in all circuits. From the national BOA stage to elite state competitive regionals, we deliver a full music, visual, and aesthetic production.",
-      icon: "music",
+        "Concept, music, drill and visual design as one show, built around what your students already do well.",
     },
     {
-      title: "Music Design",
+      title: "Music",
       description:
-        "Custom wind, percussion, and sound design for groups of all skill levels. Start from a blank canvas or work from pre-arranged movements to build the show that highlights your ensemble's strengths.",
-      icon: "music",
+        "Custom wind, percussion and sound design written for your band's size and skill level. Start from a blank page or from movements we have already arranged.",
     },
     {
-      title: "Visual Design",
+      title: "Drill",
       description:
-        "Eye-catching packages that bring the field to life. From dynamic drill to effective and accessible choreography, we'll make sure everything connects from start to finish.",
-      icon: "eye",
+        "Drill and choreography your students can learn, clean and perform with confidence.",
     },
     {
-      title: "Program Coordination",
+      title: "Program coordination",
       description:
-        "Creative programming, comprehensive design elements, and professional project management. We serve as one point of contact for all your needs from day one until the end of the season.",
-      icon: "calendar",
+        "One point of contact for the whole design team, from the first call to the end of the season.",
     },
   ]
 
@@ -55,23 +51,17 @@ export default async function HomePage() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <PageHero
-        title={<>Student centered <span className="text-brand-sky">marching band design.</span></>}
+        title={<>Student centered <span className="text-brand-sky-deep">marching band design.</span></>}
         subtitle={
-          "We design marching band shows that help students shine. Over 100+ shows performed nationwide across all competitive circuits."
+          "We design marching band shows that help students shine. More than 100 shows performed nationwide, in every competitive circuit."
         }
       >
         <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto">
           <Button variant="outline" size="lg" asChild>
-            <Link href="/contact">
-              Let&apos;s Talk
-              <ArrowRight className="ml-2 w-5 h-5" />
-            </Link>
+            <Link href="/contact">Contact us</Link>
           </Button>
           <Button size="lg" asChild>
-            <Link href="/shows">
-              View Our Work
-              <Play className="ml-2 w-5 h-5" />
-            </Link>
+            <Link href="/shows">View our shows</Link>
           </Button>
         </div>
       </PageHero>
@@ -81,15 +71,15 @@ export default async function HomePage() {
         <div className="plus-container">
           <div className="grid grid-cols-2 gap-8 sm:gap-12 lg:grid-cols-4 lg:gap-16">
             <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-electric mb-3">10+</div>
+              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">10+</div>
               <div className="text-sm sm:text-base text-muted-foreground font-medium">Years Experience</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-sky mb-3">50+</div>
+              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">50+</div>
               <div className="text-sm sm:text-base text-muted-foreground font-medium">Ensembles Served</div>
             </div>
             <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-turf mb-3">75+</div>
+              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">75+</div>
               <div className="text-sm sm:text-base text-muted-foreground font-medium">Custom Shows</div>
             </div>
             <div className="text-center">
@@ -114,14 +104,14 @@ export default async function HomePage() {
           <div className="text-center mb-16">
             <h2 className="plus-h2 mb-4">Featured Shows</h2>
             <p className="plus-body-lg max-w-2xl mx-auto">
-              Explore our collection of award-winning marching band shows.
+              Recent shows from our catalog. Press play to hear a preview.
             </p>
           </div>
 
           {/* Show Grid - Featured Shows Only */}
           {featuredShows.length > 0 ? (
             <div className="plus-grid-3">
-              {featuredShows.map((show, index) => (
+              {featuredShows.map((show) => (
               <Card key={show.id} className="group relative flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
                 {/* The whole card opens the show; the play button and nothing else sits above this link. */}
                 <Link
@@ -136,7 +126,6 @@ export default async function HomePage() {
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    priority={index === 0}
                   />
                   {show.preview && (
                     <div className="absolute bottom-3 right-3 z-[2]">
@@ -152,8 +141,8 @@ export default async function HomePage() {
                   <p className="plus-caption text-muted-foreground mt-1">
                     {[show.year, show.difficulty, show.duration].filter(Boolean).join(" · ")}
                   </p>
-                  {/* Whole opening sentence(s), not a clipped paragraph; four lines kept even when shorter, so every card has the same shape. */}
-                  <p className="mt-3 text-[0.9375rem] leading-6 text-foreground/80 line-clamp-4 min-h-[4lh]">{leadSentences(show.description)}</p>
+                  {/* The whole first sentence, not a clipped paragraph; four lines kept even when shorter, so every card has the same shape. */}
+                  <p className="mt-3 text-[0.9375rem] leading-6 text-foreground/80 line-clamp-4 min-h-[4lh]">{leadSentences(show.description, 1)}</p>
                   {show.arrangements.length > 0 && (
                     <p className="mt-4 flex gap-2 text-sm font-medium text-foreground">
                       <Music className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -183,22 +172,31 @@ export default async function HomePage() {
 
           <div className="text-center mt-12">
             <Button variant="outline" size="lg" asChild>
-              <Link href="/shows">
-                View All Shows
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
+              <Link href="/shows">View all shows</Link>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Services Section (moved above testimonials) */}
-      <ServicesGrid
-        heading="Design Services"
-        description="Comprehensive design solutions tailored to your ensemble's unique needs"
-        items={homeServices}
-        cta={{ label: "Explore All Services", href: "/services", iconRight: true }}
-      />
+      {/* Services */}
+      <section id="services" className="plus-section bg-muted/30">
+        <div className="plus-container">
+          <div className="max-w-4xl">
+            <h2 className="plus-h2 mb-10">Design services</h2>
+            <dl className="grid gap-x-12 sm:grid-cols-2">
+              {homeServices.map(({ title, description }) => (
+                <div key={title} className="border-t border-border py-6">
+                  <dt className="plus-h4 mb-2">{title}</dt>
+                  <dd className="text-base leading-7 text-muted-foreground">{description}</dd>
+                </div>
+              ))}
+            </dl>
+            <Button size="lg" variant="outline" className="mt-6" asChild>
+              <Link href="/services">See our services</Link>
+            </Button>
+          </div>
+        </div>
+      </section>
 
       {/* Structured data. The show-design and arrangement service schemas
           live on the /shows and /arrangements layouts; the FAQPage schema lives
