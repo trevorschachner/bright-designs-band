@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { InquiryForm, VERIFICATION_HELP } from '@/components/forms/inquiry-form'
 import { LEGAL_CONTACT_EMAIL as CONTACT_EMAIL } from '@/lib/content/legal'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { CheckCircle, Mail } from 'lucide-react'
 import { CONTACT_INTEREST_PARAM, readContactInterest } from '@/lib/contact-link'
 import { postContact } from '@/lib/page-trail'
@@ -79,7 +80,7 @@ function ContactPageContent({ interest }: { interest: string }) {
             Tell us about your band. Trevor or Brighton reads every inquiry and replies by email.
           </p>
         </div>
-        <div className="frame-card p-6 sm:p-8">
+        <Card className="p-6 sm:p-8">
           {submitted ? (
             <div role="status">
               <div className="flex items-center gap-3 mb-4">
@@ -111,7 +112,7 @@ function ContactPageContent({ interest }: { interest: string }) {
               submitError={submitError}
             />
           )}
-        </div>
+        </Card>
       </div>
     </div>
   );
