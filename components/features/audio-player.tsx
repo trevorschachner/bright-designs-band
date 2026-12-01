@@ -253,7 +253,7 @@ export function AudioPlayerComponent({
       {/* Track List - Simple and clean */}
       {tracks.length > 1 && !compact && (
         <div className="space-y-2">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+          <h4 className="text-sm font-semibold text-muted-foreground mb-2">
             Tracks
           </h4>
           <div className="space-y-1">
@@ -298,8 +298,8 @@ export function AudioPlayerComponent({
       {/* Compact track list for compact mode */}
       {tracks.length > 1 && compact && (
         <div className="space-y-1">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-            {tracks.length} Tracks
+          <h4 className="text-sm font-semibold text-muted-foreground mb-2">
+            {tracks.length} tracks
           </h4>
           <div className="space-y-1">
             {tracks.map((track, index) => (
