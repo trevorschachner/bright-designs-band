@@ -1,25 +1,16 @@
 // Static copy: a server component. The grid/list toggle lives with the
-// results (components/features/catalog/ShowResults.tsx).
+// results (components/features/catalog/ShowResults.tsx). Kept short so the
+// first row of shows starts on the first screen.
 export function ShowCatalogHero() {
   return (
-    <section className="relative bg-gradient-to-br from-primary/10 via-background to-primary/5 border-b border-border">
-      <div className="container mx-auto px-4 py-16 sm:py-20">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Title */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-bold tracking-tight mb-4 text-brand-midnight">
-            Show Catalog
-          </h1>
-          
-          {/* Subtitle */}
-          <p className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Explore our collection of championship-caliber marching band shows designed for competitive success
-          </p>
-
-
-          {/* View toggle removed from hero; now rendered in table toolbar */}
-        </div>
+    <section className="border-b border-border bg-background">
+      <div className="container mx-auto px-4 py-8 sm:py-10">
+        <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-brand-midnight">Show catalog</h1>
+        <p className="mt-2 max-w-3xl text-base sm:text-lg text-muted-foreground">
+          Every show here is one we wrote for a real band, from grade 2 to grade 5. Each one is for sale as-is, as
+          separate arrangements, or as the start of a partial custom show.
+        </p>
       </div>
     </section>
   );
 }
-
