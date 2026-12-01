@@ -33,8 +33,8 @@ function StopLabel({ stop, large }: { stop: TimelineStop; large: boolean }) {
       <span
         className={`block font-heading font-bold tracking-[-0.02em] ${
           milestone
-            ? `text-brand-electric ${large ? "text-[26px] leading-[1.05]" : "text-[30px] leading-[1.1]"}`
-            : `text-white ${large ? "text-[19px] leading-[1.2]" : "text-[22px] leading-[1.2]"}`
+            ? `text-brand-electric ${large ? "text-[clamp(19px,1.8vw,26px)] leading-[1.05]" : "text-[30px] leading-[1.1]"}`
+            : `text-white ${large ? "text-[clamp(14px,1.32vw,19px)] leading-[1.2]" : "text-[22px] leading-[1.2]"}`
         }`}
       >
         {stop.label}
