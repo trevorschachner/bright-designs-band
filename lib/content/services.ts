@@ -210,7 +210,7 @@ const ART = 'https://yibokqolsyxosftcupgz.supabase.co/storage/v1/object/public/B
 export const servicesContent: ServicesContent = {
   hero: {
     headline: 'Marching band show design',
-    body: 'We write music and drill for competitive high school marching bands. We answer messages promptly and deliver on the dates we agree to. We finish the full show before summer, including music and drill.',
+    body: 'Music, visual design, program coordination and judging for competitive high school marching bands. We answer messages quickly and stick to the dates we agree on: music before summer, drill before Labor Day.',
     primary: { label: 'Request a call', href: '/contact' },
     secondary: { label: 'Browse the catalog', href: '/shows' },
   },
