@@ -28,6 +28,8 @@ export interface ColumnFieldSpec<T extends PgTable> {
   placeholder?: string;
   min?: number;
   max?: number;
+  /** Flat URL param name for an enum field (catalog-params.ts). Defaults to the key. */
+  param?: string;
 }
 
 export interface RelationFieldSpec {
@@ -105,7 +107,7 @@ export function deriveFilterFields<T extends PgTable>(
 ): FilterField[] {
   const columns = getTableColumns(table);
 
-  const columnFields = spec.columns.map(({ key, label, description, placeholder, min, max }) => {
+  const columnFields = spec.columns.map(({ key, label, description, placeholder, min, max, param }) => {
     const column = columns[key as keyof typeof columns] as
       | { columnType: string; enumValues?: readonly string[] }
       | undefined;
@@ -133,6 +135,7 @@ export function deriveFilterFields<T extends PgTable>(
     if (description !== undefined) field.description = description;
     if (min !== undefined) field.min = min;
     if (max !== undefined) field.max = max;
+    if (param !== undefined) field.param = param;
 
     return field;
   });

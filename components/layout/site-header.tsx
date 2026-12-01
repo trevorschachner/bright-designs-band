@@ -8,7 +8,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import type { NavigationItem, CallToAction } from "@/config/site"
- 
+
 type SiteHeaderProps = {
 	brand: { name: string }
 	navigation: NavigationItem[]
@@ -16,16 +16,18 @@ type SiteHeaderProps = {
 	ctas: { primary?: CallToAction; secondary?: CallToAction }
 }
 
-export function SiteHeader({ brand, navigation, resources, ctas }: SiteHeaderProps) {
+const focusRing = "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+
+export function SiteHeader({ brand, navigation, ctas }: SiteHeaderProps) {
 	const pathname = usePathname()
 	const [mobileOpen, setMobileOpen] = useState(false)
 
 	const isActive = (href: string) => pathname === href
 
 	return (
-		<header className="sticky top-0 z-50 w-full plus-surface-elevated">
+		<header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-sm">
 			<div className="plus-container flex h-16 items-center justify-between">
-				<Link href="/" className="flex items-center gap-3" aria-label={brand.name}>
+				<Link href="/" className={`flex items-center gap-3 ${focusRing}`} aria-label={brand.name}>
 					<Image
 						src="/logos/brightdesignslogo-main.png"
 						alt={brand.name}
@@ -34,23 +36,28 @@ export function SiteHeader({ brand, navigation, resources, ctas }: SiteHeaderPro
 						priority
 						className="h-10 w-auto"
 					/>
-					<span className="sr-only">{brand.name}</span>
 				</Link>
 
-				<nav className="hidden md:flex items-center gap-6">
+				<nav aria-label="Main" className="hidden md:flex items-center gap-6">
 					{navigation.map(item => (
-						<Link key={item.href} href={item.href} className={`plus-label transition-colors ${isActive(item.href) ? 'text-primary border-b-2 border-primary pb-1' : 'text-muted-foreground hover:text-foreground'}`}>
+						<Link
+							key={item.href}
+							href={item.href}
+							aria-current={isActive(item.href) ? "page" : undefined}
+							// Every link carries the 2px border so the active one does not sit higher than the rest.
+							className={`text-sm font-medium border-b-2 pb-1 pt-[6px] transition-colors ${focusRing} ${isActive(item.href) ? "text-foreground border-primary" : "text-muted-foreground border-transparent hover:text-foreground"}`}
+						>
 							{item.label}
 						</Link>
 					))}
 				</nav>
 
-			<div className="hidden md:flex items-center gap-2">
-				{ctas.secondary && (
-					<Button variant="outline" size="sm" asChild>
-						<Link href={ctas.secondary.href}>{ctas.secondary.label}</Link>
-					</Button>
-				)}
+				<div className="hidden md:flex items-center gap-2">
+					{ctas.secondary && (
+						<Button variant="outline" size="sm" asChild>
+							<Link href={ctas.secondary.href}>{ctas.secondary.label}</Link>
+						</Button>
+					)}
 					{ctas.primary && (
 						<Button variant="default" size="sm" asChild>
 							<Link href={ctas.primary.href}>
@@ -63,29 +70,34 @@ export function SiteHeader({ brand, navigation, resources, ctas }: SiteHeaderPro
 
 				<Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
 					<SheetTrigger asChild>
-						<Button variant="ghost" size="icon" className="md:hidden wireframe-border">
-							<Menu className="h-6 w-6" />
-							<span className="sr-only">Toggle menu</span>
+						<Button variant="ghost" size="icon" className="md:hidden [&_svg]:size-6" aria-label="Open menu">
+							<Menu />
 						</Button>
 					</SheetTrigger>
-					<SheetContent side="right" className="w-[320px] wireframe-border bg-background">
+					<SheetContent side="right" className="w-[min(320px,100vw)] bg-background">
 						<SheetTitle className="sr-only">Main menu</SheetTitle>
-						<div className="mt-8 grid gap-6">
-							<nav className="grid gap-3">
+						<div className="mt-10 grid gap-6">
+							<nav aria-label="Main" className="grid gap-1">
 								{navigation.map(item => (
-									<Link key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className={`wireframe-border px-4 py-3 text-sm font-medium uppercase tracking-wide ${isActive(item.href) ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'}`}>
+									<Link
+										key={item.href}
+										href={item.href}
+										aria-current={isActive(item.href) ? "page" : undefined}
+										onClick={() => setMobileOpen(false)}
+										className={`rounded-md px-3 py-3 text-base ${focusRing} ${isActive(item.href) ? "bg-muted font-semibold text-foreground" : "font-medium text-foreground hover:bg-muted"}`}
+									>
 										{item.label}
 									</Link>
 								))}
 							</nav>
-							<div className="grid gap-3 pt-4 wireframe-border-dashed border-t">
+							<div className="grid gap-3 border-t border-border pt-6">
 								{ctas.secondary && (
-									<Button className="btn-wireframe-secondary w-full h-12 text-xs uppercase tracking-wide" asChild>
+									<Button size="lg" className="w-full" asChild>
 										<Link href={ctas.secondary.href} onClick={() => setMobileOpen(false)}>{ctas.secondary.label}</Link>
 									</Button>
 								)}
 								{ctas.primary && (
-									<Button className="btn-wireframe-primary w-full h-12 text-xs uppercase tracking-wide" asChild>
+									<Button size="lg" className="w-full" asChild>
 										<Link href={ctas.primary.href} onClick={() => setMobileOpen(false)}>
 											{ctas.primary.label}
 											{ctas.primary.iconRight && (<ArrowRight className="ml-2 h-4 w-4" />)}

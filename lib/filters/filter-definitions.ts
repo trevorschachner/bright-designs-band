@@ -37,6 +37,12 @@ export const SHOWS_ADMIN_FILTER_FIELDS: FilterField[] = deriveFilterFields(shows
       placeholder: 'Select difficulty level...',
     },
     {
+      key: 'ensembleSize',
+      label: 'Band size',
+      description: 'The size of band the show was written for: small, medium or large',
+      param: 'size',
+    },
+    {
       key: 'displayOrder',
       description: 'Custom display order for shows (lower numbers appear first)',
       min: 0,
@@ -93,8 +99,20 @@ export const ARRANGEMENTS_FILTER_FIELDS: FilterField[] = deriveFilterFields(arra
     },
     {
       key: 'scene',
+      label: 'Part',
       description: 'The scene type (Opener, Ballad, Closer)',
       placeholder: 'Select scene...',
+    },
+    {
+      key: 'grade',
+      label: 'Grade',
+      description: 'The grade band the part is written at (1-2, 3-4, 5+)',
+    },
+    {
+      key: 'durationSeconds',
+      label: 'Length',
+      description: 'The length of the part in seconds (sorting only)',
+      min: 0,
     },
   ],
   relations: [

@@ -1,15 +1,13 @@
 'use client';
 import Link from "next/link";
 import Image from "next/image";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Music } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Play, Users } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { displayTagName } from "@/lib/tags";
-import { difficultyLabel } from '@/lib/display';
+import { CatalogPlayButton } from "@/components/features/catalog/CatalogPlayButton";
+import { leadSentences } from '@/lib/display';
 import { showArt } from '@/lib/media/show-art';
+import { displayTags, musicLine, showFacts } from './card-facts';
 
 // Define a flexible type that covers both Show (full) and ShowSummary (partial)
 export interface ShowCardItem {
@@ -23,6 +21,9 @@ export interface ShowCardItem {
   thumbnailUrl: string | null;
   graphicUrl: string | null;
   imageUrl?: string | null;
+  ensembleSize?: string | null;
+  /** The first part with public audio: what the card's play button plays. */
+  preview?: { src: string; title: string; arrangementId: number } | null;
   showsToTags?: { tag: { id: number; name: string } }[];
   arrangements?: { id: number; slug: string; title: string | null; scene?: string | null }[];
   [key: string]: any; // Allow other properties
@@ -36,173 +37,98 @@ interface ShowCardProps {
 
 /**
  * Grid sizes for the one card image. Below `sm` the card is a compact row
- * with an 80 px thumbnail, so the phone breakpoint asks for 80 px, not 100vw
- * (which fetched a file five times wider than it is drawn).
+ * with a 96 px thumbnail, so the phone breakpoint asks for 96 px, not 100vw.
  */
-export const SHOW_CARD_IMAGE_SIZES = "(max-width: 640px) 80px, (max-width: 1024px) 50vw, 33vw";
+export const SHOW_CARD_IMAGE_SIZES = "(max-width: 640px) 96px, (max-width: 1024px) 50vw, 33vw";
 
+/**
+ * One show in the catalog grid, built like the home page's featured card
+ * (app/page.tsx): art with a real play button, the title, one line of facts
+ * (difficulty · band size · length · year), a two-line lead, the music in one
+ * line and at most two tags. Below `sm` it is a compact row: thumbnail, title,
+ * facts and the play button, so a phone shows several shows per screen.
+ *
+ * The whole card is one <Link> (an overlay); the play button sits above it.
+ */
 export function ShowCard({ item: show, isLoading, priority = false }: ShowCardProps) {
   if (isLoading || !show) {
     return <ShowCardSkeleton />;
   }
   const href = `/shows/${show.slug}`;
+  const art = showArt(show);
+  const facts = [...showFacts(show), show.year ? String(show.year) : null].filter(Boolean).join(" · ");
+  const tags = displayTags(show.showsToTags, show.ensembleSize).slice(0, 2);
+  const music = musicLine(show.arrangements);
+  const track = show.preview ? { ...show.preview, showTitle: show.title, imageUrl: art ?? undefined } : null;
 
-  const displayDifficulty = difficultyLabel(show.difficulty);
-
-  // One card, one image. Below `sm` it lays out as the compact row (80 px
-  // thumbnail beside the title); from `sm` up as the full card. It used to be
-  // two cards, one hidden by CSS, each with its own <Image>, so every show
-  // downloaded two images. The whole card is one <Link> (an overlay, so the
-  // arrangement links inside it are not nested anchors).
   return (
-    <Card className="frame-card group relative cursor-pointer hover:shadow-lg transition-shadow">
+    <Card className="group relative flex overflow-hidden bg-card transition-shadow hover:shadow-md sm:flex-col">
       <Link
         href={href}
         aria-label={show.title}
         className="absolute inset-0 z-[1] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
-      <div className="flex gap-3 p-3 sm:block sm:p-0">
-        <div className="relative w-20 h-20 shrink-0 rounded-md overflow-hidden bg-accent-gradient sm:w-full sm:h-auto sm:aspect-video sm:rounded-none sm:rounded-t-lg">
-          <Image
-            src={showArt(show) ?? "/placeholder.svg"}
-            alt={show.title || 'Show thumbnail'}
-            fill
-            className="object-cover transition-transform duration-300 sm:group-hover:scale-105"
-            sizes={SHOW_CARD_IMAGE_SIZES}
-            priority={priority}
-            onError={(e) => { (e.target as HTMLImageElement).src = "/placeholder.svg"; }}
-          />
-          <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          <span
-            aria-hidden="true"
-            className={cn(
-              buttonVariants(),
-              "hidden sm:inline-flex absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-background/90 text-foreground hover:bg-background hover-lift"
-            )}
-          >
-            <Play className="w-4 h-4 mr-2" />
-            Preview
-          </span>
-        </div>
-
-        {/* Compact row text (below sm) */}
-        <div className="flex-1 min-w-0 sm:hidden">
-          <div className="flex items-start justify-between gap-2 mb-1">
-            <p className="font-heading font-bold text-sm leading-tight line-clamp-2">{show.title}</p>
-            <Badge className="text-xs shrink-0">{show.year}</Badge>
+      <div className="relative m-3 w-24 h-24 shrink-0 overflow-hidden rounded-md bg-muted sm:m-0 sm:w-full sm:h-auto sm:aspect-video sm:rounded-none">
+        <Image
+          src={art ?? "/placeholder.svg"}
+          alt=""
+          fill
+          className="object-cover"
+          sizes={SHOW_CARD_IMAGE_SIZES}
+          priority={priority}
+        />
+        {track && (
+          <div className="absolute bottom-3 right-3 z-[2] hidden sm:block">
+            <CatalogPlayButton variant="poster" track={track} />
           </div>
-          <p className="text-xs text-muted-foreground mb-1">{displayDifficulty} · {show.duration || 'TBD'}</p>
-          {show.showsToTags && show.showsToTags.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {show.showsToTags.slice(0, 2).map((st) => (
-                <span key={st.tag.id} className="text-[10px] bg-muted rounded px-1.5 py-0.5">{displayTagName(st.tag.name)}</span>
-              ))}
-              {show.showsToTags.length > 2 && (
-                <span className="text-[10px] text-muted-foreground">+{show.showsToTags.length - 2}</span>
-              )}
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
-      {/* Full card text (sm and up) */}
-      <div className="hidden sm:block">
-        <CardHeader>
-          <div className="flex justify-between items-start mb-2">
-            <CardTitle className="text-xl transition-colors font-primary">
-              {show.title}
-            </CardTitle>
-            <Badge className="text-xs">
-              {show.year}
-            </Badge>
-          </div>
-          <CardDescription className="text-sm line-clamp-2">
-            {show.description}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex justify-between items-center mb-4 text-sm text-muted-foreground">
-            <span className="flex items-center">
-              <Users className="w-4 h-4 mr-1" />
-              {displayDifficulty}
+      <div className="flex min-w-0 flex-1 flex-col py-3 pr-3 sm:p-5">
+        <h3 className="font-heading text-base font-semibold leading-snug break-words line-clamp-2 sm:text-lg">{show.title}</h3>
+        <p className="mt-1 text-sm text-muted-foreground tabular-nums">{facts}</p>
+
+        <div className="mt-3 hidden sm:block">
+          <p className="text-[0.9375rem] leading-6 text-foreground/80 line-clamp-2">{leadSentences(show.description)}</p>
+        </div>
+
+        {music && (
+          <p className="mt-3 hidden gap-2 text-sm text-foreground sm:flex">
+            <Music className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <span className="line-clamp-2">
+              <span className="sr-only">Music: </span>
+              {music}
             </span>
-            <span>{show.duration || 'TBD'}</span>
-          </div>
-          {show.showsToTags && show.showsToTags.length > 0 && (
-            <ul className="list-better mb-4">
-              {show.showsToTags.slice(0, 3).map((st: { tag: { id: number; name: string } }) => (
-                <li key={st.tag.id}>
-                  <span className="sr-only">Tag</span>
-                  <span className="text-xs">{displayTagName(st.tag.name)}</span>
-                </li>
-              ))}
-              {show.showsToTags.length > 3 && (
-                <li>
-                  <span className="sr-only">More</span>
-                  <span className="text-xs">+{show.showsToTags.length - 3} more</span>
-                </li>
-              )}
-            </ul>
-          )}
-          {show.arrangements && show.arrangements.length > 0 && (
-            <div className="mb-4">
-              <div className="text-xs text-muted-foreground mb-2">
-                {show.arrangements.length} {show.arrangements.length !== 1 ? 'arrangements' : 'arrangement'}:
-              </div>
-              <ul className="space-y-1">
-                {show.arrangements.slice(0, 3).map((a) => (
-                  <li key={a.id} className="text-sm">
-                    <Link
-                      href={`/arrangements/${a.slug}`}
-                      className="relative z-[2] hover:underline"
-                      prefetch={false}
-                    >
-                      {a.scene ? <Badge variant="outline" className="mr-2 text-[10px]">{String(a.scene)}</Badge> : null}
-                      <span>{a.title || 'Untitled'}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {show.arrangements.length > 3 && (
-                <div className="text-[12px] text-muted-foreground mt-1">
-                  +{show.arrangements.length - 3} more
-                </div>
-              )}
-            </div>
-          )}
-        </CardContent>
+          </p>
+        )}
+
+        {tags.length > 0 && (
+          <p className="mt-auto hidden pt-3 text-xs text-muted-foreground sm:block">
+            <span className="sr-only">Tags: </span>
+            {tags.map((t) => t.name).join(" · ")}
+          </p>
+        )}
       </div>
+
+      {track && (
+        <div className="relative z-[2] flex items-center pr-3 sm:hidden">
+          <CatalogPlayButton variant="round" track={track} />
+        </div>
+      )}
     </Card>
   );
 }
 
 export function ShowCardSkeleton() {
   return (
-    <Card className="frame-card">
-      <div className="relative overflow-hidden rounded-t-lg">
-        <Skeleton className="w-full h-48" />
+    <Card className="flex overflow-hidden sm:flex-col">
+      <Skeleton className="m-3 w-24 h-24 shrink-0 rounded-md sm:m-0 sm:w-full sm:h-auto sm:aspect-video sm:rounded-none" />
+      <div className="flex-1 space-y-2 py-3 pr-3 sm:p-5">
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="hidden h-4 w-full sm:block" />
+        <Skeleton className="hidden h-4 w-2/3 sm:block" />
       </div>
-      <CardHeader>
-        <div className="flex justify-between items-start mb-2">
-          <Skeleton className="h-6 w-3/4" />
-          <Skeleton className="h-5 w-12" />
-        </div>
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-2/3" />
-      </CardHeader>
-      <CardContent>
-        <div className="flex justify-between items-center mb-4">
-          <Skeleton className="h-4 w-20" />
-          <Skeleton className="h-4 w-16" />
-        </div>
-        <div className="space-y-2 mb-4">
-          <Skeleton className="h-3 w-16" />
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-3 w-12" />
-        </div>
-        <Skeleton className="h-3 w-24 mb-4" />
-        <Skeleton className="h-9 w-full" />
-      </CardContent>
     </Card>
   );
 }
