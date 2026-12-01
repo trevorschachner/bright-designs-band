@@ -46,7 +46,7 @@ export function ShowParts({
   /** The part whose page this is: marked, not linked. */
   currentId?: number
 }) {
-  const { play, toggle } = useAudioActions()
+  const { play, cue } = useAudioActions()
   const { track: loaded, playing } = useAudioState()
   const queue = useMemo(() => parts.flatMap((p) => (p.track ? [toPlayable(p.track, showTitle)] : [])), [parts, showTitle])
 
@@ -64,7 +64,10 @@ export function ShowParts({
             {item ? (
               <button
                 type="button"
-                onClick={() => (isLoaded ? toggle() : play(item, queue))}
+                // Always hand over this list's queue, so playback runs on into the
+                // next part even when the track was cued by another player on the
+                // page as a one-track queue. Same src: no restart, position kept.
+                onClick={() => (isPlaying ? cue(item, queue) : play(item, queue))}
                 aria-label={`${isPlaying ? 'Pause' : 'Play'} ${part.title}`}
                 className="shrink-0 w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
