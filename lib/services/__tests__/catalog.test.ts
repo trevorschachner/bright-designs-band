@@ -198,6 +198,18 @@ describe('cache keys', () => {
   })
 })
 
+describe('duration sort', () => {
+  // shows.duration is text: ordering the column put "10:00" before "7:30".
+  it('orders Shortest / Longest by m:ss parsed to seconds, nulls last', async () => {
+    const { PgDialect } = await import('drizzle-orm/pg-core')
+    await queryShows(parseShowsQuery(q({ sort: '-duration' })))
+    const opts = showsFindMany.mock.calls[0][0] as { orderBy: unknown[] }
+    const rendered = new PgDialect().sqlToQuery(opts.orderBy[0] as never).sql
+    expect(rendered).toContain("split_part(trim(\"shows\".\"duration\"), ':', 1)::int * 60")
+    expect(rendered).toMatch(/desc nulls last$/)
+  })
+})
+
 describe('pagination', () => {
   it('computes total pages', () => {
     expect(totalPagesFor(0, 24)).toBe(0)

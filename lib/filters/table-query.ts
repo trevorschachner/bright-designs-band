@@ -35,6 +35,11 @@ export interface TableQueryOptions {
   extra?: SQL[]
   /** Ordering to use when the caller asked for none. */
   defaultOrderBy?: OrderBy[]
+  /**
+   * What to order by for a sort field when the bare column is wrong, e.g.
+   * a text `m:ss` duration that must sort as seconds. Still nulls last.
+   */
+  sortExpressions?: Record<string, SQL>
 }
 
 /** Drizzle accepts a bare column or an SQL expression for ordering. */
@@ -50,7 +55,7 @@ export function buildTableQuery(
   filterState: FilterState,
   options: TableQueryOptions = {}
 ): TableQueryPlan {
-  const { searchable = [], searchAlso = [], relations = {}, extra = [], defaultOrderBy = [] } = options
+  const { searchable = [], searchAlso = [], relations = {}, extra = [], defaultOrderBy = [], sortExpressions = {} } = options
   const predicates: SQL[] = []
 
   if (filterState.search && (searchable.length > 0 || searchAlso.length > 0)) {
@@ -89,14 +94,14 @@ export function buildTableQuery(
     predicates.length === 0 ? undefined : predicates.length === 1 ? predicates[0] : and(...predicates)
 
   const sort = filterState.sort ?? []
-  const orderBy = sort.length > 0 ? buildOrderBy(table, sort) : defaultOrderBy
+  const orderBy = sort.length > 0 ? buildOrderBy(table, sort, sortExpressions) : defaultOrderBy
 
   return { where, orderBy }
 }
 
-function buildOrderBy(table: PgTable, sort: FilterState['sort']): OrderBy[] {
+function buildOrderBy(table: PgTable, sort: FilterState['sort'], expressions: Record<string, SQL>): OrderBy[] {
   return sort.map(entry => {
-    const column = table[entry.field as keyof typeof table] as PgColumn | undefined
+    const column = expressions[entry.field] ?? (table[entry.field as keyof typeof table] as PgColumn | undefined)
     if (!column) throw new UnknownFilterFieldError(entry.field)
     // Blanks last either way: Postgres puts nulls first on desc, which buried
     // the real values under every row with an unset field.

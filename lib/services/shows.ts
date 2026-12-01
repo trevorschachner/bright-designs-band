@@ -195,6 +195,14 @@ function previewOf(parts: PartWithAudio[], showTitle: string): ShowPreview | nul
   return part && audio ? { src: mediaProxyUrl(audio.url), title: part.title || showTitle, arrangementId: part.id } : null;
 }
 
+/**
+ * `shows.duration` is text ("7:30", "10:00"), so ordering the column sorts
+ * "10:00" before "7:30". This is the length in seconds for an `m:ss` value
+ * and null for anything else, so Shortest / Longest sort by real length and
+ * blanks or odd values go last.
+ */
+export const SHOW_DURATION_SECONDS = sql`(case when trim(${shows.duration}) ~ '^[0-9]+:[0-5][0-9]$' then split_part(trim(${shows.duration}), ':', 1)::int * 60 + split_part(trim(${shows.duration}), ':', 2)::int end)`;
+
 /** A free-text search also matches the show's tag names ("small band" finds the Small Band tag). */
 const searchTagNames = (pattern: string) =>
   exists(
@@ -433,6 +441,7 @@ async function fetchShowsRows(
     {
       searchable: ['title', 'description'],
       searchAlso: [searchTagNames],
+      sortExpressions: { duration: SHOW_DURATION_SECONDS },
       relations: {
         tags: (tagIds) =>
           exists(
