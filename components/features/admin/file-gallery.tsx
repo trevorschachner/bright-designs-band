@@ -20,8 +20,8 @@ import {
   ExternalLink,
   Loader2
 } from 'lucide-react'
-import { AudioPlayerComponent } from './audio-player'
-import { YouTubePlayer } from './youtube-player'
+import { AudioPlayerComponent } from '@/components/features/audio-player'
+import { YouTubePlayer } from '@/components/features/youtube-player'
 import { deleteFile, type DeletedFile } from '@/lib/actions/files'
 import { actionMessage } from '@/lib/actions/result'
 

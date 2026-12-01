@@ -3,7 +3,7 @@
 import { db } from '@/lib/database';
 import { shows, arrangements, files, tags, contactSubmissions, arrangementPieces, pieces, showArrangements } from '@/lib/database/schema';
 import { asc, count, eq, inArray, or } from 'drizzle-orm';
-import type { GalleryFile } from '@/components/features/file-gallery';
+import type { GalleryFile } from '@/components/features/admin/file-gallery';
 import type { PieceSummary } from '@/lib/pieces/editor';
 import { toIso } from './cache';
 import { showWhere } from './shows';
