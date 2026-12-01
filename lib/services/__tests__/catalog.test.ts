@@ -210,6 +210,22 @@ describe('duration sort', () => {
   })
 })
 
+describe('collection covers', () => {
+  it('reads three rows of art only: no tags, parts or audio', async () => {
+    const { getCollectionCovers } = await import('@/lib/services/shows')
+    showsFindMany.mockResolvedValueOnce([
+      { id: 1, graphicUrl: 'https://cdn.example/a.webp', thumbnailUrl: null, files: [] },
+      { id: 2, graphicUrl: null, thumbnailUrl: null, files: [] },
+    ])
+    const covers = await getCollectionCovers({ difficulty: 'Beginner' })
+    const opts = showsFindMany.mock.calls[0][0] as { limit: number; columns: Record<string, boolean>; with: Record<string, unknown> }
+    expect(opts.limit).toBe(3)
+    expect(Object.keys(opts.columns).sort()).toEqual(['graphicUrl', 'id', 'thumbnailUrl'])
+    expect(Object.keys(opts.with)).toEqual(['files'])
+    expect(covers).toEqual([{ id: 1, art: 'https://cdn.example/a.webp' }])
+  })
+})
+
 describe('pagination', () => {
   it('computes total pages', () => {
     expect(totalPagesFor(0, 24)).toBe(0)

@@ -2,8 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { CollectionConfig } from "@/lib/collections";
 import { publishedCollections } from "@/lib/services/collections";
-import { getShowsByFilter } from "@/lib/services/shows";
-import { showArt } from "@/lib/media/show-art";
+import { getCollectionCounts, getCollectionCovers } from "@/lib/services/shows";
 import PageHero from "@/components/layout/page-hero";
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
@@ -31,17 +30,11 @@ const SECTIONS: { heading: string; match: (c: CollectionConfig) => boolean }[] =
 
 export default async function CollectionsIndexPage() {
   const published = await publishedCollections();
-  // One cached read per collection (the same read its own page makes): the count and the first three covers.
+  // The count is the uncapped count that decides publishing; the covers are a three-row art-only read per collection.
+  const counts = await getCollectionCounts();
   const previews = new Map(
     await Promise.all(
-      published.map(async (c) => {
-        const shows = await getShowsByFilter(c.filter);
-        const art = shows
-          .map((s) => ({ id: s.id, src: showArt(s) }))
-          .filter((a): a is { id: number; src: string } => Boolean(a.src))
-          .slice(0, 3);
-        return [c.slug, { count: shows.length, art }] as const;
-      })
+      published.map(async (c) => [c.slug, { count: counts[c.slug] ?? 0, art: await getCollectionCovers(c.filter) }] as const)
     )
   );
 
@@ -73,7 +66,7 @@ export default async function CollectionsIndexPage() {
                             <div className="grid grid-cols-3 gap-px bg-border" aria-hidden="true">
                               {preview.art.map((a) => (
                                 <div key={a.id} className="relative aspect-[4/3] bg-muted">
-                                  <Image src={a.src} alt="" fill className="object-cover" sizes="(max-width: 768px) 33vw, 140px" />
+                                  <Image src={a.art} alt="" fill className="object-cover" sizes="(max-width: 768px) 33vw, 140px" />
                                 </div>
                               ))}
                             </div>

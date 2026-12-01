@@ -301,7 +301,8 @@ export const getFeaturedShows = cachedRead('featured-shows-v8', fetchFeaturedSho
 
 export type ShowFilter = { difficulty?: ShowDifficulty; tags?: string[]; yearMin?: number };
 
-async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & ShowCardExtras)[]> {
+/** The where clause for a collection filter (difficulty, minimum year, all-of tag names). */
+function collectionWhere(filter: ShowFilter): SQL | undefined {
   const conditions: SQL[] = [];
   if (filter.difficulty) conditions.push(eq(shows.difficulty, filter.difficulty));
   if (filter.yearMin) conditions.push(gte(shows.year, filter.yearMin));
@@ -317,11 +318,17 @@ async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & Sh
       )
     );
   }
+  return conditions.length > 0 ? and(...conditions) : undefined;
+}
 
+/** A collection's order: newest year first, then newest added. */
+const COLLECTION_ORDER = () => [sql`${shows.year} desc nulls last`, desc(shows.createdAt)];
+
+async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & ShowCardExtras)[]> {
   const rows = await db.query.shows.findMany({
     columns: { ...SUMMARY_COLUMNS, ensembleSize: true },
-    where: conditions.length > 0 ? and(...conditions) : undefined,
-    orderBy: [sql`${shows.year} desc nulls last`, desc(shows.createdAt)],
+    where: collectionWhere(filter),
+    orderBy: COLLECTION_ORDER(),
     limit: 60,
     with: { ...summaryRelations(), showArrangements: partsWithAudio() },
   });
@@ -340,6 +347,32 @@ async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & Sh
 export const getShowsByFilter = cachedRead('collection-shows-v6', fetchShowsByFilter, {
   tags: LIST_TAGS,
   atBuildWithoutDb: [] as (ShowSummary & ShowCardExtras)[],
+});
+
+/**
+ * The first three covers of a collection, in the collection page's order,
+ * for the /collections index. Art columns and one image file only: no tags,
+ * parts or audio, and three rows, not the page's sixty.
+ */
+async function fetchCollectionCovers(filter: ShowFilter): Promise<{ id: number; art: string }[]> {
+  const rows = await db.query.shows.findMany({
+    columns: { id: true, graphicUrl: true, thumbnailUrl: true },
+    where: collectionWhere(filter),
+    orderBy: COLLECTION_ORDER(),
+    limit: 3,
+    with: { files: firstImage() },
+  });
+  return rows
+    .map((r) => ({
+      id: r.id,
+      art: toPublicUrl(r.graphicUrl) ?? toPublicUrl(r.thumbnailUrl) ?? toPublicUrl(r.files?.[0]?.url),
+    }))
+    .filter((c): c is { id: number; art: string } => Boolean(c.art));
+}
+
+export const getCollectionCovers = cachedRead('collection-covers-v1', fetchCollectionCovers, {
+  tags: LIST_TAGS,
+  atBuildWithoutDb: [] as { id: number; art: string }[],
 });
 
 async function fetchCollectionCounts(): Promise<Record<string, number>> {
