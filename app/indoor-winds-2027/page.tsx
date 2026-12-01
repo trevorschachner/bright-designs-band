@@ -66,7 +66,7 @@ function ClosedPage() {
             custom shows for winds groups every season.
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-            <Button size="lg" className="h-12 bg-brand-electric px-6 text-base font-semibold text-brand-midnight hover:bg-brand-electric/90" asChild>
+            <Button size="lg" className="h-12 px-6 text-base font-semibold" asChild>
               <Link href="/collections/indoor-winds-shows">See our indoor winds shows</Link>
             </Button>
             <Button size="lg" variant="outline" className="h-12 border-white/30 bg-transparent px-6 text-base text-white hover:bg-white/10 hover:text-white" asChild>
@@ -115,7 +115,7 @@ export default function IndoorWinds2027Page() {
               {FREE_SHOW_DEADLINE_LABEL}.
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row">
-              <Button size="lg" className="h-14 bg-brand-electric px-8 text-base font-semibold text-brand-midnight hover:bg-brand-electric/90" asChild>
+              <Button size="lg" className="h-14 px-8 text-base font-semibold" asChild>
                 <a href="#enter">
                   Enter the giveaway
                   <ArrowRight className="ml-2 h-5 w-5" />

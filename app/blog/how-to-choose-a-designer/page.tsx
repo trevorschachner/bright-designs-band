@@ -158,7 +158,7 @@ export default function HowToChooseADesignerPage() {
                 Tell us about your band and what you want your students to get out of the show.
               </p>
               <div className="flex flex-wrap justify-center gap-4">
-                <Button size="lg" className="bg-brand-electric text-brand-midnight hover:bg-white" asChild>
+                <Button size="lg" asChild>
                   <Link href="/contact">Contact us</Link>
                 </Button>
                 <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white/10 hover:text-white" asChild>

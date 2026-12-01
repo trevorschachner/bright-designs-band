@@ -24,7 +24,7 @@ export function CTASection() {
         </p>
         <Button
           size="lg"
-          className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90 font-semibold text-lg px-8 h-12 focus-visible:ring-white focus-visible:ring-offset-brand-midnight"
+          className="font-semibold text-lg px-8 h-12 focus-visible:ring-white focus-visible:ring-offset-brand-midnight"
           asChild
         >
           <Link href="/contact">Contact us</Link>
