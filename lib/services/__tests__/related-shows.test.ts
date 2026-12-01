@@ -64,6 +64,26 @@ describe('getRelatedShows', () => {
     expect(findMany.mock.calls[0][0]).not.toHaveProperty('limit')
   })
 
+  it('ranks from a light read, then loads card data for the top 3 only', async () => {
+    const rows = [row(2, 'Intermediate'), row(3, 'Advanced', ['Theme: Nature']), row(4, 'Beginner')]
+    // The card read comes back in database order; the result keeps rank order.
+    findMany.mockResolvedValueOnce(rows).mockResolvedValueOnce([rows[1], rows[0]].reverse())
+    const result = await getRelatedShows(1, 'Intermediate', ['Theme: Nature'])
+    expect(result.map((s) => s.id)).toEqual([3, 2])
+    expect(findMany).toHaveBeenCalledTimes(2)
+    const light = findMany.mock.calls[0][0] as { columns: Record<string, true>; with: Record<string, unknown> }
+    expect(Object.keys(light.columns).sort()).toEqual(['difficulty', 'id'])
+    expect(Object.keys(light.with)).toEqual(['showsToTags'])
+    const full = findMany.mock.calls[1][0] as { with: Record<string, unknown> }
+    expect(Object.keys(full.with).sort()).toEqual(['files', 'showArrangements', 'showsToTags'])
+  })
+
+  it('skips the card read when nothing ranks', async () => {
+    findMany.mockResolvedValueOnce([row(2, 'Beginner')])
+    expect(await getRelatedShows(1, 'Advanced', [])).toEqual([])
+    expect(findMany).toHaveBeenCalledTimes(1)
+  })
+
   it('does not count non-theme tags', async () => {
     findMany.mockResolvedValue([row(2, 'Beginner', ['Small Band'])])
     expect(await getRelatedShows(1, 'Advanced', ['Small Band'])).toEqual([])
