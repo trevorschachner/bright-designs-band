@@ -161,22 +161,33 @@ function toSummary(s: SummaryRow): ShowSummary {
 const LIST_TAGS = () => [TAGS.shows, TAGS.arrangements, TAGS.tags];
 
 async function fetchRelatedShows(showId: number, difficulty: ShowDifficulty | null, tagNames: string[]): Promise<ShowSummary[]> {
-  const themes = tagNames.filter((t) => t.startsWith('Theme: '));
+  const themes = new Set(tagNames.filter((t) => t.startsWith('Theme: ')));
+  // The whole catalog (a few dozen shows): a row cap here hid the oldest shows
+  // from every page's suggestions.
   const rows = await db.query.shows.findMany({
     columns: SUMMARY_COLUMNS,
     where: ne(shows.id, showId),
     orderBy: [desc(shows.createdAt)],
-    limit: 40,
     with: summaryRelations(),
   });
-  const summaries = (rows as SummaryRow[]).map(toSummary);
-  const sameTheme = summaries.filter((s) => s.showsToTags.some((r) => themes.includes(r.tag.name)));
-  const sameLevel = summaries.filter((s) => s.difficulty === difficulty && !sameTheme.includes(s));
-  return [...sameTheme, ...sameLevel].slice(0, 3);
+  // Score: 2 per shared theme tag, 1 for the same difficulty. Rows arrive
+  // newest first and the sort is stable, so date only breaks ties.
+  return (rows as SummaryRow[])
+    .map(toSummary)
+    .map((s) => ({
+      s,
+      score:
+        2 * s.showsToTags.filter((r) => themes.has(r.tag.name)).length +
+        (difficulty && s.difficulty === difficulty ? 1 : 0),
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((x) => x.s);
 }
 
-/** Up to 3 shows to link from a show page: same theme tag first, then same difficulty. */
-export const getRelatedShows = cachedRead('related-shows-v3', fetchRelatedShows, {
+/** Up to 3 shows to link from a show page, ranked by shared theme tags (x2) plus same difficulty; newest wins ties. */
+export const getRelatedShows = cachedRead('related-shows-v4', fetchRelatedShows, {
   tags: LIST_TAGS,
   atBuildWithoutDb: [] as ShowSummary[],
 });

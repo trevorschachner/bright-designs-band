@@ -14,7 +14,7 @@ vi.mock('@/lib/database', () => ({
   db: { query: { shows: { findMany } } },
 }))
 
-const row = (id: number, difficulty: string | null, tagNames: string[] = []) => ({
+const row = (id: number, difficulty: string | null, tagNames: string[] = [], createdAt = '2025-01-01T00:00:00Z') => ({
   id,
   title: `Show ${id}`,
   slug: `show-${id}`,
@@ -25,7 +25,7 @@ const row = (id: number, difficulty: string | null, tagNames: string[] = []) => 
   thumbnailUrl: null,
   graphicUrl: null,
   featured: false,
-  createdAt: new Date('2025-01-01T00:00:00Z'),
+  createdAt: new Date(createdAt),
   showsToTags: tagNames.map((name, i) => ({ tag: { id: i + 1, name } })),
   showArrangements: [],
   files: [],
@@ -34,16 +34,39 @@ const row = (id: number, difficulty: string | null, tagNames: string[] = []) => 
 beforeEach(() => findMany.mockReset())
 
 describe('getRelatedShows', () => {
-  it('puts same-theme shows first, then same difficulty, max 3', async () => {
+  it('ranks by shared theme tags (x2) plus same difficulty, max 3', async () => {
+    // Rows arrive newest first, as the query orders them.
     findMany.mockResolvedValue([
-      row(2, 'Intermediate'),
-      row(3, 'Advanced', ['Theme: Nature']),
-      row(4, 'Intermediate'),
-      row(5, 'Beginner'),
-      row(6, 'Intermediate', ['Theme: Nature']),
+      row(2, 'Intermediate'), // 1
+      row(3, 'Advanced', ['Theme: Nature']), // 2
+      row(4, 'Beginner'), // 0: dropped
+      row(5, 'Intermediate', ['Theme: Nature', 'Theme: Story']), // 5
+      row(6, 'Intermediate', ['Theme: Nature']), // 3
     ])
-    const result = await getRelatedShows(1, 'Intermediate', ['Theme: Nature', 'Small Band'])
-    expect(result.map((s) => s.id)).toEqual([3, 6, 2])
+    const result = await getRelatedShows(1, 'Intermediate', ['Theme: Nature', 'Theme: Story', 'Small Band'])
+    expect(result.map((s) => s.id)).toEqual([5, 6, 3])
+  })
+
+  it('breaks ties by query order (newest first)', async () => {
+    findMany.mockResolvedValue([
+      row(7, 'Advanced', ['Theme: Dark'], '2026-01-01T00:00:00Z'),
+      row(8, 'Advanced', ['Theme: Dark'], '2025-01-01T00:00:00Z'),
+      row(9, 'Advanced', ['Theme: Dark'], '2024-01-01T00:00:00Z'),
+      row(10, 'Advanced', ['Theme: Dark'], '2023-01-01T00:00:00Z'),
+    ])
+    const result = await getRelatedShows(1, 'Advanced', ['Theme: Dark'])
+    expect(result.map((s) => s.id)).toEqual([7, 8, 9])
+  })
+
+  it('reads the whole catalog, not a capped page of it', async () => {
+    findMany.mockResolvedValue([])
+    await getRelatedShows(1, null, [])
+    expect(findMany.mock.calls[0][0]).not.toHaveProperty('limit')
+  })
+
+  it('does not count non-theme tags', async () => {
+    findMany.mockResolvedValue([row(2, 'Beginner', ['Small Band'])])
+    expect(await getRelatedShows(1, 'Advanced', ['Small Band'])).toEqual([])
   })
 
   it('returns nothing when neither theme nor difficulty match', async () => {
@@ -51,10 +74,10 @@ describe('getRelatedShows', () => {
     expect(await getRelatedShows(1, 'Advanced', [])).toEqual([])
   })
 
-  it('is cached under related-shows-v3 with shows, arrangements and tags tags', async () => {
+  it('is cached under related-shows-v4 with shows, arrangements and tags tags', async () => {
     findMany.mockResolvedValue([])
     await getRelatedShows(1, null, [])
-    const call = unstableCache.mock.calls.find((c) => c[1].includes('related-shows-v3'))
+    const call = unstableCache.mock.calls.find((c) => c[1].includes('related-shows-v4'))
     expect(call).toBeTruthy()
     expect([...call![2].tags].sort()).toEqual(['arrangements', 'shows', 'tags'])
   })
