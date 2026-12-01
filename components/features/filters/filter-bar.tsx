@@ -10,7 +10,6 @@ import type { FilterField, FilterState } from '@/lib/filters/types';
 import { useCatalogUrlState } from '@/lib/hooks/use-catalog-url-state';
 import { normalizeSearch } from '@/lib/filters/catalog-params';
 import { ARRANGEMENT_SORT_OPTIONS, optionLabel, sortValue, type SortOption } from '@/lib/filters/labels';
-import { ActiveFilterChips } from '@/components/features/catalog/ActiveFilterChips';
 
 interface FilterBarProps {
   /** The allowlist from lib/filters/filter-definitions.ts, passed from the server page. */
@@ -34,8 +33,8 @@ function selectedFor(conditions: FilterState['conditions'], field: string): stri
 
 /**
  * Inline catalog filters for the arrangements page: search, toggle chips per
- * enum field (Opener / Ballad / Closer, grade), a sort, the active chips and
- * the count. Same URL contract as FilterSidebar: a chip, the sort or Clear all
+ * enum field (Opener / Ballad / Closer, grade), a sort, the count and Clear
+ * all. Same URL contract as FilterSidebar: a chip, the sort or Clear all
  * pushes a history entry at once; typing replaces after 300 ms. Reads
  * useSearchParams, so render it inside a <Suspense> boundary.
  */
@@ -87,6 +86,12 @@ export function FilterBar({
   const handleSortChange = (value: string) => {
     const option = sortOptions.find((o) => o.value === value);
     setFilterState({ ...filterState, sort: option?.sort ? [option.sort] : [], page: 1 }, { immediate: true });
+  };
+
+  const active = Boolean(filterState.search) || filterState.conditions.length > 0 || filterState.sort.length > 0;
+  const clearAll = () => {
+    setSearchValue('');
+    setFilterState({ search: undefined, conditions: [], sort: [], page: 1, limit: filterState.limit }, { immediate: true });
   };
 
   const groups = toggleFields
@@ -163,13 +168,19 @@ export function FilterBar({
         </div>
       )}
 
-      <ActiveFilterChips filterFields={filterFields} defaultLimit={defaultLimit} sortOptions={sortOptions} />
-
-      {resultCount !== undefined && (
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {isPending ? 'Loading...' : resultCount}
-        </p>
-      )}
+      {/* The toggles and the box already show what is on, so no chip row: one count and one Clear all. */}
+      <div className="flex items-center gap-3">
+        {resultCount !== undefined && (
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {isPending ? 'Loading...' : resultCount}
+          </p>
+        )}
+        {active && (
+          <Button variant="ghost" size="sm" className="h-8" onClick={clearAll}>
+            Clear all
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

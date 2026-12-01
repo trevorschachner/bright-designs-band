@@ -169,7 +169,7 @@ export function FilterSidebar({
         const selected = selectedFor(filterState.conditions, field.key);
         return (
           <fieldset key={field.key} className="space-y-3">
-            <legend className="text-sm font-medium mb-3">{field.label}</legend>
+            <legend className="text-sm font-medium">{field.label}</legend>
             {field.key === 'difficulty' && (
               <p className="text-xs text-muted-foreground -mt-1">Beginner is grade 1–2, Intermediate 3–4, Advanced 5+.</p>
             )}
