@@ -63,7 +63,7 @@ export const team: TeamMember[] = [
     accent: 'midnight',
     tagline: 'Marched Madison Scouts, the Cadets and Carolina Crown.',
     bio: [
-      'Mark Shelton leads business development at Bright Designs and writes drill for the team. For most directors, Mark is the first call: he watches the band’s latest show beforehand, comes with two or three ideas for the season ahead, and brings in the designers once a project takes shape.',
+      'Mark Shelton leads business development at Bright Designs and writes drill for the team.',
       'Mark’s background is in drum corps. He marched with the Madison Scouts, the Cadets and Carolina Crown.',
       'Today Mark teaches at Carmel, Fishers and Rhythm X, and works with many other high school programs.',
     ],

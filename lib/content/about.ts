@@ -11,8 +11,6 @@
  * semibold. Nothing else is parsed.
  */
 
-export type AboutLink = { label: string; href: string };
-
 export type AboutContent = {
   intro: {
     /** The page's only h1. */
@@ -30,12 +28,6 @@ export type AboutContent = {
   };
   colleagues: { heading: string; intro: string };
   schools: { heading: string; intro: string };
-  call: {
-    heading: string;
-    body: string;
-    primary: AboutLink;
-    secondary: AboutLink;
-  };
 };
 
 export const aboutContent: AboutContent = {
@@ -63,11 +55,5 @@ export const aboutContent: AboutContent = {
   schools: {
     heading: 'Bands we work with',
     intro: 'We write for over 25 schools a year.',
-  },
-  call: {
-    heading: 'Show inquiries',
-    body: 'Mark usually takes the first call. He’ll ask about your students, what you marched last season and what you’d like to do next.',
-    primary: { label: 'Request a call', href: '/contact' },
-    secondary: { label: 'Browse the catalog', href: '/shows' },
   },
 };

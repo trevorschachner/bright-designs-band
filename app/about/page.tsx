@@ -227,38 +227,6 @@ export default function AboutPage() {
           </ul>
         </div>
       </section>
-
-      {/* Closing call */}
-      <section
-        aria-labelledby="call-h"
-        className="mx-2 rounded-[20px] bg-brand-lampshade py-16 text-brand-midnight md:mx-4 md:rounded-3xl md:py-24"
-      >
-        <div className={`${WRAP} grid grid-cols-1 items-end gap-12 lg:grid-cols-[minmax(0,1fr)_auto]`}>
-          <div>
-            <h2
-              id="call-h"
-              className="max-w-[15ch] font-heading text-[clamp(36px,5vw,72px)] font-bold leading-[1.06] tracking-[-0.04em] [text-wrap:balance]"
-            >
-              {copy.call.heading}
-            </h2>
-            <p className="mt-5 max-w-[52ch] text-lg text-[#3B4366]">{copy.call.body}</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Link
-              href={copy.call.primary.href}
-              className={`${FOCUS} focus-visible:outline-brand-midnight inline-flex min-h-12 items-center justify-center rounded-[10px] bg-brand-electric px-6 font-heading text-base font-semibold text-brand-midnight transition-transform duration-150 active:scale-[.97]`}
-            >
-              {copy.call.primary.label}
-            </Link>
-            <Link
-              href={copy.call.secondary.href}
-              className={`${FOCUS} focus-visible:outline-brand-midnight inline-flex min-h-12 items-center justify-center rounded-[10px] border-[1.5px] border-brand-midnight/35 px-6 font-heading text-base font-semibold text-brand-midnight transition-transform duration-150 active:scale-[.97]`}
-            >
-              {copy.call.secondary.label}
-            </Link>
-          </div>
-        </div>
-      </section>
     </div>
   )
 }
