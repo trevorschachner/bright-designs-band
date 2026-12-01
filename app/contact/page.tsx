@@ -87,7 +87,7 @@ function ContactPageContent({ interest }: { interest: string }) {
                 <h2 className="text-2xl font-heading font-semibold">Got it. Your inquiry is in.</h2>
               </div>
               <p className="text-foreground/90 leading-relaxed">
-                Trevor or Brighton will reply from {CONTACT_EMAIL} within 24 hours on business days. If you don&apos;t
+                Trevor or Brighton will reply from {CONTACT_EMAIL} within 24 hours. If you don&apos;t
                 see it, check your spam folder, or write to us directly.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 mt-8">
