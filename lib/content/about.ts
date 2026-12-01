@@ -40,33 +40,33 @@ export type AboutContent = {
 
 export const aboutContent: AboutContent = {
   intro: {
-    headline: 'We still write shows because **it’s fun.**',
-    subtitle: 'Music, drill and choreography for high school marching bands.',
+    headline: 'About Bright Designs',
+    subtitle: 'We write music, drill and choreography for high school marching bands.',
     story: [
-      'We started Bright Designs in 2017 as three friends writing shows for bands we knew. All three of us marched drum corps. We wanted to write the kind of show we’d have wanted to march, with a book that fits the band, drill you can teach and a story you can follow from the stands.',
-      'We write for over 25 schools a year now. We like sticking with a band long enough to know what the kids can do before we write a note. They get four seasons if they’re lucky. We still remember the shows we marched.',
-      'Mark Shelton joined us in 2026 to lead business development and write drill. You’ll talk directly with the people writing your show, from the first call through the last rehearsal.',
+      'We started Bright Designs in 2017 as three friends writing for bands we knew. All three of us had marched drum corps. We still write shows because it’s fun, and we want to be the best at it. We still remember the shows we marched. We want the students we write for to remember theirs, too.',
+      'We like working with a band for several seasons. Once we’ve heard the students play and seen them rehearse, we have a better idea of what to put in the next book.',
+      'Mark Shelton joined us in 2026 to lead business development and write drill. You’ll talk with the people writing your show as we work through the score and see how the drill looks on the field.',
     ],
   },
   team: {
-    heading: 'Written by',
-    intro: 'We write the music, drill and choreography and work out how they fit on the field.',
+    heading: 'The design team',
+    intro: 'We work out how the music, drill and choreography fit together before they go on the field.',
   },
   pullQuote: {
     author: 'Dr. Chris Lee',
     firstSentenceOnly: true,
   },
   colleagues: {
-    heading: 'With help from',
-    intro: 'We bring in these friends for work like percussion, sound design and guard choreography.',
+    heading: 'Colleagues',
+    intro: 'We work with these friends on percussion, sound design and guard choreography.',
   },
   schools: {
-    heading: 'Performed by',
-    intro: 'Some of the programs we’ve written for.',
+    heading: 'Bands we work with',
+    intro: 'We write for over 25 schools a year.',
   },
   call: {
-    heading: 'Start with Mark',
-    body: 'Mark usually takes the first call. He’ll watch your latest show and bring two or three ideas for next season. Once we know what you need, he’ll bring in the people who’ll write it.',
+    heading: 'Show inquiries',
+    body: 'Mark usually takes the first call. He’ll ask about your students, what you marched last season and what you’d like to do next.',
     primary: { label: 'Request a call', href: '/contact' },
     secondary: { label: 'Browse the catalog', href: '/shows' },
   },
