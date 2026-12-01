@@ -86,13 +86,14 @@ export default function HowToChooseADesignerPage() {
               </p>
 
               <p>
-                With more and more &quot;custom design&quot; sites out there, here is what to look for, and what to
+                With hundreds of &quot;custom design&quot; sites popping up, here is what to look for, and what to
                 avoid.
               </p>
 
               <p>
                 The #1 complaint we hear from new clients isn&apos;t about bad music. It&apos;s about communication.
-                Too many designers take a deposit and then disappear until August.
+                Too many designers take a deposit and then disappear until August, then deliver PDF parts late in
+                July.
               </p>
 
               <h2>1. Reliability is a skill</h2>
@@ -127,15 +128,27 @@ export default function HowToChooseADesignerPage() {
               <p>
                 Rewrites are the cost that blows up budgets. What happens if the woodwind feature is too hard? What
                 if your drill writer needs 16 more counts in the ballad? Ask how changes are handled and what they
-                cost before you sign. With us, if something isn&apos;t working on the field, you tell us and we work
-                through it with you.
+                cost before you sign.
+              </p>
+              <p>
+                Most designers charge $100–$300 per hour for edits.{' '}
+                <strong>We offer unlimited difficulty adjustments at no extra cost.</strong> If it doesn&apos;t work on
+                the field, we fix it. Period.
               </p>
 
               <h2>4. Understanding the cost</h2>
               <p>
-                The cheapest quote can cost you later: rehearsal hours spent rewriting unplayable parts, or points on
-                the sheets because the orchestration is muddy.
+                Cheap design is expensive. Saving $500 on the front end often costs you hours of rehearsal time
+                rewriting unplayable parts, or points on the sheets because the orchestration is muddy.
               </p>
+
+              <h2>What you get with us</h2>
+              <ul>
+                <li>A reply within 24 hours, guaranteed.</li>
+                <li>Free difficulty adjustments, forever.</li>
+                <li>The complete parts package by June 1st.</li>
+                <li>Music written for your instrumentation and your students&apos; ability levels.</li>
+              </ul>
             </div>
 
             {/* CTA */}
