@@ -88,7 +88,7 @@ export function GuideDownloadDialog({ resourceId, resourceTitle }: GuideDownload
 
         {isSuccess ? (
           <div className="flex flex-col items-center justify-center py-8 space-y-4 text-center">
-            <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+            <div className="w-12 h-12 rounded-full bg-success/10 flex items-center justify-center text-success">
               <CheckCircle className="w-6 h-6" />
             </div>
             <div>

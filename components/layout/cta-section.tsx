@@ -19,12 +19,12 @@ export function CTASection() {
         <h2 className="text-4xl md:text-5xl font-heading font-bold mb-6 text-white leading-tight text-balance">
           Give your students a show <span className="text-brand-sky">they deserve to perform.</span>
         </h2>
-        <p className="mx-auto max-w-2xl text-lg md:text-xl mb-10 text-gray-200 leading-relaxed">
+        <p className="mx-auto max-w-2xl text-lg md:text-xl mb-10 text-white/80 leading-relaxed">
           We write each show around your students: what they play and march well now, and what will stretch them. We pride ourselves on our timeliness and responsiveness. You don&apos;t have to worry about another designer ghosting you.
         </p>
         <Button
           size="lg"
-          className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90 font-semibold text-lg px-8 h-12 focus-visible:ring-white focus-visible:ring-offset-brand-midnight"
+          className="font-semibold text-lg px-8 h-12 focus-visible:ring-white focus-visible:ring-offset-brand-midnight"
           asChild
         >
           <Link href="/contact">Contact us</Link>

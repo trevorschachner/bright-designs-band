@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import type { GalleryFile } from '@/components/features/file-gallery';
+import type { GalleryFile } from '@/components/features/admin/file-gallery';
 import { deleteArrangement, reorderArrangements } from '@/lib/actions/arrangements';
 import { moveItem, type PieceSummary } from '@/lib/pieces/editor';
 import type { EditableArrangement } from '@/lib/services/admin';
@@ -116,7 +116,7 @@ export function ArrangementsPanel({ showId, showPercussionArranger, arrangements
 
       <div className="space-y-6">
         {arrangements.map((arrangement, index) => (
-          <Card key={arrangement.id} className="frame-card">
+          <Card key={arrangement.id} className="p-6">
             <CardContent className="p-6">
               {editingId === arrangement.id ? (
                 <div className="space-y-4">

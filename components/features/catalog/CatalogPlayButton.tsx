@@ -22,7 +22,7 @@ export function CatalogPlayButton({ track, variant }: { track: AudioTrack; varia
       <button
         type="button"
         onClick={onClick}
-        className="w-11 h-11 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="w-11 h-11 rounded-full bg-action text-action-foreground shadow-lg flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={label}
       >
         {isThisPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
@@ -36,7 +36,7 @@ export function CatalogPlayButton({ track, variant }: { track: AudioTrack; varia
         type="button"
         onClick={onClick}
         // Solid yellow with midnight icon: a yellow icon on a pale tint read at about 1.5:1.
-        className="shrink-0 w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="shrink-0 w-11 h-11 rounded-full bg-action text-action-foreground flex items-center justify-center hover:bg-action/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         aria-label={label}
       >
         {isThisPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}

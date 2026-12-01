@@ -53,7 +53,7 @@ export function CheckAvailabilityModal({ showTitle, triggerButton }: CheckAvaila
       // canvas-confetti is loaded on demand; a failed load must not fail the submit.
       void import("canvas-confetti").then(({ default: confetti }) => {
         const end = Date.now() + 1500
-        const colors = ['#2563eb', '#ffffff']
+        const colors = ['#FFD230', '#45D4FF', '#1A244D'] // Electric Yellow, Clear Sky, Midnight
         ;(function frame() {
           confetti({
             particleCount: 2,
@@ -114,7 +114,7 @@ export function CheckAvailabilityModal({ showTitle, triggerButton }: CheckAvaila
           {submitted ? (
             <div className="text-center space-y-6">
               <div className="flex justify-center">
-                <CheckCircle className="w-12 h-12 text-green-500" />
+                <CheckCircle className="w-12 h-12 text-success" />
               </div>
               <div>
                 <h3 className="text-2xl font-heading font-semibold mb-2">We received your request!</h3>

@@ -2,38 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Layout and type shorthands used across the public pages. DESIGN.md is the
+ * spec; anything not listed there goes in the markup as plain Tailwind.
+ */
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  .plus-border {
-    @apply border border-border;
-  }
-  .plus-border-subtle {
-    @apply border border-border/50;
-  }
-  .plus-divider {
-    @apply border-b border-border;
-  }
-  .plus-surface {
-    @apply bg-card/80 backdrop-blur-sm border border-border rounded-lg;
-  }
-  .plus-surface-elevated {
-    @apply bg-card/80 backdrop-blur-sm border border-border rounded-lg shadow-sm;
-  }
-
-  /* Tailwind Plus spacing system */
+  /* Sections and the one container */
   .plus-section {
     @apply py-24 sm:py-32;
   }
   .plus-container {
     @apply mx-auto max-w-7xl px-6 lg:px-8;
   }
-  .plus-content {
-    @apply mx-auto max-w-2xl lg:max-w-4xl;
-  }
 
-  /* Tailwind Plus typography system - clean and minimal */
+  /* Type steps (sizes and weights; heading colour is Charcoal) */
   .plus-h1 {
     @apply text-4xl font-heading font-bold tracking-tight text-foreground sm:text-6xl;
   }
@@ -49,36 +31,15 @@
   .plus-body-lg {
     @apply text-lg leading-8 text-muted-foreground;
   }
-  .plus-body {
-    @apply text-base leading-7 text-foreground;
-  }
   .plus-body-sm {
     @apply text-sm leading-6 text-muted-foreground;
-  }
-  .plus-label {
-    @apply text-sm font-medium text-foreground;
   }
   .plus-caption {
     @apply text-xs text-muted-foreground;
   }
 
-  /* Grid layouts like Tailwind Plus */
-  .plus-grid {
-    @apply grid gap-6 sm:gap-8;
-  }
-  .plus-grid-2 {
-    @apply grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8;
-  }
   .plus-grid-3 {
     @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:gap-8;
-  }
-  .plus-grid-4 {
-    @apply grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 sm:gap-8;
-  }
-
-  /* Focus states - clean and subtle */
-  .plus-focus {
-    @apply outline-none ring-2 ring-ring ring-offset-2;
   }
 }
 
@@ -96,15 +57,20 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 1% 14%;
 
-    /* "Electric Yellow" #FFD230 */
-    --primary: 47 100% 59%;
-    --primary-foreground: 229 50% 20%; /* Midnight text on yellow */
-    --primary-hover: 47 100% 50%; /* Slightly darker for hover */
+    /* "Electric Yellow" #FFD230. Role: action FILL only (buttons, play buttons,
+       selected chips, progress). Never text, icons or rings on a light
+       background: it is 1.45:1 on white. Text on it is Midnight (10.3:1). */
+    --action: 47 100% 59%;
+    --action-foreground: 229 50% 20%;
+    /* Deprecated alias of --action, kept so shadcn components and the current
+       app/about + app/services pages keep working. Public code uses `action`.
+       Remove once feat/about-redesign and feat/services-redesign have merged. */
+    --primary: var(--action);
+    --primary-foreground: var(--action-foreground);
 
     /* "Midnight" #1A244D */
     --secondary: 229 50% 20%;
     --secondary-foreground: 0 0% 98%;
-    --secondary-hover: 229 50% 30%;
 
     /* "Lampshade" #F2E9D0 used for muted backgrounds */
     --muted: 44 57% 88%;
@@ -114,8 +80,13 @@
     --accent: 194 100% 64%;
     --accent-foreground: 229 50% 20%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
+    /* Status colours, shown only where a status is. Both pass 4.5:1 as text on
+       white and on their own /10 tint, and carry white text when filled. */
+    --destructive: 0 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    /* "Turf" #0C3825 */
+    --success: 154 65% 13%;
+    --success-foreground: 0 0% 100%;
 
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
@@ -145,81 +116,10 @@
 }
 
 @layer components {
-  /* TAILWIND PLUS INSPIRED COMPONENTS */
-  
-  /* Clean button system like Tailwind Plus */
-  .plus-btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50;
-  }
-  .plus-btn-primary {
-    @apply plus-btn bg-primary text-primary-foreground hover:bg-primary/90;
-  }
-  .plus-btn-secondary {
-    @apply plus-btn bg-secondary text-secondary-foreground hover:bg-secondary/80;
-  }
-  .plus-btn-outline {
-    @apply plus-btn border border-input bg-background hover:bg-accent hover:text-accent-foreground;
-  }
-  .plus-btn-ghost {
-    @apply plus-btn hover:bg-accent hover:text-accent-foreground;
-  }
-  .plus-btn-sm {
-    @apply h-8 px-3 text-xs;
-  }
-  .plus-btn-lg {
-    @apply h-11 px-8;
-  }
-
-  /* Legacy button classes - updated to Tailwind Plus style */
-  .btn-primary, .btn-wireframe-primary, .material-btn-contained {
-    @apply plus-btn-primary;
-  }
-  .btn-secondary, .btn-wireframe-secondary, .material-btn-outlined {
-    @apply plus-btn-secondary;
-  }
-  .btn-outline, .btn-wireframe-outline, .material-btn-text {
-    @apply plus-btn-outline;
-  }
-
-  /* Clean card system like Tailwind Plus */
-  .plus-card {
-    @apply plus-surface-elevated p-6;
-  }
-  .plus-card-simple {
-    @apply plus-surface p-4;
-  }
-  
-  /* Legacy card classes - updated to Tailwind Plus style */
-  .wireframe-card, .frame-card, .material-card {
-    @apply plus-card bg-card;
-  }
-  .wireframe-card-simple, .material-surface {
-    @apply plus-card-simple bg-card;
-  }
-
-  /* Clean form components like Tailwind Plus */
-  .plus-input {
-    @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50;
-  }
-  .plus-textarea {
-    @apply flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-base md:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50;
-  }
-}
-
-/* MarchingFormationLoader: each dot pulses and "steps" up; delays make a diagonal wave. */
-@keyframes marcher-step {
-  0%, 100% { opacity: 0.3; transform: translateY(0) scale(0.8); }
-  50% { opacity: 1; transform: translateY(-4px) scale(1.2); }
-}
-.marcher-dot {
-  /* Static under prefers-reduced-motion: every dot half-lit, full size. */
-  opacity: 0.6;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .marcher-dot {
-    opacity: 0.3;
-    transform: scale(0.8);
-    animation: marcher-step 1.5s ease-in-out infinite both;
+  /* Legacy alias, used only by the current app/about/page.tsx. Delete it when
+     feat/about-redesign merges (that page no longer uses it). */
+  .frame-card {
+    @apply bg-card p-6;
   }
 }
 

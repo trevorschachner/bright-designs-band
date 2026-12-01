@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Card } from '@/components/ui/card'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import {
   Accordion,
@@ -37,7 +38,8 @@ export default function FaqsPage() {
               <h2 className="text-lg font-heading font-semibold text-foreground mb-3 px-1">
                 {section.category}
               </h2>
-              <Accordion type="multiple" className="frame-card divide-y divide-border rounded-lg overflow-hidden">
+              <Card className="overflow-hidden p-6">
+              <Accordion type="multiple" className="divide-y divide-border">
                 {section.items.map((item, i) => (
                   <AccordionItem key={i} value={`${section.category}-${i}`} className="border-none px-5">
                     <AccordionTrigger className="text-left font-medium text-base py-4 hover:no-underline">
@@ -49,6 +51,7 @@ export default function FaqsPage() {
                   </AccordionItem>
                 ))}
               </Accordion>
+              </Card>
             </div>
           ))}
         </div>

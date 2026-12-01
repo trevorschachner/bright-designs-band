@@ -101,7 +101,7 @@ export default function CaseStudiesIndexPage() {
         {/* CTA */}
         <div className="text-center border-t pt-16">
           <p className="text-muted-foreground mb-6 text-lg">Want to talk about your band&apos;s next show?</p>
-          <Button size="lg" className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90" asChild>
+          <Button size="lg" asChild>
             <Link href="/contact">Contact us</Link>
           </Button>
         </div>

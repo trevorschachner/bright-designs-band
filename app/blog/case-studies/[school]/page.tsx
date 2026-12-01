@@ -36,7 +36,7 @@ function TravelersRestContent() {
     <div className="prose prose-lg max-w-none">
       <div className="flex flex-wrap gap-4 mb-8 not-prose">
         <Badge variant="secondary" className="text-sm">Travelers Rest, SC</Badge>
-        <Badge className="text-sm bg-brand-electric text-brand-midnight">Program Coordination</Badge>
+        <Badge className="text-sm">Program Coordination</Badge>
         <Badge className="text-sm bg-brand-midnight text-white">Music Design</Badge>
       </div>
 
@@ -113,7 +113,7 @@ function DormanContent() {
     <div className="prose prose-lg max-w-none">
       <div className="flex flex-wrap gap-4 mb-8 not-prose">
         <Badge variant="secondary" className="text-sm">Roebuck, SC</Badge>
-        <Badge className="text-sm bg-brand-electric text-brand-midnight">Program Coordination</Badge>
+        <Badge className="text-sm">Program Coordination</Badge>
         <Badge className="text-sm bg-brand-midnight text-white">Music Design</Badge>
       </div>
 
@@ -178,7 +178,7 @@ function AlpharettaContent() {
       <div className="flex flex-wrap gap-4 mb-8 not-prose">
         <Badge variant="secondary" className="text-sm">Alpharetta, GA</Badge>
         <Badge className="text-sm bg-brand-midnight text-white">Program Coordination</Badge>
-        <Badge className="text-sm bg-brand-electric text-brand-midnight">Music Design</Badge>
+        <Badge className="text-sm">Music Design</Badge>
       </div>
 
       <h2>The Competitive Landscape</h2>
@@ -318,11 +318,7 @@ export default async function CaseStudyPage({ params }: Props) {
             <div className="mt-16 text-center">
               <h2 className="text-2xl font-bold mb-2 font-heading">Tell us about your band</h2>
               <p className="text-muted-foreground mb-6">We&apos;ll talk through what your students need from this season&apos;s show.</p>
-              <Button
-                size="lg"
-                className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90"
-                asChild
-              >
+              <Button size="lg" asChild>
                 <Link href="/contact">Contact us</Link>
               </Button>
             </div>

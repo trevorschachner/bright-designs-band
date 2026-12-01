@@ -1,7 +1,7 @@
 'use client';
 import Link from "next/link";
 import Image from "next/image";
-import { Music } from "lucide-react";
+import { ArrowRight, Music } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CatalogPlayButton } from "@/components/features/catalog/CatalogPlayButton";
@@ -33,6 +33,8 @@ interface ShowCardProps {
   item: ShowCardItem;
   isLoading?: boolean;
   priority?: boolean;
+  /** The home page's featured layout: full card at every width, one-sentence lead, "View show". */
+  featured?: boolean;
 }
 
 /**
@@ -50,10 +52,11 @@ export const SHOW_CARD_IMAGE_SIZES = "(max-width: 640px) 96px, (max-width: 1024p
  *
  * The whole card is one <Link> (an overlay); the play button sits above it.
  */
-export function ShowCard({ item: show, isLoading, priority = false }: ShowCardProps) {
+export function ShowCard({ item: show, isLoading, priority = false, featured = false }: ShowCardProps) {
   if (isLoading || !show) {
     return <ShowCardSkeleton />;
   }
+  if (featured) return <FeaturedShowCard show={show} />;
   const href = `/shows/${show.slug}`;
   const art = showArt(show);
   const facts = [...showFacts(show), show.year ? String(show.year) : null].filter(Boolean).join(" · ");
@@ -115,6 +118,65 @@ export function ShowCard({ item: show, isLoading, priority = false }: ShowCardPr
           <CatalogPlayButton variant="round" track={track} />
         </div>
       )}
+    </Card>
+  );
+}
+
+/**
+ * The home page's featured card (DESIGN.md "Show card"): 16:9 art with the
+ * play button, title, one line of facts, the whole first sentence held to four
+ * lines, the music held to two lines, and "View show" lined up at the bottom.
+ */
+function FeaturedShowCard({ show }: { show: ShowCardItem }) {
+  const art = showArt(show);
+  const arrangements = show.arrangements ?? [];
+  return (
+    <Card className="group relative flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+      {/* The whole card opens the show; the play button and nothing else sits above this link. */}
+      <Link
+        href={`/shows/${show.slug}`}
+        aria-label={show.title}
+        className="absolute inset-0 z-[1] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      />
+      <div className="relative w-full aspect-video bg-muted">
+        <Image
+          src={art ?? "/placeholder.svg"}
+          alt=""
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+        {show.preview && (
+          <div className="absolute bottom-3 right-3 z-[2]">
+            <CatalogPlayButton
+              variant="poster"
+              track={{ ...show.preview, showTitle: show.title, imageUrl: art ?? undefined }}
+            />
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-6">
+        <h3 className="plus-h4">{show.title}</h3>
+        <p className="plus-caption text-muted-foreground mt-1">
+          {[show.year, show.difficulty, show.duration].filter(Boolean).join(" · ")}
+        </p>
+        {/* The whole first sentence, not a clipped paragraph; four lines kept even when shorter, so every card has the same shape. */}
+        <p className="mt-3 text-[0.9375rem] leading-6 text-foreground/80 line-clamp-4 min-h-[4lh]">{leadSentences(show.description, 1)}</p>
+        {arrangements.length > 0 && (
+          <p className="mt-4 flex gap-2 text-sm font-medium text-foreground">
+            <Music className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            {/* Two lines kept even when shorter, so View show lines up. */}
+            <span className="line-clamp-2 min-h-[2lh]">
+              <span className="sr-only">Music: </span>
+              {arrangements.map((a) => a.title || "Untitled").join(" · ")}
+            </span>
+          </p>
+        )}
+        <span className="mt-auto pt-6 inline-flex items-center text-sm font-medium text-foreground" aria-hidden="true">
+          View show
+          <ArrowRight className="ml-1.5 w-4 h-4 transition-transform group-hover:translate-x-1" />
+        </span>
+      </div>
     </Card>
   );
 }

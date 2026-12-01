@@ -243,7 +243,7 @@ export function FileUpload({
 
   // Default Large Layout
   return (
-    <Card className="w-full frame-card">
+    <Card className="w-full p-6">
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Upload className="w-5 h-5" />
@@ -307,7 +307,7 @@ export function FileUpload({
             </div>
 
             {uploadingFiles.map((uploadingFile) => (
-              <Card key={uploadingFile.id} className="p-4 frame-card">
+              <Card key={uploadingFile.id} className="p-4">
                 <div className="flex items-start space-x-4">
                   <div className="flex-shrink-0">
                     {getFileIcon(uploadingFile.fileType)}

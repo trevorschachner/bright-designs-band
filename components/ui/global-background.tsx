@@ -13,7 +13,7 @@ export function GlobalBackground() {
           `,
           backgroundSize: '40px 40px',
           maskImage: 'linear-gradient(to bottom, black 40%, transparent 100%)',
-          color: 'var(--secondary)' /* Use Midnight Blue for grid lines instead of current text color */
+          color: 'hsl(var(--secondary))' /* Midnight grid lines */
         }}
       />
     </div>

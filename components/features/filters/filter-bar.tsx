@@ -155,7 +155,7 @@ export function FilterBar({
                       onClick={() => toggleOption(field.key, value)}
                       className={cn(
                         'h-9 rounded-full border px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        on ? 'border-primary bg-primary font-medium text-primary-foreground' : 'border-border bg-background hover:bg-muted'
+                        on ? 'border-action bg-action font-medium text-action-foreground' : 'border-border bg-background hover:bg-muted'
                       )}
                     >
                       {optionLabel(field.key, value)}

@@ -42,7 +42,7 @@ export function ResaleCallout({ kind, title, className }: ResaleCalloutProps) {
   return (
     <div
       className={cn(
-        'frame-card border border-primary/20 bg-primary/5 p-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6',
+        'rounded-lg border border-action/40 bg-action/5 shadow-sm p-6 flex flex-col md:flex-row md:items-center gap-4 md:gap-6',
         className
       )}
     >

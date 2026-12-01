@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { FileGallery, type GalleryFile } from '@/components/features/file-gallery';
-import { FileUpload } from '@/components/features/file-upload';
-import { YouTubeUpload } from '@/components/features/youtube-upload';
+import { FileGallery, type GalleryFile } from '@/components/features/admin/file-gallery';
+import { FileUpload } from '@/components/features/admin/file-upload';
+import { YouTubeUpload } from '@/components/features/admin/youtube-upload';
 import { setShowThumbnail, type DeletedFile } from '@/lib/actions/files';
 import { ERROR_TEXT } from './action-errors';
 

@@ -9,7 +9,7 @@ import { Switch } from '@/components/ui/switch'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Video, AlertCircle, CheckCircle, Plus } from 'lucide-react'
-import { YouTubePlayer } from './youtube-player'
+import { YouTubePlayer } from '@/components/features/youtube-player'
 import { isValidYouTubeUrl } from '@/lib/youtube'
 import { attachYouTube, type AttachedFile } from '@/lib/actions/files'
 
@@ -81,7 +81,7 @@ export function YouTubeUpload({
   const isValidUrl = url.trim() === '' || isValidYouTubeUrl(url)
 
   return (
-    <Card className="w-full frame-card">
+    <Card className="w-full p-6">
       <CardHeader>
         <CardTitle className="flex items-center space-x-2">
           <Video className="w-5 h-5" />

@@ -52,9 +52,9 @@ function ScrubLine() {
       className="absolute inset-x-0 top-0 -translate-y-1/2 flex h-6 w-full touch-none select-none items-center cursor-pointer sm:hidden"
     >
       <SliderPrimitive.Track className="relative h-1 w-full grow overflow-hidden bg-secondary">
-        <SliderPrimitive.Range className="absolute h-full bg-primary" />
+        <SliderPrimitive.Range className="absolute h-full bg-action" />
       </SliderPrimitive.Track>
-      <SliderPrimitive.Thumb aria-label="Seek" className="block h-3 w-3 rounded-full bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+      <SliderPrimitive.Thumb aria-label="Seek" className="block h-3 w-3 rounded-full bg-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
     </SliderPrimitive.Root>
   )
 }
@@ -136,7 +136,7 @@ export function GlobalAudioPlayerBar() {
       className={cn(
         'fixed bottom-0 left-0 right-0 z-[100] bg-background/95 backdrop-blur-sm border-t border-border shadow-lg transition-shadow duration-500 pb-[env(safe-area-inset-bottom)]',
         !started ? 'hidden' : hiddenOnPhone && 'hidden sm:block',
-        highlight && 'ring-2 ring-primary border-primary shadow-[0_-5px_20px_-5px_hsl(var(--primary)/0.3)]',
+        highlight && 'ring-2 ring-ring border-ring shadow-[0_-5px_20px_-5px_hsl(var(--action)/0.3)]',
       )}
     >
       <ScrubLine />
@@ -186,7 +186,7 @@ export function GlobalAudioPlayerBar() {
             <Button
               variant="ghost"
               size="icon"
-              className="h-11 w-11 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 sm:h-8 sm:w-8 sm:rounded-md sm:bg-transparent sm:text-foreground sm:hover:bg-accent"
+              className="h-11 w-11 rounded-full bg-action text-action-foreground hover:bg-action/90 sm:h-8 sm:w-8 sm:rounded-md sm:bg-transparent sm:text-foreground sm:hover:bg-accent"
               onClick={audio.toggle}
               aria-label={isPlaying ? 'Pause audio' : 'Play audio'}
             >

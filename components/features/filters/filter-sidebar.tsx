@@ -180,7 +180,7 @@ export function FilterSidebar({
                   <div
                     key={value}
                     className={`flex items-center gap-3 text-sm rounded-md border px-3 py-2 transition-colors ${
-                      checked ? 'border-primary bg-primary/10 font-medium text-foreground' : 'border-border'
+                      checked ? 'border-action bg-action/10 font-medium text-foreground' : 'border-border'
                     }`}
                   >
                     <Checkbox

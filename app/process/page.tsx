@@ -52,7 +52,7 @@ export default function ProcessPage() {
                 <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-4">
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground tabular-nums"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-action text-sm font-semibold text-action-foreground tabular-nums"
                   >
                     {i + 1}
                   </span>
