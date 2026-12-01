@@ -80,4 +80,15 @@ describe('composition', () => {
     expect(plan.where).toBeUndefined()
     expect(plan.orderBy).toBe(fallback)
   })
+
+  it('ORs searchAlso predicates into the free-text search with the escaped pattern', () => {
+    const seen: string[] = []
+    const plan = buildTableQuery(shows, state([], [], 'small_band'), {
+      searchable: ['title'],
+      searchAlso: [(pattern) => { seen.push(pattern); return sql`tag ilike ${pattern}` }],
+    })
+    expect(seen).toEqual(['%small\\_band%'])
+    const rendered = new PgDialect().sqlToQuery(plan.where as SQL).sql
+    expect(rendered).toContain(' or ')
+  })
 })

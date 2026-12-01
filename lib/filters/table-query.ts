@@ -1,4 +1,5 @@
-import { and, sql, type SQL } from 'drizzle-orm'
+import { and, or, sql, type SQL } from 'drizzle-orm'
+import { likePattern } from './admin-search'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { QueryBuilder } from './query-builder'
 import type { FilterState } from './types'
@@ -23,6 +24,11 @@ export type RelationHandler = (ids: number[]) => SQL
 export interface TableQueryOptions {
   /** Columns a free-text search should cover. */
   searchable?: string[]
+  /**
+   * More places a free-text search matches (OR'd with `searchable`), given the
+   * escaped `%term%` pattern: e.g. an exists subquery over tag names.
+   */
+  searchAlso?: ((pattern: string) => SQL)[]
   /** Filter fields that are relations rather than columns, keyed by field name. */
   relations?: Record<string, RelationHandler>
   /** Predicates the route adds itself, e.g. a `featured` flag. */
@@ -44,12 +50,15 @@ export function buildTableQuery(
   filterState: FilterState,
   options: TableQueryOptions = {}
 ): TableQueryPlan {
-  const { searchable = [], relations = {}, extra = [], defaultOrderBy = [] } = options
+  const { searchable = [], searchAlso = [], relations = {}, extra = [], defaultOrderBy = [] } = options
   const predicates: SQL[] = []
 
-  if (filterState.search && searchable.length > 0) {
-    const search = QueryBuilder.buildSearchCondition(table, filterState.search, searchable)
-    if (search) predicates.push(search)
+  if (filterState.search && (searchable.length > 0 || searchAlso.length > 0)) {
+    const columns = QueryBuilder.buildSearchCondition(table, filterState.search, searchable)
+    const pattern = likePattern(filterState.search)
+    const parts = [...(columns ? [columns] : []), ...searchAlso.map((build) => build(pattern))]
+    if (parts.length === 1) predicates.push(parts[0])
+    else if (parts.length > 1) predicates.push(or(...parts)!)
   }
 
   const conditions = filterState.conditions ?? []

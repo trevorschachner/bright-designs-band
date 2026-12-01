@@ -157,6 +157,54 @@ function toSummary(s: SummaryRow): ShowSummary {
   };
 }
 
+/** What a catalog card adds to a summary: the band size and the first part with public audio. */
+export type ShowPreview = { src: string; title: string; arrangementId: number };
+export type ShowCardExtras = {
+  ensembleSize: EnsembleSize | null;
+  /** The first part (in show order) with public audio, for the card's play button. */
+  preview: ShowPreview | null;
+};
+
+/** A show's parts in order, each with its first public audio file: what the card's play button needs. */
+function partsWithAudio() {
+  return {
+    columns: {},
+    orderBy: [showArrangements.orderIndex],
+    with: {
+      arrangement: {
+        columns: { id: true as const, slug: true as const, title: true as const, scene: true as const, durationSeconds: true as const },
+        with: {
+          files: {
+            columns: { url: true as const },
+            where: and(eq(files.isPublic, true), eq(files.fileType, 'audio')),
+            orderBy: [files.displayOrder, files.createdAt],
+            limit: 1,
+          },
+        },
+      },
+    },
+  };
+}
+
+type PartWithAudio = { id: number; title: string | null; files?: { url: string }[] } | null;
+
+/** The first part with audio, as a playable preview. Audio plays from our own domain; see mediaProxyUrl. */
+function previewOf(parts: PartWithAudio[], showTitle: string): ShowPreview | null {
+  const part = parts.find((a) => a?.files?.[0]);
+  const audio = part?.files?.[0];
+  return part && audio ? { src: mediaProxyUrl(audio.url), title: part.title || showTitle, arrangementId: part.id } : null;
+}
+
+/** A free-text search also matches the show's tag names ("small band" finds the Small Band tag). */
+const searchTagNames = (pattern: string) =>
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(showsToTags)
+      .innerJoin(tags, eq(tags.id, showsToTags.tagId))
+      .where(and(eq(showsToTags.showId, shows.id), ilike(tags.name, pattern)))
+  );
+
 /** Card and list reads join arrangements and tags, so they carry those tags too. */
 const LIST_TAGS = () => [TAGS.shows, TAGS.arrangements, TAGS.tags];
 
@@ -245,7 +293,7 @@ export const getFeaturedShows = cachedRead('featured-shows-v8', fetchFeaturedSho
 
 export type ShowFilter = { difficulty?: ShowDifficulty; tags?: string[]; yearMin?: number };
 
-async function fetchShowsByFilter(filter: ShowFilter): Promise<ShowSummary[]> {
+async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & ShowCardExtras)[]> {
   const conditions: SQL[] = [];
   if (filter.difficulty) conditions.push(eq(shows.difficulty, filter.difficulty));
   if (filter.yearMin) conditions.push(gte(shows.year, filter.yearMin));
@@ -263,19 +311,27 @@ async function fetchShowsByFilter(filter: ShowFilter): Promise<ShowSummary[]> {
   }
 
   const rows = await db.query.shows.findMany({
-    columns: SUMMARY_COLUMNS,
+    columns: { ...SUMMARY_COLUMNS, ensembleSize: true },
     where: conditions.length > 0 ? and(...conditions) : undefined,
     orderBy: [sql`${shows.year} desc nulls last`, desc(shows.createdAt)],
     limit: 60,
-    with: summaryRelations(),
+    with: { ...summaryRelations(), showArrangements: partsWithAudio() },
   });
-  return (rows as SummaryRow[]).map(toSummary);
+  type Row = SummaryRow & {
+    ensembleSize: EnsembleSize | null;
+    showArrangements: { arrangement: (NonNullable<PartWithAudio> & { slug: string; scene: string | null }) | null }[];
+  };
+  return (rows as unknown as Row[]).map((row) => ({
+    ...toSummary(row),
+    ensembleSize: row.ensembleSize ?? null,
+    preview: previewOf(row.showArrangements.map((sa) => sa.arrangement), row.title),
+  }));
 }
 
 /** Shows for a collection landing page (difficulty, all-of tag names, minimum year). */
-export const getShowsByFilter = cachedRead('collection-shows-v5', fetchShowsByFilter, {
+export const getShowsByFilter = cachedRead('collection-shows-v6', fetchShowsByFilter, {
   tags: LIST_TAGS,
-  atBuildWithoutDb: [] as ShowSummary[],
+  atBuildWithoutDb: [] as (ShowSummary & ShowCardExtras)[],
 });
 
 async function fetchCollectionCounts(): Promise<Record<string, number>> {
@@ -335,6 +391,9 @@ export type ShowListItem = {
     durationSeconds: number | null;
   }[];
   showsToTags: { tag: TagRef }[];
+  ensembleSize: EnsembleSize | null;
+  /** The first part with public audio, for the card's play button. */
+  preview: ShowPreview | null;
 };
 
 /** The admin table's row: the public item plus `price`, which is never public. */
@@ -373,6 +432,7 @@ async function fetchShowsRows(
     { search, conditions, sort },
     {
       searchable: ['title', 'description'],
+      searchAlso: [searchTagNames],
       relations: {
         tags: (tagIds) =>
           exists(
@@ -401,20 +461,12 @@ async function fetchShowsRows(
       columns: {
         id: true, slug: true, title: true, description: true, year: true,
         difficulty: true, duration: true, price: includePrice, graphicUrl: true,
-        thumbnailUrl: true, featured: true, displayOrder: true, createdAt: true,
+        thumbnailUrl: true, featured: true, displayOrder: true, createdAt: true, ensembleSize: true,
       },
       with: {
         files: firstImage(),
         showsToTags: withTags,
-        showArrangements: {
-          columns: {},
-          orderBy: [showArrangements.orderIndex],
-          with: {
-            arrangement: {
-              columns: { id: true, slug: true, title: true, scene: true, durationSeconds: true },
-            },
-          },
-        },
+        showArrangements: partsWithAudio(),
       },
     }),
   ]);
@@ -436,8 +488,11 @@ async function fetchShowsRows(
       createdAt: toIso(r.createdAt),
       arrangements: (r.showArrangements || [])
         .map((sa) => sa.arrangement)
-        .filter((a): a is NonNullable<typeof a> => Boolean(a)),
+        .filter((a): a is NonNullable<typeof a> => Boolean(a))
+        .map(({ id, slug, title, scene, durationSeconds }) => ({ id, slug, title, scene, durationSeconds })),
       showsToTags: presentTags(r.showsToTags || []),
+      ensembleSize: (r.ensembleSize as EnsembleSize | null) ?? null,
+      preview: previewOf((r.showArrangements || []).map((sa) => sa.arrangement), r.title),
     };
     if (!includePrice) return item;
     const price = (r as { price?: string | null }).price;
@@ -458,7 +513,7 @@ async function fetchShowsPage(params: ShowsPageParams): Promise<{ data: ShowList
  * page lives 5 minutes instead of an hour: free text is the one input with a
  * long tail of one-off values.
  */
-export const getShowsPage = cachedRead('shows-page-v6', fetchShowsPage, {
+export const getShowsPage = cachedRead('shows-page-v7', fetchShowsPage, {
   tags: LIST_TAGS,
   atBuildWithoutDb: { data: [] as ShowListItem[], total: 0 },
   revalidate: (params) => (params.search ? SEARCH_REVALIDATE_SECONDS : REVALIDATE_SECONDS),
