@@ -2,7 +2,8 @@
  * Services page copy (/services). This is the single place to edit Services
  * copy. Sections appear below in the order they appear on the page:
  *
- *   hero (with the menu of every service) → music → visual → judging →
+ *   hero (with the menu of every service) → music → visual → coordination →
+ *   judging →
  *   process → season → inbox → testimonials → posterWall → contact
  *
  * followed by `shows`, the show art the page uses (title, slug, image).
@@ -18,7 +19,7 @@
  *
  * Show references (`show: '...'`) are slugs; each must exist in `shows` below.
  * Service ids (`service: '...'`) are the anchors of the services in `music`,
- * `visual` and `judging`. Each service also appears in the hero menu.
+ * `visual`, `coordination` and `judging`. Each service also appears in the hero menu.
  */
 
 export type Cta = { label: string; href: string };
@@ -30,6 +31,7 @@ export type ServiceId =
   | 'drill'
   | 'choreography'
   | 'aesthetic'
+  | 'coordination'
   | 'judging';
 export type DrillDiagram = 'arc' | 'diagonal' | 'choreo' | 'leader' | 'judge';
 
@@ -98,6 +100,20 @@ export type ServiceRow = {
   tile: ServiceTile;
 };
 
+/** A service that is its own group (coordination, judging). */
+export type SingleService = {
+  id: ServiceId;
+  heading: string;
+  /** One line under the name in the hero menu. */
+  short: string;
+  intro: string;
+  /** Optional list of what's included. */
+  items?: string[];
+  diagram: DrillDiagram;
+  tileCaption: string;
+  cta: Cta;
+};
+
 export type ProcessStep = { name: string; what: string; get: string };
 
 export type QuoteChoice = {
@@ -135,14 +151,8 @@ export type ServicesContent = {
     columns: { service: string; writes: string; how: string };
     rows: ServiceRow[];
   };
-  judging: {
-    id: ServiceId;
-    heading: string;
-    short: string;
-    intro: string;
-    tileCaption: string;
-    cta: Cta;
-  };
+  coordination: SingleService;
+  judging: SingleService;
   process: {
     heading: string;
     intro: string;
@@ -330,11 +340,23 @@ export const servicesContent: ServicesContent = {
     ],
   },
 
+  coordination: {
+    id: 'coordination',
+    heading: 'Program coordination',
+    short: 'One point of contact for the whole design team.',
+    intro: 'We keep the director and every designer on the same page from the first call to the last show, whether the designers are ours or yours.',
+    items: ['One point of contact', 'A schedule for the season', 'Design team calls every week or two while ideas come together'],
+    diagram: 'leader',
+    tileCaption: 'One contact for the design team',
+    cta: { label: 'Ask about program coordination', href: '/contact?interest=Program%20coordination' },
+  },
+
   judging: {
     id: 'judging',
     heading: 'Judging',
     short: 'We adjudicate marching band competitions.',
     intro: 'We’re available to adjudicate marching band competitions.',
+    diagram: 'judge',
     tileCaption: 'View from the judges’ box',
     cta: { label: 'Ask about judging', href: '/contact?interest=Judging' },
   },
@@ -400,11 +422,12 @@ export const servicesContent: ServicesContent = {
       { id: 'championships', label: 'Championships', kind: 'end' },
     ],
     bars: [
+      { service: 'coordination', label: 'Program coordination', note: 'First call to last show', from: 'first-call', to: 'championships', tone: 'outline' },
       { service: 'custom-music', label: 'Music', from: 'concepts', to: 'music', tone: 'sky' },
       { service: 'aesthetic', label: 'Aesthetic design', from: 'concepts', to: 'drill', tone: 'lampshade' },
       { service: 'drill', label: 'Drill', from: 'music', to: 'drill', tone: 'white' },
       { service: 'choreography', label: 'Choreography', from: 'music', to: 'drill', tone: 'deep' },
-      { service: 'judging', label: 'Judging', note: 'Competition season', from: 'season', to: 'championships', tone: 'outline' },
+      { service: 'judging', label: 'Judging', note: 'Competition season', from: 'season', to: 'championships', tone: 'deep' },
     ],
     wholeLineNote: 'runs from the first call to the last show.',
     barsLabel: 'Services across the season',

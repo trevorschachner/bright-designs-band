@@ -3,7 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
-import { servicesContent as copy, type ServiceRow } from "@/lib/content/services"
+import { servicesContent as copy, type ServiceRow, type SingleService } from "@/lib/content/services"
 import { testimonials } from "@/lib/data/testimonials"
 import { quoteSentences, splitHighlight } from "@/lib/services-display"
 import { DrillTile } from "@/components/features/services/drill-diagram"
@@ -129,19 +129,58 @@ function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }
   )
 }
 
+/** A service that stands as its own group: heading, intro, optional list, CTA and a drill tile. */
+function SinglePanel({ svc, light = false }: { svc: SingleService; light?: boolean }) {
+  const h = `${svc.id}-h`
+  return (
+    <section
+      id={svc.id}
+      aria-labelledby={h}
+      className={`${light ? "mx-2 rounded-[20px] bg-brand-lampshade text-brand-midnight md:mx-4 md:rounded-3xl" : PANEL} mb-4 scroll-mt-24 md:mb-6`}
+    >
+      <div className={`${WRAP} grid grid-cols-1 items-center gap-10 py-16 md:py-[88px] min-[1100px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1100px]:gap-[72px]`}>
+        <div>
+          <h2 id={h} className={`${H2} max-w-[14ch]`}>
+            {svc.heading}
+          </h2>
+          <p className={`mt-5 max-w-[46ch] text-[17px] md:text-lg ${light ? MUTED : ON_DARK_MUTED}`}>{svc.intro}</p>
+          {svc.items && (
+            <ul className="mt-7 max-w-[46ch]">
+              {svc.items.map((item) => (
+                <li key={item} className={`border-t py-3 font-heading text-[17px] font-semibold ${light ? "border-brand-midnight/15" : "border-white/[.18]"}`}>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="mt-8">
+            <Button cta={svc.cta} tone="primary" onDark={!light} />
+          </div>
+        </div>
+        <div className="max-w-[400px] min-[1100px]:justify-self-end">
+          <DrillTile diagram={svc.diagram} caption={svc.tileCaption} className={light ? "bg-brand-midnight" : "bg-[#243163]"} />
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /** Every service on one screen, grouped, each linking to its section below. */
 function ServiceMenu() {
-  const { music, visual, judging, menuLabel } = copy
+  const { music, visual, coordination, judging, menuLabel } = copy
+  // A one-service group: its heading is the service name, so the row under it shows only the description.
+  const single = (svc: SingleService) => ({ id: svc.id, heading: svc.heading, items: [{ id: svc.id, name: "", short: svc.short }] })
   const groups = [
     { id: "music", heading: music.heading, items: music.paths },
     { id: "visual", heading: visual.heading, items: visual.rows },
-    { id: judging.id, heading: judging.heading, items: [{ id: judging.id, name: judging.heading, short: judging.short }] },
+    single(coordination),
+    single(judging),
   ]
   let n = 0
   return (
     <nav aria-label={menuLabel} className="mt-16 border-t border-brand-midnight/15 pt-8 md:mt-20">
       <p className={`font-heading text-sm font-medium ${MUTED}`}>{menuLabel}</p>
-      <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)] md:gap-8">
+      <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-8 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,2.7fr)_minmax(0,2fr)]">
         {groups.map((group) => (
           <div key={group.id}>
             <h2 className="font-heading text-[22px] font-bold tracking-[-0.02em]">
@@ -162,10 +201,12 @@ function ServiceMenu() {
                         {String(n).padStart(2, "0")}
                       </span>
                       <span>
-                        <span className="block font-heading text-[17px] font-semibold leading-[1.3] group-hover:underline group-hover:underline-offset-4">
-                          {item.name}
-                        </span>
-                        <span className={`mt-0.5 block text-[15px] leading-[1.45] ${MUTED}`}>{item.short}</span>
+                        {item.name && (
+                          <span className="block font-heading text-[17px] font-semibold leading-[1.3] group-hover:underline group-hover:underline-offset-4">
+                            {item.name}
+                          </span>
+                        )}
+                        <span className={`${item.name ? "mt-0.5" : ""} block text-[15px] leading-[1.45] ${MUTED}`}>{item.short}</span>
                       </span>
                     </Link>
                   </li>
@@ -180,7 +221,7 @@ function ServiceMenu() {
 }
 
 export default function ServicesPage() {
-  const { hero, music, visual, judging, process, season, inbox, posterWall, contact } = copy
+  const { hero, music, visual, coordination, judging, process, season, inbox, posterWall, contact } = copy
 
   return (
     <div className="overflow-x-clip bg-white pb-2 text-brand-midnight selection:bg-brand-electric selection:text-brand-midnight">
@@ -246,23 +287,11 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      {/* Program coordination */}
+      <SinglePanel svc={coordination} light />
+
       {/* Judging */}
-      <section id={judging.id} aria-labelledby="judging-h" className={`${PANEL} mb-12 scroll-mt-24 md:mb-16`}>
-        <div className={`${WRAP} grid grid-cols-1 items-center gap-10 py-16 md:py-[88px] min-[1100px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1100px]:gap-[72px]`}>
-          <div>
-            <h2 id="judging-h" className={`${H2} max-w-[12ch]`}>
-              {judging.heading}
-            </h2>
-            <p className={`mt-5 max-w-[42ch] text-[17px] md:text-lg ${ON_DARK_MUTED}`}>{judging.intro}</p>
-            <div className="mt-8">
-              <Button cta={judging.cta} tone="primary" onDark />
-            </div>
-          </div>
-          <div className="max-w-[400px] min-[1100px]:justify-self-end">
-            <DrillTile diagram="judge" caption={judging.tileCaption} className="bg-[#243163]" />
-          </div>
-        </div>
-      </section>
+      <SinglePanel svc={judging} />
 
       {/* Process */}
       <section id="process" aria-labelledby="proc-h" className="scroll-mt-24 py-[88px] md:pb-[120px] md:pt-32">

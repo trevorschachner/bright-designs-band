@@ -83,7 +83,7 @@ describe('services content', () => {
     }
   });
 
-  const serviceIds = [...copy.music.paths.map((w) => w.id), ...copy.visual.rows.map((r) => r.id), copy.judging.id];
+  const serviceIds = [...copy.music.paths.map((w) => w.id), ...copy.visual.rows.map((r) => r.id), copy.coordination.id, copy.judging.id];
 
   it('gives every service a unique anchor', () => {
     expect(new Set(serviceIds).size).toBe(serviceIds.length);
