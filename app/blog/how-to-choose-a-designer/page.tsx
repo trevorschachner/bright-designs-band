@@ -78,7 +78,7 @@ export default function HowToChooseADesignerPage() {
       <article className="py-12 sm:py-16">
         <div className="plus-container">
           <div className="mx-auto max-w-[68ch]">
-            <div className="prose prose-lg max-w-none leading-relaxed mb-16">
+            <div className="prose prose-lg max-w-none prose-p:leading-relaxed prose-li:leading-relaxed mb-16">
               <p className="lead">
                 Choosing a design team is one of the biggest decisions you make for your competitive season. The
                 right team makes your students sound and look their best and makes your life easier; the wrong one
