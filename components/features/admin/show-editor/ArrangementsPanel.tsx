@@ -116,7 +116,7 @@ export function ArrangementsPanel({ showId, showPercussionArranger, arrangements
 
       <div className="space-y-6">
         {arrangements.map((arrangement, index) => (
-          <Card key={arrangement.id} className="frame-card">
+          <Card key={arrangement.id} className="p-6">
             <CardContent className="p-6">
               {editingId === arrangement.id ? (
                 <div className="space-y-4">

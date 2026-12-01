@@ -256,7 +256,7 @@ export function FileGallery({
 
   if (loading) {
     return (
-      <Card className="frame-card">
+      <Card className="p-6">
         <CardContent className="flex items-center justify-center py-8">
           <Loader2 className="w-6 h-6 animate-spin mr-2" />
           <span>Loading files...</span>
@@ -275,7 +275,7 @@ export function FileGallery({
 
   if (files.length === 0) {
     return (
-      <Card className="frame-card">
+      <Card className="p-6">
         <CardContent className="text-center py-8">
           <File className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
           <p className="text-muted-foreground">No files found</p>
@@ -296,7 +296,7 @@ export function FileGallery({
         // Grid layout for images
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {imageFiles.map((file) => (
-            <Card key={file.id} className="frame-card">
+            <Card key={file.id} className="p-6">
               <CardContent className="p-4">
                 {renderFilePreview(file)}
                 <div className="mt-4">
