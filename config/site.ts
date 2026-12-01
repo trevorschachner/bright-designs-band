@@ -47,14 +47,13 @@ export const siteConfig: SiteConfig = {
   //   { label: "API Docs", href: "/docs/api" },
   // ],
   ctas: {
-    secondary: { label: "Contact Us", href: "/contact" },
+    secondary: { label: "Contact us", href: "/contact" },
   },
   footer: {
     groups: [
       {
         title: "Company",
         links: [
-          { label: "Home", href: "/" },
           { label: "About", href: "/about" },
           { label: "FAQ", href: "/faqs" },
         ],
@@ -73,11 +72,10 @@ export const siteConfig: SiteConfig = {
           { label: "Free Guides", href: "/resources" },
           { label: "Design Guide", href: "/blog/how-to-choose-a-designer" },
           { label: "Success Stories", href: "/blog/case-studies" },
-          { label: "Contact Form", href: "/contact" },
         ],
       },
     ],
-    copyright: `© ${new Date().getFullYear()} Bright Designs LLC. All rights reserved.`,
+    copyright: `© ${new Date().getFullYear()} Bright Designs LLC`,
   },
   social: [
     { label: "Instagram", href: "https://instagram.com/brightdesignsband" },
