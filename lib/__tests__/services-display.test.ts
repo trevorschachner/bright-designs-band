@@ -62,12 +62,12 @@ describe('services display helpers', () => {
 
 describe('services content', () => {
   const showRefs = [
-    ...copy.ways.paths.flatMap((w) => [
-      w.art.main.show,
+    ...copy.music.paths.flatMap((w) => [
+      ...(w.art.main ? [w.art.main.show] : []),
       ...(w.art.row ?? []).map((r) => r.show),
       ...(w.art.mix?.items ?? []).map((r) => r.show),
     ]),
-    ...copy.services.rows.flatMap((r) => (r.tile.kind === 'show' ? [r.tile.show] : [])),
+    ...copy.visual.rows.flatMap((r) => (r.tile.kind === 'show' ? [r.tile.show] : [])),
     ...copy.posterWall.shows,
   ];
 
@@ -83,10 +83,15 @@ describe('services content', () => {
     }
   });
 
-  it('has a valid timeline whose bars point at service rows or the support section', () => {
+  const serviceIds = [...copy.music.paths.map((w) => w.id), ...copy.visual.rows.map((r) => r.id), copy.judging.id];
+
+  it('gives every service a unique anchor', () => {
+    expect(new Set(serviceIds).size).toBe(serviceIds.length);
+  });
+
+  it('has a valid timeline whose bars point at services on the page', () => {
     const { stops, bars } = copy.season;
     for (const bar of bars) expect(() => barColumns(stops, bar)).not.toThrow();
-    const anchors = new Set<string>([...copy.services.rows.map((r) => r.id), 'support']);
-    for (const bar of bars) expect(anchors.has(bar.service), bar.service).toBe(true);
+    for (const bar of bars) expect(serviceIds, bar.service).toContain(bar.service);
   });
 });

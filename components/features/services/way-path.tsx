@@ -31,7 +31,7 @@ function Fact({ value }: { value: string | string[] }) {
   return <Rich text={value} />
 }
 
-/** One of the three ways to get a show: what it is, the facts, and example show art. */
+/** One music service: what it is, the facts, and example show art. */
 export function WayPath({ way }: { way: Way }) {
   const { art } = way
   return (
@@ -66,7 +66,7 @@ export function WayPath({ way }: { way: Way }) {
       </div>
 
       <div>
-        <Captioned item={art.main} sizes="(min-width: 1100px) 560px, (min-width: 768px) 90vw, 100vw" />
+        {art.main && <Captioned item={art.main} sizes="(min-width: 1100px) 560px, (min-width: 768px) 90vw, 100vw" />}
         {art.row && (
           <div className="mt-4 grid grid-cols-2 gap-3">
             {art.row.map((item) => (
@@ -75,7 +75,7 @@ export function WayPath({ way }: { way: Way }) {
           </div>
         )}
         {art.mix && (
-          <div role="group" aria-label={art.mix.label} className="mt-5 rounded-2xl bg-[#F3F4F8] p-[18px]">
+          <div role="group" aria-label={art.mix.label} className={`${art.main ? "mt-5" : ""} rounded-2xl bg-[#F3F4F8] p-[18px]`}>
             <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-1.5 md:gap-2.5">
               {art.mix.items.map((item, i) => {
                 const show = showArt(item.show)

@@ -14,6 +14,7 @@ import { SeasonTimeline } from "@/components/features/services/season-timeline"
 import { WayPath } from "@/components/features/services/way-path"
 import {
   Button,
+  FOCUS,
   FOCUS_DARK,
   H2,
   LINE,
@@ -29,8 +30,8 @@ import {
 } from "@/components/features/services/shared"
 
 export const metadata: Metadata = buildMetadata({
-  title: "Marching Band Show Design, Music Arranging and Drill | Bright Designs",
-  description: "Custom music, drill, choreography and design coordination for competitive high school marching bands, plus partial custom music and catalog shows.",
+  title: "Marching Band Music, Drill, Visual Design and Judging | Bright Designs",
+  description: "Custom music, build-your-own shows from our library, full show resale, custom drill, choreography, aesthetic design and competition judging for high school marching bands.",
   path: "/services",
 })
 
@@ -64,7 +65,7 @@ function ServiceTile({ row }: { row: ServiceRow }) {
 }
 
 function ServiceRowItem({ row }: { row: ServiceRow }) {
-  const cols = copy.services.columns
+  const cols = copy.visual.columns
   return (
     <article
       id={row.id}
@@ -128,8 +129,58 @@ function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }
   )
 }
 
+/** Every service on one screen, grouped, each linking to its section below. */
+function ServiceMenu() {
+  const { music, visual, judging, menuLabel } = copy
+  const groups = [
+    { id: "music", heading: music.heading, items: music.paths },
+    { id: "visual", heading: visual.heading, items: visual.rows },
+    { id: judging.id, heading: judging.heading, items: [{ id: judging.id, name: judging.heading, short: judging.short }] },
+  ]
+  let n = 0
+  return (
+    <nav aria-label={menuLabel} className="mt-16 border-t border-brand-midnight/15 pt-8 md:mt-20">
+      <p className={`font-heading text-sm font-medium ${MUTED}`}>{menuLabel}</p>
+      <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,2fr)] md:gap-8">
+        {groups.map((group) => (
+          <div key={group.id}>
+            <h2 className="font-heading text-[22px] font-bold tracking-[-0.02em]">
+              <Link href={`#${group.id}`} className={`${FOCUS} hover:underline hover:underline-offset-4`}>
+                {group.heading}
+              </Link>
+            </h2>
+            <ol className="mt-3">
+              {group.items.map((item) => {
+                n += 1
+                return (
+                  <li key={item.id} className={`border-t ${LINE}`}>
+                    <Link
+                      href={`#${item.id}`}
+                      className={`${FOCUS} group grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2 py-3.5`}
+                    >
+                      <span aria-hidden="true" className={`pt-px font-heading text-sm font-semibold tabular-nums ${SKY_INK}`}>
+                        {String(n).padStart(2, "0")}
+                      </span>
+                      <span>
+                        <span className="block font-heading text-[17px] font-semibold leading-[1.3] group-hover:underline group-hover:underline-offset-4">
+                          {item.name}
+                        </span>
+                        <span className={`mt-0.5 block text-[15px] leading-[1.45] ${MUTED}`}>{item.short}</span>
+                      </span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </nav>
+  )
+}
+
 export default function ServicesPage() {
-  const { hero, services, ways, process, season, inbox, support, posterWall, contact } = copy
+  const { hero, music, visual, judging, process, season, inbox, posterWall, contact } = copy
 
   return (
     <div className="overflow-x-clip bg-white pb-2 text-brand-midnight selection:bg-brand-electric selection:text-brand-midnight">
@@ -149,48 +200,67 @@ export default function ServicesPage() {
               <Button cta={hero.secondary} tone="outline" />
             </div>
           </div>
+          <ServiceMenu />
         </div>
       </section>
 
-      {/* Show design services */}
-      <section aria-labelledby="svc-h" className="pb-8 pt-[88px] md:pb-16 md:pt-32">
+      {/* Music */}
+      <section id="music" aria-labelledby="music-h" className="scroll-mt-24 pb-10 pt-[88px] md:pb-[72px] md:pt-32">
         <div className={WRAP}>
-          <SectionHead id="svc-h" heading={services.heading}>
-            <p className={`text-[17px] md:text-lg ${MUTED}`}>{services.intro}</p>
+          <SectionHead id="music-h" heading={music.heading}>
+            <p className={`text-[17px] md:text-lg ${MUTED}`}>{music.intro}</p>
+            <div aria-hidden="true" className={`mt-4 flex flex-wrap gap-x-7 gap-y-2 text-[15px] ${MUTED}`}>
+              <span className="inline-flex items-center gap-2">
+                <i className="inline-block h-3 w-3 rounded-full bg-brand-midnight" />
+                {music.legend.newMusic}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <i className="inline-block h-3 w-3 rounded-full border-2 border-brand-midnight" />
+                {music.legend.existing}
+              </span>
+            </div>
+          </SectionHead>
+          {music.paths.map((way) => (
+            <WayPath key={way.id} way={way} />
+          ))}
+        </div>
+      </section>
+
+      {/* Visual design */}
+      <section id="visual" aria-labelledby="visual-h" className="scroll-mt-24 pb-8 pt-[88px] md:pb-16 md:pt-32">
+        <div className={WRAP}>
+          <SectionHead id="visual-h" heading={visual.heading}>
+            <p className={`text-[17px] md:text-lg ${MUTED}`}>{visual.intro}</p>
           </SectionHead>
           <div
             aria-hidden="true"
             className={`hidden gap-8 pb-3 font-heading text-sm font-medium min-[1100px]:grid min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,3fr)_minmax(0,4fr)_240px] ${MUTED}`}
           >
-            <span>{services.columns.service}</span>
-            <span>{services.columns.writes}</span>
-            <span>{services.columns.how}</span>
+            <span>{visual.columns.service}</span>
+            <span>{visual.columns.writes}</span>
+            <span>{visual.columns.how}</span>
           </div>
-          {services.rows.map((row) => (
+          {visual.rows.map((row) => (
             <ServiceRowItem key={row.id} row={row} />
           ))}
         </div>
       </section>
 
-      {/* Custom and catalog shows */}
-      <section aria-labelledby="ways-h" className="pb-10 pt-[88px] md:pb-[72px] md:pt-[120px]">
-        <div className={WRAP}>
-          <SectionHead id="ways-h" heading={ways.heading}>
-            <p className={`text-[17px] md:text-lg ${MUTED}`}>{ways.intro}</p>
-            <div aria-hidden="true" className={`mt-4 flex flex-wrap gap-x-7 gap-y-2 text-[15px] ${MUTED}`}>
-              <span className="inline-flex items-center gap-2">
-                <i className="inline-block h-3 w-3 rounded-full bg-brand-midnight" />
-                {ways.legend.newMusic}
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <i className="inline-block h-3 w-3 rounded-full border-2 border-brand-midnight" />
-                {ways.legend.existing}
-              </span>
+      {/* Judging */}
+      <section id={judging.id} aria-labelledby="judging-h" className={`${PANEL} mb-12 scroll-mt-24 md:mb-16`}>
+        <div className={`${WRAP} grid grid-cols-1 items-center gap-10 py-16 md:py-[88px] min-[1100px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1100px]:gap-[72px]`}>
+          <div>
+            <h2 id="judging-h" className={`${H2} max-w-[12ch]`}>
+              {judging.heading}
+            </h2>
+            <p className={`mt-5 max-w-[42ch] text-[17px] md:text-lg ${ON_DARK_MUTED}`}>{judging.intro}</p>
+            <div className="mt-8">
+              <Button cta={judging.cta} tone="primary" onDark />
             </div>
-          </SectionHead>
-          {ways.paths.map((way) => (
-            <WayPath key={way.id} way={way} />
-          ))}
+          </div>
+          <div className="max-w-[400px] min-[1100px]:justify-self-end">
+            <DrillTile diagram="judge" caption={judging.tileCaption} className="bg-[#243163]" />
+          </div>
         </div>
       </section>
 
@@ -241,34 +311,6 @@ export default function ServicesPage() {
             </dl>
           </div>
           <InboxPacket packet={inbox.packet} />
-        </div>
-      </section>
-
-      {/* In-season support */}
-      <section id="support" aria-labelledby="sup-h" className={`${PANEL} scroll-mt-24`}>
-        <div className={`${WRAP} grid grid-cols-1 items-start gap-10 py-16 md:py-[104px] min-[1100px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1100px]:gap-[72px]`}>
-          <div>
-            <h2 id="sup-h" className={`${H2} max-w-[12ch]`}>
-              {support.heading}
-            </h2>
-            <p className={`mt-5 max-w-[42ch] text-[17px] md:text-lg ${ON_DARK_MUTED}`}>{support.intro}</p>
-            <div className="mt-10 max-w-[340px]">
-              <DrillTile diagram="judge" caption={support.tileCaption} className="bg-[#243163]" />
-            </div>
-          </div>
-          <div>
-            <dl>
-              {support.items.map((item) => (
-                <div key={item.name} className="grid grid-cols-1 gap-1 border-t border-white/[.18] py-5 md:grid-cols-[200px_minmax(0,1fr)] md:gap-6">
-                  <dt className="font-heading text-[19px] font-semibold leading-[1.3] text-white">{item.name}</dt>
-                  <dd className={`text-base ${ON_DARK_MUTED}`}>{item.detail}</dd>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-8">
-              <Button cta={support.cta} tone="primary" onDark />
-            </div>
-          </div>
         </div>
       </section>
 
