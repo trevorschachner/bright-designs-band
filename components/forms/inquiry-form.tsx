@@ -194,7 +194,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
             </FormItem>
           )}
         />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 wireframe-border-dashed border-t">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t">
           <FormField
             control={form.control}
             name="bandSize"
@@ -279,8 +279,8 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
           name="services"
           render={() => (
             <FormItem>
-              <div className="mb-6 pt-6 wireframe-border-dashed border-t">
-                <FormLabel className="text-lg wireframe-heading">Services (optional)</FormLabel>
+              <div className="mb-6 pt-6 border-t">
+                <FormLabel className="text-lg">Services (optional)</FormLabel>
                 <FormDescription className="mt-2 text-muted-foreground">
                   Pick any you might want. Not sure yet? Leave them blank.
                 </FormDescription>
@@ -298,7 +298,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
                       >
                         <FormControl>
                           <Checkbox
-                            className="border-muted-foreground data-[state=checked]:border-primary"
+                            className="border-muted-foreground data-[state=checked]:border-secondary"
                             checked={field.value?.includes(item.id)}
                             onCheckedChange={checked => {
                               return checked
@@ -394,20 +394,20 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
             )}
           />
         )}
-        <div className="pt-10 mt-2 wireframe-border-dashed border-t">
+        <div className="pt-10 mt-2 border-t">
           <Turnstile ref={turnstileRef} onToken={setTurnstileToken} className="mb-4" />
           {formError && (
             <p role="alert" className="mb-4 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
               {formError}
             </p>
           )}
-          <Button type="submit" disabled={isLoading} className="btn-wireframe-primary w-full h-12 text-sm uppercase tracking-wide">
+          <Button type="submit" disabled={isLoading} size="lg" className="w-full h-12 text-base">
             {isLoading ? (
               <span className="inline-flex items-center">
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...
               </span>
             ) : (
-              "Submit Inquiry"
+              "Send inquiry"
             )}
           </Button>
           <p className="mt-3 text-center text-sm text-muted-foreground">

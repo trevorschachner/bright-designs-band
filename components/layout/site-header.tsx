@@ -45,7 +45,7 @@ export function SiteHeader({ brand, navigation, ctas }: SiteHeaderProps) {
 							href={item.href}
 							aria-current={isActive(item.href) ? "page" : undefined}
 							// Every link carries the 2px border so the active one does not sit higher than the rest.
-							className={`text-sm font-medium border-b-2 pb-1 pt-[6px] transition-colors ${focusRing} ${isActive(item.href) ? "text-foreground border-primary" : "text-muted-foreground border-transparent hover:text-foreground"}`}
+							className={`text-sm font-medium border-b-2 pb-1 pt-[6px] transition-colors ${focusRing} ${isActive(item.href) ? "text-foreground border-action" : "text-muted-foreground border-transparent hover:text-foreground"}`}
 						>
 							{item.label}
 						</Link>

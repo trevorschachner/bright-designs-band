@@ -17,7 +17,7 @@ export function MarchingFormationLoader({ className = '' }: { className?: string
           return (
             <div
               key={i}
-              className="marcher-dot w-3 h-3 rounded-full bg-primary"
+              className="marcher-dot w-3 h-3 rounded-full bg-action"
               style={{ animationDelay: `${(row + col) * 0.1}s` }}
             />
           );

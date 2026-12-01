@@ -58,12 +58,12 @@ function LabeledSlider({ label, valueText, className, ...props }: React.Componen
       {...props}
     >
       <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
-        <SliderPrimitive.Range className="absolute h-full bg-primary" />
+        <SliderPrimitive.Range className="absolute h-full bg-action" />
       </SliderPrimitive.Track>
       <SliderPrimitive.Thumb
         aria-label={label}
         aria-valuetext={valueText}
-        className="block h-6 w-6 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="block h-6 w-6 rounded-full border-2 border-brand-midnight bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       />
     </SliderPrimitive.Root>
   )
@@ -263,13 +263,13 @@ export function AudioPlayerComponent({
                 onClick={() => handleTrackChange(index)}
                 className={`w-full text-left flex items-center gap-3 p-3 rounded-lg transition-colors ${
                   currentTrack === index
-                    ? "bg-primary/10 border border-primary/20"
+                    ? "bg-action/10 border border-action/20"
                     : "hover:bg-muted/50 border border-transparent"
                 }`}
               >
                 <div className="w-8 h-8 flex items-center justify-center flex-shrink-0 rounded-full bg-muted">
                   {currentTrack === index && isPlaying ? (
-                    <Pause className="w-4 h-4 text-primary" />
+                    <Pause className="w-4 h-4 text-brand-midnight" />
                   ) : (
                     <Play className="w-4 h-4 text-muted-foreground" />
                   )}
@@ -308,13 +308,13 @@ export function AudioPlayerComponent({
                 onClick={() => handleTrackChange(index, true)}
                 className={`w-full min-h-11 text-left flex items-center gap-3 px-2 py-1.5 rounded transition-colors text-sm ${
                   currentTrack === index
-                    ? "bg-primary/10 border border-primary/20"
+                    ? "bg-action/10 border border-action/20"
                     : "hover:bg-muted/50 border border-transparent"
                 }`}
               >
                 <div className="w-8 h-8 flex items-center justify-center flex-shrink-0 rounded-full bg-muted">
                   {currentTrack === index && isPlaying ? (
-                    <Pause className="w-4 h-4 text-primary" />
+                    <Pause className="w-4 h-4 text-brand-midnight" />
                   ) : (
                     <Play className="w-4 h-4 text-muted-foreground" />
                   )}
@@ -461,7 +461,7 @@ export function AudioPlayerComponent({
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             {isPlaying ? (
-              <Waveform isPlaying={true} className="text-primary" />
+              <Waveform isPlaying={true} className="text-brand-midnight" />
             ) : (
               <Volume2 className="w-5 h-5" />
             )}
@@ -480,7 +480,7 @@ export function AudioPlayerComponent({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {isPlaying ? (
-            <Waveform isPlaying={true} className="text-primary" />
+            <Waveform isPlaying={true} className="text-brand-midnight" />
           ) : (
             <Volume2 className="w-5 h-5" />
           )}

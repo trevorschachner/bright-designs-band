@@ -338,7 +338,7 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
                 <Card key={file.id} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-3">
-                      <FileText className="w-8 h-8 text-primary" />
+                      <FileText className="w-8 h-8 text-brand-midnight" />
                       <div className="flex-1 min-w-0">
                         <div className="text-sm font-medium text-foreground truncate">{file.originalName || file.fileName}</div>
                         <div className="text-xs text-muted-foreground capitalize">{file.fileType}</div>

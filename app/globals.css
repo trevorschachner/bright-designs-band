@@ -96,10 +96,16 @@
     --popover: 0 0% 100%;
     --popover-foreground: 0 1% 14%;
 
-    /* "Electric Yellow" #FFD230 */
-    --primary: 47 100% 59%;
-    --primary-foreground: 229 50% 20%; /* Midnight text on yellow */
-    --primary-hover: 47 100% 50%; /* Slightly darker for hover */
+    /* "Electric Yellow" #FFD230. Role: action FILL only (buttons, play buttons,
+       selected chips, progress). Never text, icons or rings on a light
+       background: it is 1.45:1 on white. Text on it is Midnight (10.3:1). */
+    --action: 47 100% 59%;
+    --action-foreground: 229 50% 20%;
+    /* Deprecated alias of --action, kept so shadcn components and the current
+       app/about + app/services pages keep working. Public code uses `action`.
+       Remove once feat/about-redesign and feat/services-redesign have merged. */
+    --primary: var(--action);
+    --primary-foreground: var(--action-foreground);
 
     /* "Midnight" #1A244D */
     --secondary: 229 50% 20%;
