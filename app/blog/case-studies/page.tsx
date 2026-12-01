@@ -1,6 +1,5 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowRight, ChevronRight, Trophy } from 'lucide-react'
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
@@ -58,7 +57,7 @@ export default function CaseStudiesIndexPage() {
 
       <PageHero
         title="Success Stories"
-        subtitle="Real results from programs just like yours. See how strategic show design transforms competitive outcomes."
+        subtitle="Three bands we've written for in South Carolina and Georgia: what they asked for, what we wrote, and how their seasons went."
       >
         {/* Breadcrumbs inside hero */}
         <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-1.5 text-sm text-muted-foreground mt-4">
@@ -75,36 +74,23 @@ export default function CaseStudiesIndexPage() {
         <div className="grid md:grid-cols-3 gap-8 mb-20">
           {CASE_STUDIES.map((study) => (
             <Link key={study.slug} href={study.href} className="group h-full block">
-              <Card className="h-full overflow-hidden hover:shadow-lg transition-all duration-300 border-t-4 border-t-brand-electric group-hover:-translate-y-1">
-                <div className="relative h-48 bg-gradient-to-br from-brand-midnight/90 to-brand-electric/60">
-                  <Image
-                    src="/placeholder.svg"
-                    alt={study.school}
-                    fill
-                    className="object-cover mix-blend-overlay opacity-30"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-white/30 text-5xl font-bold font-heading select-none">BD</span>
-                  </div>
-                  <div className="absolute top-3 right-3">
-                    <Badge variant="secondary" className="font-bold flex items-center gap-1 shadow-sm text-xs">
-                      <Trophy className="w-3 h-3 text-brand-electric" />
-                      {study.badge}
-                    </Badge>
-                  </div>
-                </div>
+              <Card className="h-full flex flex-col overflow-hidden hover:shadow-md transition-shadow">
                 <CardHeader>
-                  <CardTitle className="group-hover:text-brand-electric transition-colors leading-snug">
+                  <Badge variant="secondary" className="w-fit font-bold flex items-center gap-1 text-xs mb-2">
+                    <Trophy className="w-3 h-3 text-brand-electric" aria-hidden="true" />
+                    {study.badge}
+                  </Badge>
+                  <CardTitle className="leading-snug group-hover:underline underline-offset-4">
                     {study.school}
                   </CardTitle>
                   <CardDescription>{study.location}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-1">
-                  <p className="text-muted-foreground text-sm line-clamp-3">{study.excerpt}</p>
+                  <p className="text-muted-foreground text-base leading-relaxed">{study.excerpt}</p>
                 </CardContent>
                 <CardFooter>
-                  <span className="text-brand-electric font-medium text-sm flex items-center gap-1.5 group-hover:gap-2.5 transition-all">
-                    Read Case Study <ArrowRight className="w-4 h-4" />
+                  <span className="text-foreground font-medium text-sm underline underline-offset-4 flex items-center gap-1.5">
+                    Read the case study <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </span>
                 </CardFooter>
               </Card>
@@ -114,9 +100,9 @@ export default function CaseStudiesIndexPage() {
 
         {/* CTA */}
         <div className="text-center border-t pt-16">
-          <p className="text-muted-foreground mb-6 text-lg">Ready to be our next success story?</p>
-          <Button size="lg" className="bg-brand-electric text-brand-midnight hover:bg-brand-midnight hover:text-white transition-colors" asChild>
-            <Link href="/contact">Contact Us Today</Link>
+          <p className="text-muted-foreground mb-6 text-lg">Want to talk about your band&apos;s next show?</p>
+          <Button size="lg" className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90" asChild>
+            <Link href="/contact">Contact us</Link>
           </Button>
         </div>
       </div>
