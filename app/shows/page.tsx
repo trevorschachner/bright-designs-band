@@ -44,7 +44,7 @@ export default async function ShowsPage({ searchParams }: { searchParams: Search
       <div className="flex min-h-screen">
         {/* Desktop sidebar. A CSS breakpoint, not a measured window width. */}
         <div className="hidden lg:block flex-shrink-0">
-          <Suspense fallback={<aside className="w-80 border-r border-border bg-muted/30 h-screen" />}>
+          <Suspense fallback={<aside className="w-80 border-r border-border bg-muted/30 h-[calc(100vh-66px)]" />}>
             <FilterSidebar {...sidebarProps} />
           </Suspense>
         </div>

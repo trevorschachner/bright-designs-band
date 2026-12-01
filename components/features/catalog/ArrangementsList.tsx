@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/features/filters/pagination';
+import { ARRANGEMENTS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
 import { CATALOG_LIMIT_OPTIONS, catalogHref } from '@/lib/filters/catalog-params';
 import { ARRANGEMENTS_DEFAULT_LIMIT, queryArrangements, type CatalogFilters } from '@/lib/services/catalog';
 import { PATHS } from '@/lib/cache-tags';
@@ -18,13 +18,10 @@ export async function ArrangementsList({ filters }: { filters: CatalogFilters })
 
       {page.rows.length === 0 && (
         <div className="text-center py-20">
-          <div className="text-muted-foreground mb-4">
-            <Music className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <h3 className="text-xl font-semibold mb-2">No arrangements found</h3>
-            <p>Try adjusting your filters or search terms.</p>
-          </div>
+          <h2 className="text-xl font-semibold mb-2">No arrangements match these filters</h2>
+          <p className="text-muted-foreground mb-6">Try fewer filters or a different search.</p>
           <Button asChild>
-            <Link href={PATHS.arrangements}>Clear All Filters</Link>
+            <Link href={PATHS.arrangements}>Clear all filters</Link>
           </Button>
         </div>
       )}
@@ -32,7 +29,7 @@ export async function ArrangementsList({ filters }: { filters: CatalogFilters })
       {page.rows.length > 0 && (
         <Pagination
           pagination={paginationFor(page)}
-          hrefForPage={(p) => catalogHref(PATHS.arrangements, { ...filters, page: p }, ARRANGEMENTS_DEFAULT_LIMIT)}
+          hrefForPage={(p) => catalogHref(PATHS.arrangements, { ...filters, page: p }, ARRANGEMENTS_DEFAULT_LIMIT, ARRANGEMENTS_FILTER_FIELDS)}
           limitOptions={CATALOG_LIMIT_OPTIONS}
           defaultLimit={ARRANGEMENTS_DEFAULT_LIMIT}
         />
@@ -41,8 +38,8 @@ export async function ArrangementsList({ filters }: { filters: CatalogFilters })
   );
 }
 
-/** "N results found" for the filter bar. Shares the list's read (React cache). */
+/** "N arrangements" for the filter bar. Shares the list's read (React cache). */
 export async function ArrangementsResultCount({ filters }: { filters: CatalogFilters }) {
   const { total } = await queryArrangements(filters);
-  return <>{`${total} result${total !== 1 ? 's' : ''} found`}</>;
+  return <>{`${total} arrangement${total !== 1 ? 's' : ''}`}</>;
 }
