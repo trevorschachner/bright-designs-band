@@ -57,11 +57,11 @@ function ClosedPage() {
           <h1 className="max-w-3xl font-heading text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             The 2027 indoor winds giveaway is closed
           </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-gray-200">
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
             Entries closed on {FREE_SHOW_DEADLINE_LABEL}. Thank you to every group that entered. We&apos;re
             drawing one winner at random and will email them directly.
           </p>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-gray-200">
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/80">
             Our indoor winds shows have won WGI regional and circuit championships, and we still write
             custom shows for winds groups every season.
           </p>
@@ -73,7 +73,7 @@ function ClosedPage() {
               <Link href={contactHref("Indoor winds show")}>Ask about a custom show</Link>
             </Button>
           </div>
-          <p className="mt-8 text-sm text-gray-300">
+          <p className="mt-8 text-sm text-white/70">
             Entered and have a question? Email{" "}
             <a href="mailto:hello@brightdesigns.band" className="font-medium text-brand-sky underline underline-offset-4">
               hello@brightdesigns.band
@@ -94,15 +94,11 @@ export default function IndoorWinds2027Page() {
     <div className="free-show min-h-screen bg-background">
       {/* Hero */}
       <section className="relative overflow-hidden bg-brand-midnight text-white rounded-3xl mx-2 md:mx-4 mt-2">
-        <div className="pointer-events-none absolute inset-0 opacity-30">
-          <div className="absolute -top-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-brand-sky blur-[120px]" />
-          <div className="absolute -bottom-48 right-0 h-[30rem] w-[30rem] rounded-full bg-brand-electric/70 blur-[140px]" />
-        </div>
         <div className="plus-container relative z-10 grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-2">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-electric/40 bg-brand-electric/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-fanfare text-brand-electric">
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-electric/40 bg-brand-electric/10 px-4 py-1.5 text-sm font-semibold text-brand-electric">
               <Sparkles className="h-3.5 w-3.5" />
-              2027 Indoor Winds Giveaway
+              2027 indoor winds giveaway
             </span>
             <h1 className="mt-6 font-heading text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
               Win a{" "}
@@ -114,7 +110,7 @@ export default function IndoorWinds2027Page() {
               </span>{" "}
               indoor winds show.
             </h1>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-gray-200 sm:text-xl">
+            <p className="mt-8 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
               We&apos;ll design a custom show for one group, free. Enter by{" "}
               {FREE_SHOW_DEADLINE_LABEL}.
             </p>
@@ -129,7 +125,7 @@ export default function IndoorWinds2027Page() {
                 <a href="#how-it-works">How it works</a>
               </Button>
             </div>
-            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-gray-300">
+            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/70">
               {["Custom wind music", "Custom drill", "Copyright costs covered"].map(item => (
                 <li key={item} className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-brand-sky" />
@@ -164,7 +160,7 @@ export default function IndoorWinds2027Page() {
             {[0, 1].map(copy => (
               <div key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1}>
                 {[...ticker, ...ticker].map((item, i) => (
-                  <span key={i} className="flex items-center whitespace-nowrap px-6 font-heading text-sm font-bold uppercase tracking-fanfare text-brand-midnight sm:text-base">
+                  <span key={i} className="flex items-center whitespace-nowrap px-6 font-heading text-sm font-bold text-brand-midnight sm:text-base">
                     {item}
                     <span className="ml-12 h-2 w-2 rounded-full bg-brand-midnight" />
                   </span>
@@ -179,7 +175,6 @@ export default function IndoorWinds2027Page() {
       <section className="py-20 sm:py-28">
         <div className="plus-container">
           <div className="mb-14 max-w-2xl">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-fanfare text-brand-sky">The prize</p>
             <h2 className="plus-h2 text-brand-midnight">Your next show, written by our team</h2>
             <p className="mt-4 text-lg text-muted-foreground">
               We write the wind music and drill for your group and pay the copyright. You give feedback along the way.
@@ -221,7 +216,7 @@ export default function IndoorWinds2027Page() {
             {/* An OpenMarch-style marcher walking a lane above the steps */}
             <div className="pointer-events-none absolute -top-6 left-[16.67%] right-[16.67%] hidden md:block" aria-hidden="true">
               <span className="step-marcher absolute top-1/2 -translate-x-1/2 -translate-y-1/2">
-                <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 font-['courier_new',monospace] text-[11px] font-bold text-black">YOU</span>
+                <span className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 font-['courier_new',monospace] text-xs font-bold text-black">YOU</span>
                 <span className="block h-3 w-3 rounded-full bg-[#FF0000]" />
               </span>
             </div>
@@ -277,13 +272,11 @@ export default function IndoorWinds2027Page() {
           <div className="grid gap-8 lg:grid-cols-5 lg:gap-12">
             <div className="lg:col-span-2">
               <div className="relative overflow-hidden rounded-3xl bg-brand-midnight p-8 text-white sm:p-10 lg:sticky lg:top-28">
-                <div className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-brand-sky/30 blur-3xl" />
-                <p className="relative text-sm font-semibold uppercase tracking-fanfare text-brand-electric">Free to enter</p>
-                <h2 className="relative mt-3 font-heading text-4xl font-bold leading-tight">Enter the giveaway</h2>
-                <p className="relative mt-4 text-gray-300">
+                <h2 className="relative font-heading text-4xl font-bold leading-tight">Enter the giveaway</h2>
+                <p className="relative mt-4 text-white/70">
                   The winner is drawn at random. Your answers don&apos;t affect your odds, but we read every one.
                 </p>
-                <ul className="relative mt-8 space-y-3 text-sm text-gray-200">
+                <ul className="relative mt-8 space-y-3 text-sm text-white/80">
                   {["Your name and email", "Your group's name, location and size", "How this would help your group", "Challenges from the past 12 months", "Whether you've worked with a design group"].map(item => (
                     <li key={item} className="flex items-start gap-3">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-electric" />
@@ -328,7 +321,6 @@ export default function IndoorWinds2027Page() {
         <div className="plus-container">
           <div className="flex flex-col gap-8 rounded-3xl border border-border bg-muted/40 p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between lg:gap-16">
             <div className="max-w-xl">
-              <p className="mb-3 text-sm font-semibold uppercase tracking-fanfare text-brand-sky">Fall 2027</p>
               <h2 className="plus-h2 text-brand-midnight">Not doing indoor winds?</h2>
               <p className="mt-4 text-lg text-muted-foreground">
                 We&apos;re booking marching shows now. Get in touch and we&apos;ll talk through
