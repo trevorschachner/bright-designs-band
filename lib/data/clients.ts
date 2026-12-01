@@ -10,7 +10,7 @@ export const clients: Client[] = [
   { name: "Alpharetta High School", location: "Alpharetta, GA", lat: 34.0754, lng: -84.2941 },
   { name: "Batesburg-Leesville High School", location: "Batesburg-Leesville, SC", lat: 33.9071, lng: -81.5368 },
   { name: "Byrnes High School Winter Guard", location: "Duncan, SC", lat: 34.9379, lng: -82.1440 },
-  { name: "Charels Town Independent Winter Guard", location: "Charelston, SC", lat: 32.7765, lng: -79.9311 },
+  { name: "Charles Towne Independent Winter Guard", location: "Charleston, SC", lat: 32.7765, lng: -79.9311 },
   { name: "Clinton High School", location: "Clinton, SC", lat: 34.4726, lng: -81.8807 },
   { name: "Columbine High School", location: "Columbine, CO", lat: 39.5878, lng: -105.0694 },
   { name: "Dorman High School", location: "Roebuck, SC", lat: 34.8787, lng: -81.9662 },
