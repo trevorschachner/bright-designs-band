@@ -4,7 +4,6 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Music, Mail, Phone } from "lucide-react"
 import Image from "next/image"
-import { ThemeToggle } from "@/components/ui/theme-toggle"
 import type { NavigationItem, FooterGroup } from "@/config/site"
 
 type SiteFooterProps = {
