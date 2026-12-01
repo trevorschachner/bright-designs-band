@@ -119,7 +119,7 @@
 
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
-    --ring: 47 100% 59%; /* Focus ring is primary yellow */
+    --ring: 229 50% 20%; /* Focus ring is Midnight: yellow on white is 1.4:1 and vanishes on yellow buttons */
     
     --radius: 0.5rem;
   }
