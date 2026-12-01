@@ -1,18 +1,13 @@
-import { ArrowRight, Music } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card } from "@/components/ui/card"
+import { ShowCard } from "@/components/features/shows/ShowCard"
 import Testimonials from "@/components/features/testimonials"
 import { JsonLd } from "@/components/features/seo/JsonLd"
 import PageHero from "@/components/layout/page-hero"
 import Link from "next/link"
-import Image from "next/image"
 import { Metadata } from "next"
 import { generateMetadata as buildMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
 import { marchingBandSchemas } from "@/lib/seo/structured-data"
 import { getFeaturedShows } from "@/lib/services/shows"
-import { showArt } from "@/lib/media/show-art"
-import { leadSentences } from "@/lib/display"
-import { CatalogPlayButton } from "@/components/features/catalog/CatalogPlayButton"
 
 export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/" })
 
@@ -112,53 +107,7 @@ export default async function HomePage() {
           {featuredShows.length > 0 ? (
             <div className="plus-grid-3">
               {featuredShows.map((show) => (
-              <Card key={show.id} className="group relative flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
-                {/* The whole card opens the show; the play button and nothing else sits above this link. */}
-                <Link
-                  href={`/shows/${show.slug}`}
-                  aria-label={show.title}
-                  className="absolute inset-0 z-[1] rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-                <div className="relative w-full aspect-video bg-muted">
-                  <Image
-                    src={showArt(show) ?? "/placeholder.svg"}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  />
-                  {show.preview && (
-                    <div className="absolute bottom-3 right-3 z-[2]">
-                      <CatalogPlayButton
-                        variant="poster"
-                        track={{ ...show.preview, showTitle: show.title, imageUrl: showArt(show) ?? undefined }}
-                      />
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h3 className="plus-h4">{show.title}</h3>
-                  <p className="plus-caption text-muted-foreground mt-1">
-                    {[show.year, show.difficulty, show.duration].filter(Boolean).join(" · ")}
-                  </p>
-                  {/* The whole first sentence, not a clipped paragraph; four lines kept even when shorter, so every card has the same shape. */}
-                  <p className="mt-3 text-[0.9375rem] leading-6 text-foreground/80 line-clamp-4 min-h-[4lh]">{leadSentences(show.description, 1)}</p>
-                  {show.arrangements.length > 0 && (
-                    <p className="mt-4 flex gap-2 text-sm font-medium text-foreground">
-                      <Music className="w-4 h-4 mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                      {/* Two lines kept even when shorter, so View show lines up. */}
-                      <span className="line-clamp-2 min-h-[2lh]">
-                        <span className="sr-only">Music: </span>
-                        {show.arrangements.map((a) => a.title || "Untitled").join(" · ")}
-                      </span>
-                    </p>
-                  )}
-                  <span className="mt-auto pt-6 inline-flex items-center text-sm font-medium text-foreground" aria-hidden="true">
-                    View show
-                    <ArrowRight className="ml-1.5 w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </span>
-                </div>
-              </Card>
+              <ShowCard key={show.id} item={show} featured />
             ))}
           </div>
           ) : (
