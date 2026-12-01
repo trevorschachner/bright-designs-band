@@ -28,6 +28,11 @@ describe('normaliseSlug', () => {
 })
 
 describe('slugFromTitle', () => {
+  it('drops accents instead of splitting the word', () => {
+    expect(slugFromTitle('Bartók String Quartet No. 2')).toBe('bartok-string-quartet-no-2')
+    expect(slugFromTitle('Après Moi')).toBe('apres-moi')
+  })
+
   it('produces a slug the write-side validator accepts', () => {
     for (const title of ['True North', "Rock 'n' Roll!", '  Spaces   and__underscores ', 'Already-Hyphen--ated']) {
       expect(slugFromTitle(title)).toMatch(CANONICAL)
