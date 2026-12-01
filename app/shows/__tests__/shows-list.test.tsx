@@ -19,6 +19,7 @@ vi.mock('next/navigation', () => ({
 import { ShowsList } from '@/components/features/catalog/ShowsList'
 import { ShowListView } from '@/components/features/shows/ShowListView'
 import { ShowCard } from '@/components/features/shows/ShowCard'
+import { AudioProvider } from '@/components/features/audio/AudioProvider'
 
 const show = (id: number) => ({
   id,
@@ -72,7 +73,7 @@ describe('ShowsList', () => {
     // `priority` renders eager (no loading="lazy"); every other card is lazy.
     expect(images[0].getAttribute('loading')).toBeNull()
     expect(images[1].getAttribute('loading')).toBe('lazy')
-    expect(images[0].getAttribute('sizes')).toBe('(max-width: 640px) 80px, (max-width: 1024px) 50vw, 33vw')
+    expect(images[0].getAttribute('sizes')).toBe('(max-width: 640px) 96px, (max-width: 1024px) 50vw, 33vw')
   })
 
   it('does not prioritise an image on later pages', async () => {
@@ -93,8 +94,8 @@ describe('ShowsList', () => {
   it('renders the empty state with a link back to the unfiltered catalog', async () => {
     queryShows.mockResolvedValue({ rows: [], total: 0, page: 1, pageSize: 24, totalPages: 0 })
     await renderList()
-    expect(screen.getByText('No shows found')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Clear All Filters' })).toHaveAttribute('href', '/shows')
+    expect(screen.getByText('No shows match these filters')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Clear all filters' })).toHaveAttribute('href', '/shows')
   })
 
   it('puts no button or nested link inside a card link (grid and list views)', () => {
@@ -106,5 +107,29 @@ describe('ShowsList', () => {
     )
     expect(document.querySelectorAll('a button, a a')).toHaveLength(0)
     expect(document.querySelector('a[href="/shows/show-2"]')).not.toBeNull()
+  })
+
+  it('shows band size in the facts and plays the opener from the card art', () => {
+    render(
+      <AudioProvider>
+        <ShowCard
+          item={{
+            ...show(4),
+            ensembleSize: 'small',
+            preview: { src: '/media/opener.mp3', title: 'Opener', arrangementId: 104 },
+          }}
+        />
+      </AudioProvider>
+    )
+    expect(screen.getAllByText('Intermediate · Small band · 7:00 · 2025').length).toBeGreaterThan(0)
+    // One poster button (sm and up) and one round button (phones); both are real buttons outside the link.
+    const play = screen.getAllByRole('button', { name: 'Play Opener' })
+    expect(play.length).toBe(2)
+    for (const b of play) expect(b.closest('a')).toBeNull()
+  })
+
+  it('renders no play button when a show has no audio', () => {
+    render(<ShowCard item={show(5)} />)
+    expect(screen.queryByRole('button', { name: /^Play/ })).toBeNull()
   })
 })
