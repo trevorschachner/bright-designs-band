@@ -12,6 +12,7 @@ import { trackServerEvent } from '@/lib/observability/events';
 import { reportError } from '@/lib/observability/report-error';
 import { syncSubmissionToAttio, type AttioSubmission } from '@/lib/integrations/attio';
 import { getPublicSiteUrl } from '@/lib/env';
+import { getResource } from '@/lib/services/resources';
 import { eq } from 'drizzle-orm';
 import { FREE_SHOW_PUBLIC_NAME, FREE_SHOW_TITLE, FREE_SHOW_TYPE, freeShowMessage, freeShowOpen } from '@/lib/free-show';
 
@@ -135,6 +136,19 @@ export async function POST(request: NextRequest) {
     }
 
     const { name, email, type } = rest;
+
+    // A guide request names the guide by id; its title comes from the
+    // database, never from the client. Only an active, gated resource can be
+    // requested this way.
+    let guideTitle: string | undefined;
+    if (type === 'resource_download') {
+      const resource = rest.resourceId ? await getResource(String(rest.resourceId)) : null;
+      if (!resource || !resource.isActive || !resource.requiresContactForm) {
+        return NextResponse.json({ error: 'Unknown guide' }, { status: 400 });
+      }
+      guideTitle = resource.title;
+    }
+    const guideMessage = guideTitle ? `Requested "${guideTitle}" — please send it to them.` : undefined;
     // Free-show sign-ups carry their answers as separate fields; folding them
     // into the message is what stores, emails and syncs them.
     const isFreeShow = type === FREE_SHOW_TYPE;
@@ -156,13 +170,14 @@ export async function POST(request: NextRequest) {
         lastName: name?.split(' ')?.slice(1).join(' ') || '',
         email,
         phone: rest.phone || null,
-        service: type === 'resource_download' ? 'Visual Technique Guide Download' : isFreeShow ? FREE_SHOW_TITLE : ((rest.services?.length ? rest.services.join(', ') : (type || 'General Contact'))),
+        service: guideTitle ?? (isFreeShow ? FREE_SHOW_TITLE : ((rest.services?.length ? rest.services.join(', ') : (type || 'General Contact')))),
         // The inquiry form's only free-text box ("Notes or questions") posts
         // as `instrumentation`; the email and Attio show it under that name,
         // so only the stored row folds it into `message`.
         message:
           [message, rest.instrumentation].filter((part) => part?.trim()).join('\n\n') ||
-          (type === 'resource_download' ? 'Resource Download Request' : ''),
+          guideMessage ||
+          '',
         source: submissionSource,
         status: 'new',
         ipAddress: ip,
@@ -191,12 +206,12 @@ export async function POST(request: NextRequest) {
       phone: rest.phone,
       school: rest.school,
       role: rest.role,
-      showInterest,
+      showInterest: guideTitle ?? showInterest,
       bandSize: rest.bandSize,
       abilityLevel: rest.abilityLevel,
       instrumentation: rest.instrumentation,
       services: rest.services,
-      message,
+      message: guideMessage ?? message,
       referralSource: rest.referralSource,
       referralBandDirector: rest.referralBandDirector,
       pageUrl: rest.pageUrl,
@@ -249,7 +264,7 @@ export async function POST(request: NextRequest) {
           ...generateCustomerConfirmationTemplate(emailData, 'inquiry'),
         };
       } else if (type === 'resource_download') {
-        const resourceServices: ServiceCategory[] = ['visual-technique-guide'];
+        const resourceServices: ServiceCategory[] = ['guide'];
         const emailData = {
           firstName,
           lastName,
@@ -257,7 +272,7 @@ export async function POST(request: NextRequest) {
           school: rest.school,
           role: rest.role,
           services: resourceServices,
-          message: 'Requested the Visual Technique Guide — please send it to them.',
+          message: guideMessage ?? '',
           source: submissionSource,
           pageUrl: rest.pageUrl,
           referrerUrl: rest.referrerUrl,
@@ -265,7 +280,7 @@ export async function POST(request: NextRequest) {
         // Staff send the guide by hand, so there is no visitor confirmation.
         admin = {
           to: getAdminRecipients(),
-          subject: `Guide request: Visual Technique Guide - ${name || 'Unknown'}`,
+          subject: `Guide request: ${guideTitle} - ${name || 'Unknown'}`,
           ...generateContactEmailTemplate(emailData),
           replyTo: email,
         };

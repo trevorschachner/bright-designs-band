@@ -19,6 +19,7 @@ vi.mock('@/lib/rate-limit', () => ({ consume: async () => ({ allowed: true }), g
 vi.mock('@/lib/turnstile', () => ({ verifyTurnstile: async () => true }))
 vi.mock('@/lib/env.server', () => ({ getEnv: () => ({ ADMIN_EMAIL: 'admin@example.com', ATTIO_API_KEY: attio.apiKey }) }))
 vi.mock('@/lib/observability/events', () => ({ trackServerEvent: track }))
+vi.mock('@/lib/services/resources', () => ({ getResource: async () => null }))
 
 import { POST } from '../route'
 
