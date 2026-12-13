@@ -49,7 +49,7 @@ export const brand = {
 
   /** About 110 words. /llms.txt and longer profiles. */
   long: [
-    'Bright Designs is a marching band show design company based in South Carolina. Trevor Schachner, Brighton Barrineau and Ryan Wilhite started it in 2017 as three friends writing for bands they knew. All three marched drum corps. Today we write for over 25 schools a year, most of them competitive high school marching bands.',
+    'Bright Designs is a marching band show design company based in South Carolina. Trevor Schachner, Brighton Barrineau and Ryan Wilhite started it in 2017 as three friends writing for bands they knew. All three marched drum corps. Today we write for competitive high school marching bands across the country.',
     'Our work is student centered: we write each show around the students who will perform it, what they play and march well now and what will stretch them. Directors hire us for a full show or for one part of it, and every show in our catalog is for sale.',
     'We pride ourselves on our timeliness and responsiveness. Music is delivered before summer and drill before Labor Day.',
   ],
