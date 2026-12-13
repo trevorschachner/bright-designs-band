@@ -1,13 +1,15 @@
 import { Metadata } from "next"
 import { canonicalFor } from "@/lib/seo/metadata"
 import PageHero from "@/components/layout/page-hero"
+import { SectionRow, WRAP } from "@/components/layout/section-head"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { GuideDownloadDialog } from "@/components/features/resources/GuideDownloadDialog"
-import { FileText, Download, BookOpen } from "lucide-react"
+import { Download } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
 import { getActiveResources } from "@/lib/services/resources"
+import { resourcesContent as copy } from "@/lib/content/blog"
 
 export const metadata: Metadata = {
   title: "Marching Band Director Resources - Free Guides & Tools | Bright Designs",
@@ -16,116 +18,71 @@ export const metadata: Metadata = {
   alternates: { canonical: canonicalFor("/resources") },
 }
 
+// Copy lives in lib/content/blog.ts.
+
 // Use revalidation instead of force-dynamic for better performance
 export const revalidate = 3600;
-// export const dynamic = 'force-dynamic';
 
 export default async function ResourcesPage() {
   const resourcesList = await getActiveResources();
-
-  // Hardcoded blog posts for now
-  const blogPosts = [
-    {
-      slug: 'how-to-choose-a-designer',
-      title: 'How to Choose a Marching Band Show Designer',
-      description: 'A guide for band directors: how to avoid ghosting, missed deadlines, and unplayable parts.',
-      link: '/blog/how-to-choose-a-designer'
-    },
-    {
-      slug: 'case-studies',
-      title: 'Success Stories: Travelers Rest, Dorman, & Alpharetta',
-      description: 'Three bands we\'ve written for, what we wrote, and how their seasons went.',
-      link: '/blog/case-studies'
-    }
-  ];
+  const { hero, articles, downloads } = copy
 
   return (
-    <div className="min-h-screen bg-background">
-      <PageHero
-        title="Resources"
-        subtitle="Free guides for band directors and their staff."
-      />
+    <div className="bg-white text-brand-midnight">
+      <PageHero title={hero.headline} subtitle={hero.body} />
 
-      <section className="py-16 sm:py-20">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          
-          {/* Blog / Articles Section */}
-          <div className="mb-16">
-            <h2 className="text-2xl font-bold mb-8 font-heading">Articles & Guides</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {blogPosts.map((post) => (
-                <Link key={post.slug} href={post.link} className="block h-full group">
-                  <Card className="flex flex-col h-full hover:shadow-md transition-shadow">
-                    <CardHeader>
-                      <CardTitle className="leading-snug group-hover:underline underline-offset-4">{post.title}</CardTitle>
-                      <CardDescription className="line-clamp-3">
-                        {post.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1">
-                    </CardContent>
-                    <CardFooter>
-                      <div className="text-foreground font-medium flex items-center text-sm underline underline-offset-4">
-                        Read the article <BookOpen className="ml-2 h-4 w-4" aria-hidden="true" />
-                      </div>
-                    </CardFooter>
-                  </Card>
+      <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
+        <SectionRow id="articles-h" heading={articles.heading}>
+          <ul className="divide-y divide-border">
+            {articles.items.map((post) => (
+              <li key={post.href} className="py-5 first:pt-0 last:pb-0">
+                <Link href={post.href} className="group block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <h3 className="font-heading text-xl font-semibold leading-snug group-hover:underline underline-offset-4">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2 max-w-[68ch] text-base text-muted-foreground">{post.description}</p>
+                  <span className="mt-2 inline-block text-base font-medium underline underline-offset-[3px]">{articles.readLabel}</span>
                 </Link>
+              </li>
+            ))}
+          </ul>
+        </SectionRow>
+
+        <SectionRow id="downloads-h" heading={downloads.heading}>
+          {resourcesList.length > 0 ? (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              {resourcesList.map((resource: any) => (
+                <Card key={resource.id} className="flex h-full flex-col">
+                  {resource.imageUrl && (
+                    <div className="relative h-48 overflow-hidden border-b bg-muted">
+                      <Image src={resource.imageUrl} alt="" fill className="object-cover" />
+                    </div>
+                  )}
+                  <CardHeader>
+                    <CardTitle className="line-clamp-2">{resource.title}</CardTitle>
+                    <CardDescription className="line-clamp-3">{resource.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="flex-1" />
+                  <CardFooter>
+                    {resource.requiresContactForm ? (
+                      <GuideDownloadDialog resourceId={resource.id} resourceTitle={resource.title} />
+                    ) : (
+                      <Button className="w-full" asChild>
+                        <a href={resource.fileUrl} target="_blank" rel="noopener noreferrer">
+                          <Download className="mr-2 h-4 w-4" aria-hidden="true" />
+                          {downloads.downloadLabel}
+                        </a>
+                      </Button>
+                    )}
+                  </CardFooter>
+                </Card>
               ))}
             </div>
-          </div>
-
-          {/* Downloads / Tools Section */}
-          <div>
-            <h2 className="text-2xl font-bold mb-8 font-heading">Downloads & Tools</h2>
-            {resourcesList.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {resourcesList.map((resource: any) => (
-                  <Card key={resource.id} className="flex flex-col h-full">
-                    {resource.imageUrl && (
-                      <div className="h-48 bg-muted border-b overflow-hidden relative">
-                        <Image src={resource.imageUrl} alt="" fill className="object-cover" />
-                      </div>
-                    )}
-                    <CardHeader>
-                      <CardTitle className="line-clamp-2">{resource.title}</CardTitle>
-                      <CardDescription className="line-clamp-3">
-                        {resource.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex-1">
-                      {/* Spacer/Content */}
-                    </CardContent>
-                    <CardFooter>
-                      {resource.requiresContactForm ? (
-                        <GuideDownloadDialog 
-                          resourceId={resource.id}
-                          resourceTitle={resource.title}
-                        />
-                      ) : (
-                        <Button className="w-full" asChild>
-                          <a href={resource.fileUrl} target="_blank" rel="noopener noreferrer">
-                            <Download className="mr-2 h-4 w-4" />
-                            Download
-                          </a>
-                        </Button>
-                      )}
-                    </CardFooter>
-                  </Card>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 border rounded-xl bg-muted/20">
-                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted mb-4">
-                  <FileText className="w-8 h-8 text-muted-foreground" />
-                </div>
-                <h3 className="text-lg font-medium">No downloads available yet</h3>
-                <p className="text-muted-foreground mt-2">Check back soon for new guides and tools.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
+          ) : (
+            <p className="text-base text-muted-foreground">{downloads.empty}</p>
+          )}
+        </SectionRow>
+      </div>
     </div>
   )
 }
