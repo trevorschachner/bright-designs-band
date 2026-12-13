@@ -36,7 +36,7 @@ All deployments require the following environment variables. See `.env.example` 
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `NODE_VERSION` | Node.js version for builds | `18` |
+| `NODE_VERSION` | Node.js version for builds | `24` |
 | `NEXT_PUBLIC_SITE_URL` | Full URL of the deployment | `https://brightdesigns.band` |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | `https://xxx.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key | From Supabase dashboard |
@@ -81,7 +81,7 @@ Netlify should auto-detect Next.js settings. Verify:
 2. Click **"Add a variable"** for each required variable:
 
 ```
-NODE_VERSION=18
+NODE_VERSION=24
 NEXT_PUBLIC_SITE_URL=https://brightdesigns.band
 NEXT_PUBLIC_SUPABASE_URL=<your-supabase-url>
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-supabase-key>
@@ -187,7 +187,7 @@ Create webhook URLs for manual or programmatic deploys:
 2. Common issues:
    - Missing environment variables
    - TypeScript errors (currently ignored via `next.config.mjs`)
-   - Node version mismatch (set `NODE_VERSION=18`)
+   - Node version mismatch (set `NODE_VERSION=24`, matching `.nvmrc`)
 
 ### Secrets Scanning Errors
 
