@@ -54,6 +54,6 @@ export const aboutContent: AboutContent = {
   },
   schools: {
     heading: 'Bands we work with',
-    intro: 'We write for over 25 schools a year.',
+    intro: 'Become a part of our exclusive programs.',
   },
 };
