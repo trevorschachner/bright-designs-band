@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@/lib/services/shows', () => ({ getCollectionCounts: vi.fn() }))
 
-import { collections, collectionsForShow, getCollectionBySlug, matchesFilter, MIN_COLLECTION_SHOWS } from '@/lib/collections'
+import { collections, collectionsForShow, collectionsUsingTag, collectionTagNames, getCollectionBySlug, matchesFilter, MIN_COLLECTION_SHOWS } from '@/lib/collections'
+import themeTags from '../../scripts/seo/theme-tags.json'
+import { TAGS as OWNER_ANSWER_TAGS } from '../../scripts/seo/apply-owner-answers'
 import { getPublishedCollection, publishedCollections, publishedCollectionsForShow } from '@/lib/services/collections'
 import { getCollectionCounts } from '@/lib/services/shows'
 
@@ -42,5 +44,30 @@ describe('collections config', () => {
     const f = { tags: ['Theme: Space', 'Small Band'] }
     expect(matchesFilter({ ...base, year: 1, tagNames: ['Theme: Space'] }, f)).toBe(false)
     expect(matchesFilter({ ...base, year: 1, tagNames: ['Theme: Space', 'Small Band'] }, f)).toBe(true)
+  })
+  it('collectionTagNames lists each tag a collection filters on, once', () => {
+    const names = collectionTagNames()
+    expect(names).toEqual(expect.arrayContaining(['Small Band', 'Indoor Winds', 'Theme: Space', 'Theme: Story']))
+    expect(new Set(names).size).toBe(names.length)
+  })
+  it('collectionsUsingTag matches the exact tag name only', () => {
+    expect(collectionsUsingTag('Small Band').map((c) => c.slug)).toEqual(['small-band-marching-band-shows'])
+    expect(collectionsUsingTag('Small Bands')).toEqual([])
+    expect(collectionsUsingTag('small band')).toEqual([])
+  })
+})
+
+/**
+ * Tripwire (#130). There is no seed or fixture tag list: production tags were
+ * created by the scripts in scripts/seo. theme-tags.json creates the theme
+ * tags; apply-owner-answers.ts links shows to tags that must already exist
+ * (it throws on an unknown name). A collection that filters on a name neither
+ * one knows matches no shows, so its page 404s and leaves the sitemap.
+ */
+describe('collection tag names', () => {
+  it('every tag a collection filters on is one the tag scripts create or require', () => {
+    const known = new Set([...themeTags.themes, ...Object.values(OWNER_ANSWER_TAGS).flat()])
+    const unknown = collectionTagNames().filter((name) => !known.has(name))
+    expect(unknown).toEqual([])
   })
 })
