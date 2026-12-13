@@ -29,7 +29,7 @@ const teamLines = team.map((member) => `- ${member.name}: ${member.role.replace(
 
 export const llmsHeader = (siteUrl: string) => `# ${brand.name}
 
-> ${brand.category} for competitive high school marching bands. ${brand.oneLine} Based in ${brand.location}, working with bands across the United States.
+> ${brand.oneLine} Based in ${brand.location}, working with bands across the United States.
 
 ${brand.long.join('\n\n')}
 
