@@ -68,7 +68,9 @@ export const arrangements = pgTable('arrangements', {
   // (lib/actions/files.ts), read by getPerusalScore (lib/services/perusal-scores.ts).
   // drizzle/migrations/2026-11-26_arrangements_perusal_score.sql.
   perusalScoreFileId: integer('perusal_score_file_id').references((): AnyPgColumn => files.id, { onDelete: 'set null' }),
-  // Set in the part form; the catalog's Featured sort reads it (#83).
+  // Set in the part form (ArrangementForm). Read by the /arrangements default
+  // order, which lists featured parts first (ARRANGEMENTS_DEFAULT_ORDER in
+  // lib/services/arrangements.ts, #131), and by the admin part editor.
   // drizzle/migrations/2026-11-01_search_foundation.sql.
   featured: boolean('featured').default(false).notNull(),
   // Marked "legacy" but universally required: every consumer treats title as

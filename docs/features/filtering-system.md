@@ -24,6 +24,10 @@ The filtering system provides dynamic, database-driven filtering and sorting cap
 - Sort by any filterable field
 - Ascending/descending direction control
 - Default sorting with fallbacks
+- Blanks sort last in either direction (`nulls last`)
+- Every paged order ends in the table's primary key, so `LIMIT/OFFSET` pages
+  never repeat or skip a row. `buildTableQuery` appends it to a chosen sort;
+  a `defaultOrderBy` must end in it itself (#129)
 
 ### 🔗 **URL State Management**
 - Filter state persisted in URL parameters
