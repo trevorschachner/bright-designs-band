@@ -3,7 +3,7 @@ import { createInsertSchema } from 'drizzle-zod';
 import { shows, showDifficultyEnum } from '@/lib/database/schema';
 import { ENSEMBLE_SIZES, SHOW_INCLUDES } from './enums';
 import { concurrencyStamp, rowId } from './concurrency';
-import { SLUG_MESSAGE, SLUG_PATTERN } from '@/lib/slug'
+import { SLUG_MESSAGE, SLUG_PATTERN, isNumericSlug } from '@/lib/slug'
 
 /**
  * Payload accepted by `createShow`.
@@ -119,7 +119,12 @@ const UPDATABLE = {
 export const updateShowSchema = showInsertSchema
   .pick(UPDATABLE)
   .extend({
-    slug: z.string().regex(SLUG_PATTERN, SLUG_MESSAGE),
+    // proxy.ts reads /shows/<digits> as a legacy show id, so a show whose
+    // slug is all digits would be unreachable at its own URL.
+    slug: z
+      .string()
+      .regex(SLUG_PATTERN, SLUG_MESSAGE)
+      .refine(slug => !isNumericSlug(slug), 'Slug needs at least one letter (all-digit URLs are read as show ids)'),
     /**
      * The admin editor's difficulty select has an empty "Select difficulty..."
      * option and sends `''` when nothing is chosen. `''` is not a value of the
