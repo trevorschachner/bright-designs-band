@@ -64,7 +64,8 @@ function SectionHead({ id, heading, intro }: { id: string; heading: string; intr
 
 /** Headshot, or an initials tile when the member has no photo yet. */
 function Portrait({ member }: { member: TeamMember }) {
-  const shape = "relative aspect-[4/5] w-full overflow-hidden rounded-[20px]"
+  // Square, like the photos themselves, so nothing is cropped.
+  const shape = "relative aspect-square w-full overflow-hidden rounded-[20px]"
   if (member.headshot) {
     return (
       <div className={`${shape} bg-brand-midnight-raised`}>

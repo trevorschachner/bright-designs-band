@@ -10,7 +10,10 @@
 export type TeamMember = {
   name: string;
   role: string;
-  /** Under /public. Absent: the card shows initials until a headshot exists. */
+  /**
+   * Under /public/team. Each is the person's Google Workspace profile photo
+   * (square, on the sky background). Absent: the card shows initials.
+   */
   headshot?: string;
   /** Brand color for the card accent. */
   accent: 'electric' | 'sky' | 'turf' | 'midnight';
@@ -24,7 +27,7 @@ export const team: TeamMember[] = [
   {
     name: 'Trevor Schachner',
     role: 'Co-Founder & CEO · Arranger, Visual Designer, Educator',
-    headshot: '/trevor-schachner-headshot.jpeg',
+    headshot: '/team/trevor-schachner.jpg',
     accent: 'electric',
     tagline: 'Four summers on mellophone with Carolina Crown.',
     bio: [
@@ -36,7 +39,7 @@ export const team: TeamMember[] = [
   {
     name: 'Brighton Barrineau',
     role: 'Co-Founder · Music + Visual Designer, Educator',
-    headshot: '/brighton-barrineau-headshot.jpg',
+    headshot: '/team/brighton-barrineau.jpg',
     accent: 'sky',
     tagline: 'Marched Spirit of Atlanta, the Troopers and the Cadets.',
     bio: [
@@ -48,7 +51,7 @@ export const team: TeamMember[] = [
   {
     name: 'Ryan Wilhite',
     role: 'Co-Founder · Program Coordinator, Visual Choreographer',
-    headshot: '/ryan-wilhite-headshot.jpg',
+    headshot: '/team/ryan-wilhite.jpg',
     accent: 'turf',
     tagline: 'Assistant Visual Caption Head, Spirit of Atlanta.',
     bio: [
@@ -60,6 +63,7 @@ export const team: TeamMember[] = [
   {
     name: 'Mark Shelton',
     role: 'Business Development · Drill Writer',
+    headshot: '/team/mark-shelton.jpg',
     accent: 'midnight',
     tagline: 'Marched Madison Scouts, the Cadets and Carolina Crown.',
     bio: [
