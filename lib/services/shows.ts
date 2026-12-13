@@ -276,7 +276,8 @@ async function fetchFeaturedShows(): Promise<FeaturedShow[]> {
   const rows = await db.query.shows.findMany({
     columns: SUMMARY_COLUMNS,
     where: eq(shows.featured, true),
-    orderBy: [desc(shows.popularity), desc(shows.createdAt)],
+    // Ends in id so ties at the six-row cap always fall the same way.
+    orderBy: [desc(shows.popularity), desc(shows.createdAt), desc(shows.id)],
     limit: 6,
     with: {
       ...relations,
@@ -340,8 +341,11 @@ function collectionWhere(filter: ShowFilter): SQL | undefined {
   return conditions.length > 0 ? and(...conditions) : undefined;
 }
 
-/** A collection's order: newest year first, then newest added. */
-const COLLECTION_ORDER = () => [sql`${shows.year} desc nulls last`, desc(shows.createdAt)];
+/**
+ * A collection's order: newest year first, then newest added, then id so the
+ * 60-row cap and the index's three covers cut at the same rows every time.
+ */
+const COLLECTION_ORDER = () => [sql`${shows.year} desc nulls last`, desc(shows.createdAt), desc(shows.id)];
 
 async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & ShowCardExtras)[]> {
   const rows = await db.query.shows.findMany({

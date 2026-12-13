@@ -10,12 +10,17 @@ import { z } from 'zod'
  * an insert or update.
  */
 
-/** Optional free text: trimmed, and blank becomes null so the column is not ''. */
+/**
+ * Optional free text: trimmed, and blank becomes null so the column is not ''.
+ *
+ * The length message is zod v3's default wording, kept verbatim when the
+ * project moved to v4: PiecesManager shows it to the admin as typed.
+ */
 const optionalText = (max: number) =>
   z
     .string()
     .trim()
-    .max(max)
+    .max(max, `String must contain at most ${max} character(s)`)
     .nullable()
     .optional()
     .transform(value => (value ? value : null))
@@ -35,7 +40,7 @@ const usdAmount = z
     if (text === '') return null
     if (!/^-?\d{1,8}(\.\d{1,2})?$/.test(text)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Copyright amount must be a dollar amount with at most 2 decimals',
       })
       return z.NEVER

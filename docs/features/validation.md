@@ -41,11 +41,29 @@ avoid float precision loss, so a generated schema accepts only strings for
 `z.number()`. `showSchema` accepts both and normalises to the string form. A
 naive generation would have silently 400'd every request setting a price.
 
-**`drizzle-zod` is pinned to 0.7.1.** Versions 0.8+ are built against zod v4;
-this project uses the v3 API throughout. Mixing them puts two zod versions in
-one file and breaks across the boundary — v4 renames `error.errors` to
-`error.issues`, among other changes. Moving to `drizzle-zod` 0.8+ means
-migrating the whole project to zod v4.
+**zod v4 renamed and reworded things.** The project moved from zod v3 to v4
+(with `drizzle-zod` 0.8 and `@hookform/resolvers` 5) on 2026-12-12 (#47), to
+clear a zod advisory fixed only in ≥ 4.6.6. Keep to the v4 API:
+
+- Read `error.issues`; `error.errors` no longer exists. Use
+  `z.flattenError(error)`, not the deprecated `error.flatten()`.
+- Customise messages with `error`, not `message`, `errorMap`,
+  `required_error` or `invalid_type_error`. A message only for a missing value
+  is `error: (issue) => (issue.input === undefined ? '…' : undefined)`;
+  returning `undefined` falls back to the default.
+- zod's **default** messages changed wording (`Required` is now
+  `Invalid input: expected string, received undefined`, and so on). Where an
+  admin or visitor can actually see one, the old wording is written out
+  explicitly and pinned by a test (`lib/validation/pieces.ts`,
+  `lib/validation/files.ts`). Give any new user-facing rule its own message
+  rather than relying on the default.
+- `z.iso.datetime()` requires seconds and a colon in the offset, which v3 did
+  not (`lib/validation/concurrency.ts`).
+- `.strict()` is now a `z.never()` catchall, not an `unknownKeys` flag;
+  `guarded()` in `lib/actions/_guarded.ts` checks for that.
+- `@hookform/resolvers` below 5 detects a `ZodError` by its `.errors` array, so
+  with zod v4 every client form would throw instead of showing field errors.
+  `components/forms/__tests__` fail if that regresses.
 
 ## Trimming
 

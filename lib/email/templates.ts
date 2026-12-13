@@ -67,6 +67,7 @@ const SERVICE_LABELS: Record<string, string> = {
   'percussion': 'Percussion Writing/Right-Sizing',
   'solos': 'Solo Adjustments',
   'visual-technique-guide': 'Visual Technique Guide Request',
+  'guide': 'Guide Request',
 };
 
 const REFERRAL_LABELS: Record<string, string> = {

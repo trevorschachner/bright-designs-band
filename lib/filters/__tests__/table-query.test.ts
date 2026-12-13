@@ -63,7 +63,8 @@ describe('composition', () => {
       }
     )
     expect(plan.where).toBeDefined()
-    expect(plan.orderBy).toHaveLength(1)
+    // The chosen sort, then the primary-key tiebreaker.
+    expect(plan.orderBy).toHaveLength(2)
   })
 
   it('sorts blanks last in both directions', () => {
@@ -99,5 +100,48 @@ describe('composition', () => {
       sortExpressions: { duration: seconds },
     })
     expect(render(plan.orderBy[0])).toBe('seconds_of("shows"."duration") desc nulls last')
+  })
+})
+
+describe('unique tiebreaker (#129)', () => {
+  // Postgres keeps no stable order among ties between LIMIT/OFFSET queries, so
+  // a sort with ties ("Most popular", where most shows are 0) could repeat an
+  // item on page 2 and skip another. Ending every chosen sort in the primary
+  // key makes each page a fixed slice.
+  const render = (o: unknown) => new PgDialect().sqlToQuery(o as SQL).sql
+
+  it.each([
+    ['shows', 'popularity', 'desc', shows],
+    ['shows', 'duration', 'asc', shows],
+    ['shows', 'title', 'asc', shows],
+    ['arrangements', 'title', 'desc', arrangements],
+    ['arrangements', 'durationSeconds', 'asc', arrangements],
+  ] as const)('ends a chosen %s sort on %s %s in the primary key', (name, field, direction, table) => {
+    const plan = buildTableQuery(table, state([], [{ field, direction }]))
+    expect(render(plan.orderBy.at(-1))).toBe(`"${name}"."id" asc`)
+  })
+
+  it('ends a multi-column sort in the primary key once, after every chosen column', () => {
+    const plan = buildTableQuery(
+      shows,
+      state([], [{ field: 'year', direction: 'desc' }, { field: 'popularity', direction: 'desc' }])
+    )
+    expect(plan.orderBy.map(render)).toEqual([
+      '"shows"."year" desc nulls last',
+      '"shows"."popularity" desc nulls last',
+      '"shows"."id" asc',
+    ])
+  })
+
+  it('adds no second key when the sort already ends in the primary key', () => {
+    const plan = buildTableQuery(shows, state([], [{ field: 'id', direction: 'desc' }]))
+    expect(plan.orderBy.map(render)).toEqual(['"shows"."id" desc nulls last'])
+  })
+
+  it('uses a sort expression and still ends in the primary key', () => {
+    const plan = buildTableQuery(shows, state([], [{ field: 'duration', direction: 'asc' }]), {
+      sortExpressions: { duration: sql`seconds_of(${shows.duration})` },
+    })
+    expect(plan.orderBy.map(render)).toEqual(['seconds_of("shows"."duration") asc nulls last', '"shows"."id" asc'])
   })
 })

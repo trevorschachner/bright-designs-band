@@ -2,6 +2,9 @@
   "name": "bright-designs-band",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -25,7 +28,7 @@
     "seo:indexnow": "tsx scripts/seo/indexnow.ts"
   },
   "dependencies": {
-    "@hookform/resolvers": "^3.9.0",
+    "@hookform/resolvers": "^5.9.2",
     "@radix-ui/react-accordion": "^1.2.1",
     "@radix-ui/react-alert-dialog": "^1.1.2",
     "@radix-ui/react-aspect-ratio": "^1.1.0",
@@ -47,13 +50,13 @@
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "drizzle-orm": "^0.44.5",
-    "drizzle-zod": "0.7.1",
+    "drizzle-orm": "^0.45.4",
+    "drizzle-zod": "^0.8.3",
     "embla-carousel-react": "^8.3.0",
     "input-otp": "^1.2.4",
     "lucide-react": "^0.445.0",
     "next": "^16.4.6",
-    "nodemailer": "^7.0.11",
+    "nodemailer": "^10.6.6",
     "postgres": "^3.4.7",
     "posthog-js": "^1.302.2",
     "posthog-node": "^5.17.2",
@@ -62,7 +65,7 @@
     "react-hook-form": "^7.53.0",
     "tailwind-merge": "^3.4.0",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.23.8"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
@@ -83,7 +86,7 @@
     "@vitest/coverage-v8": "^2.1.8",
     "autoprefixer": "^10.4.21",
     "dotenv": "^17.2.1",
-    "drizzle-kit": "^0.31.4",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^9.32.0",
     "eslint-config-next": "^16.4.6",
     "jsdom": "^26.1.0",
