@@ -11,6 +11,7 @@ let rateLimitResult = { allowed: true, remaining: 4, retryAfterSeconds: 120 }
 const verifyCalls: { token: string; ip?: string }[] = []
 const consumeCalls: string[] = []
 const inserted: Record<string, unknown>[] = []
+let insertFails = false
 const sent: { to: string | string[]; subject: string; html: string; text?: string }[] = []
 
 vi.mock('@/lib/turnstile', () => ({
@@ -43,11 +44,13 @@ vi.mock('@/lib/database', () => ({
     insert: () => ({
       values: (row: Record<string, unknown>) => ({
         returning: async () => {
+          if (insertFails) throw new Error('db down')
           inserted.push(row)
           return [{ id: inserted.length }]
         },
       }),
     }),
+    update: () => ({ set: () => ({ where: async () => {} }) }),
   },
 }))
 
@@ -78,6 +81,7 @@ const post = async (body: unknown, headers: Record<string, string> = {}) => {
 
 beforeEach(() => {
   turnstileResult = true
+  insertFails = false
   rateLimitResult = { allowed: true, remaining: 4, retryAfterSeconds: 120 }
   verifyCalls.length = 0
   consumeCalls.length = 0
@@ -201,7 +205,9 @@ describe('POST /api/contact', () => {
     expect(confirmation.text).not.toContain('Claim your prize')
   })
 
+  // A 500 now needs both the row and the admin email to be lost (#124, #128).
   it('never returns the internal error message', async () => {
+    insertFails = true
     const service = await import('@/lib/email/service')
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     vi.spyOn(service, 'sendEmail').mockResolvedValueOnce({ success: false, error: 'SMTP secret detail' })
