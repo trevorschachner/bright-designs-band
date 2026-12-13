@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { Card } from '@/components/ui/card'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import {
   Accordion,
@@ -10,51 +9,57 @@ import {
 import Link from 'next/link'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { createFAQSchema } from '@/lib/seo/structured-data'
-import { FAQ_SECTIONS, FAQS } from '@/lib/content/faqs'
+import { FAQ_PAGE as copy, FAQ_SECTIONS, FAQS } from '@/lib/content/faqs'
+import PageHero from '@/components/layout/page-hero'
+import { SectionRow, WRAP } from '@/components/layout/section-head'
 
 export const metadata: Metadata = buildMetadata({ title: "Marching Band Design FAQs - Common Questions Answered | Bright Designs", description: "Answers to the most common questions about custom marching band show design, arrangements, timelines, pricing, and working with Bright Designs.", path: '/faqs' })
 
+// Copy lives in lib/content/faqs.ts.
 // Built from the same array the page renders, so the schema never drifts from the copy.
 const faqSchema = createFAQSchema(FAQS)
 
+const sectionId = (category: string) => `faq-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+
 export default function FaqsPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-white text-brand-midnight">
       <JsonLd data={faqSchema} />
-      <div className="container mx-auto py-20 max-w-3xl px-4">
-        <h1 className="text-4xl font-heading font-bold text-center mb-4 text-foreground">
-          Frequently asked questions
-        </h1>
-        <p className="text-lg text-center mb-12 text-muted-foreground">
-          Common questions from directors. Don&apos;t see yours?{' '}
-          <Link href="/contact" className="text-foreground underline underline-offset-4 hover:text-brand-midnight">
-            Ask us directly.
-          </Link>
-        </p>
+      <PageHero
+        title={copy.headline}
+        subtitle={
+          <>
+            {copy.body}{' '}
+            <Link
+              href={copy.ask.href}
+              className="rounded-sm font-medium text-brand-midnight underline underline-offset-[3px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              {copy.ask.label}
+            </Link>
+          </>
+        }
+      />
 
-        <div className="space-y-10">
-          {FAQ_SECTIONS.map((section) => (
-            <div key={section.category}>
-              <h2 className="text-lg font-heading font-semibold text-foreground mb-3 px-1">
-                {section.category}
-              </h2>
-              <Card className="overflow-hidden p-6">
+      <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
+        {FAQ_SECTIONS.map((section) => {
+          const id = sectionId(section.category)
+          return (
+            <SectionRow key={section.category} id={id} heading={section.category}>
               <Accordion type="multiple" className="divide-y divide-border">
                 {section.items.map((item, i) => (
-                  <AccordionItem key={i} value={`${section.category}-${i}`} className="border-none px-5">
-                    <AccordionTrigger className="text-left font-medium text-base py-4 hover:no-underline">
+                  <AccordionItem key={i} value={`${section.category}-${i}`} className="border-none">
+                    <AccordionTrigger className="gap-4 py-4 text-left font-heading text-[17px] font-semibold hover:no-underline">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="text-muted-foreground leading-relaxed pb-4">
+                    <AccordionContent className="max-w-[68ch] pb-5 text-base leading-relaxed text-muted-foreground">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
-              </Card>
-            </div>
-          ))}
-        </div>
+            </SectionRow>
+          )
+        })}
       </div>
     </div>
   )

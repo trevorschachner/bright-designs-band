@@ -138,7 +138,8 @@ describe('Email Templates', () => {
         expect(result.html).not.toContain(payload);
         expect(result.text).not.toContain(payload);
       }
-      expect(result.text).toContain('24 hours');
+      expect(result.text).toContain('One of us replies by email.');
+      expect(result.text).not.toContain('24 hours');
       expect(result.html).toContain('Drill Design');
     });
 

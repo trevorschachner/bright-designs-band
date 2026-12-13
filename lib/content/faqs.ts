@@ -108,3 +108,13 @@ export const FAQ_SECTIONS: FaqSection[] = [
 
 /** Every FAQ in page order, for the FAQPage schema and llms-full.txt. */
 export const FAQS: Faq[] = FAQ_SECTIONS.flatMap((section) => section.items)
+
+/**
+ * The heading and lead of the /faqs page. `body` is followed by the link
+ * `ask`. The page ends with the site-wide call to action.
+ */
+export const FAQ_PAGE = {
+  headline: 'Frequently asked questions',
+  body: 'Common questions from directors. Don’t see yours?',
+  ask: { label: 'Ask us directly.', href: '/contact' },
+} as const

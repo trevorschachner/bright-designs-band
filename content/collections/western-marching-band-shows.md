@@ -18,7 +18,7 @@ The audience wants the Morricone whistle and gets it, but the shows that score a
 
 Buying a western show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. El Dorado and The Ecstasy of Gold appear in two shows, so a band can build a new western out of parts we have already written. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. El Dorado and The Ecstasy of Gold appear in two shows, so a band can build a new western out of parts we have already written. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
 
 ---faq---
 Q: Which western show suits a small band?
@@ -31,4 +31,4 @@ Q: Do these shows need props?
 A: No. The original performances used a few set pieces, but the music and drill do not depend on them.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

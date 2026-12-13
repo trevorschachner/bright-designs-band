@@ -1,9 +1,12 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { ChevronRight, Check, Layers, Users, Star, Music, Award, Quote, Trophy, Clock } from 'lucide-react'
+import { ChevronRight, Layers, Users, Star, Music, Award, Quote, Trophy, Clock } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import PageHero from '@/components/layout/page-hero'
+import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { WRAP } from '@/components/layout/section-head'
+import { articleContent as labels, caseStudiesContent } from '@/lib/content/blog'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import { createArticleSchema, createBreadcrumbSchema } from '@/lib/seo/structured-data'
@@ -33,7 +36,7 @@ export function generateStaticParams() {
 // Content per school
 function TravelersRestContent() {
   return (
-    <div className="prose prose-lg max-w-none">
+    <div className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-brand-midnight">
       <div className="flex flex-wrap gap-4 mb-8 not-prose">
         <Badge variant="secondary" className="text-sm">Travelers Rest, SC</Badge>
         <Badge className="text-sm">Program Coordination</Badge>
@@ -57,13 +60,13 @@ function TravelersRestContent() {
           &quot;We needed a change. We needed a design team that understood where we were and, more importantly, where
           we wanted to go. Bright Designs didn&apos;t just write us a show; they built us a ladder.&quot;
         </blockquote>
-        <figcaption className="font-bold text-brand-midnight">– Ryan Wilhite, Former Director of Bands</figcaption>
+        <figcaption className="font-bold text-brand-midnight">– Harrison Thornton, Travelers Rest High School</figcaption>
       </figure>
 
       <h2>The Strategy: &quot;Maximize GE&quot;</h2>
       <p>
-        To move up from 14th, the show itself had to change. As <strong>Program Coordinators</strong> and <strong>Music Designers</strong>, Bright
-        Designs partnered with TR&apos;s staff to implement a comprehensive strategy.
+        To move up from 14th, the show itself had to change. We coordinated the program and wrote the music,
+        working with TR&apos;s staff.
       </p>
 
       <h3>1. Program Coordination: The Vision</h3>
@@ -110,7 +113,7 @@ function TravelersRestContent() {
 
 function DormanContent() {
   return (
-    <div className="prose prose-lg max-w-none">
+    <div className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-brand-midnight">
       <div className="flex flex-wrap gap-4 mb-8 not-prose">
         <Badge variant="secondary" className="text-sm">Roebuck, SC</Badge>
         <Badge className="text-sm">Program Coordination</Badge>
@@ -130,8 +133,8 @@ function DormanContent() {
 
       <h2>The Solution: Layered Design</h2>
       <p>
-        For Dorman, Bright Designs served as <strong>Program Coordinators</strong> and <strong>Music Designers</strong>,
-        implementing a philosophy of &quot;Clarity through Layering.&quot;
+        For Dorman, we coordinate the program and write the music. The idea behind both is clarity through
+        layering.
       </p>
 
       <div className="grid md:grid-cols-2 gap-8 my-12 not-prose">
@@ -174,7 +177,7 @@ function DormanContent() {
 
 function AlpharettaContent() {
   return (
-    <div className="prose prose-lg max-w-none">
+    <div className="prose prose-lg max-w-none prose-headings:font-heading prose-headings:text-brand-midnight">
       <div className="flex flex-wrap gap-4 mb-8 not-prose">
         <Badge variant="secondary" className="text-sm">Alpharetta, GA</Badge>
         <Badge className="text-sm bg-brand-midnight text-white">Program Coordination</Badge>
@@ -184,7 +187,7 @@ function AlpharettaContent() {
       <h2>The Competitive Landscape</h2>
       <p>
         Alpharetta High School competes in the Atlanta metro area—one of the most competitive marching band regions in
-        the country. To stand out against national-caliber programs, &quot;clean&quot; isn&apos;t enough. You need to
+        the country. To stand out against the programs there, &quot;clean&quot; isn&apos;t enough. You need to
         be <strong>artistically sophisticated</strong>.
       </p>
       <p>
@@ -192,10 +195,9 @@ function AlpharettaContent() {
         cohesive, intellectual, and emotional product that appealed to BOA (Bands of America) adjudication sheets.
       </p>
 
-      <h2>The Solution: Custom Tailoring</h2>
+      <h2>The Solution: Custom Music</h2>
       <p>
-        As <strong>Program Coordinators</strong> and <strong>Music Designers</strong>, Bright Designs delivered a
-        fully custom package written around the band&apos;s specific strengths.
+        We coordinated the program and wrote custom music around the band&apos;s strengths.
       </p>
 
       <div className="my-10 space-y-6 not-prose">
@@ -274,62 +276,52 @@ export default async function CaseStudyPage({ params }: Props) {
       <JsonLd data={breadcrumbSchema} />
 
       {/* Header */}
-      <header className="plus-section pb-8 sm:pb-12 rounded-b-3xl">
-        <div className="plus-container">
-          {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground mb-8 flex-wrap">
-            <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/blog/case-studies" className="hover:text-foreground transition-colors">Success Stories</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-foreground font-medium">{study.school}</span>
-          </nav>
-
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[study.category]}`}>
-              {CATEGORY_LABELS[study.category]}
-            </span>
-            <Badge variant="secondary" className="text-xs flex items-center gap-1">
-              <Trophy className="w-3 h-3 text-brand-electric" /> {study.badge}
-            </Badge>
-            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" /> {study.readingTime} min read
-            </span>
-            <time className="text-sm text-muted-foreground" dateTime={study.datePublished}>
-              {formatDate(study.datePublished)}
-            </time>
-          </div>
-
-          <h1 className="plus-h1 mb-4 max-w-3xl">{study.school}</h1>
-          <p className="plus-body-lg max-w-xl">{study.excerpt}</p>
-        </div>
-      </header>
+      <PageHero
+        size="title"
+        title={study.school}
+        subtitle={study.excerpt}
+        above={
+          <>
+            <Breadcrumbs
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Blog', href: '/blog' },
+                { label: caseStudiesContent.hero.headline, href: '/blog/case-studies' },
+                { label: study.school },
+              ]}
+            />
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[study.category]}`}>
+                {CATEGORY_LABELS[study.category]}
+              </span>
+              <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                <Trophy className="w-3 h-3 text-brand-electric" aria-hidden="true" /> {study.badge}
+              </Badge>
+              <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {labels.minutes.replace('{n}', String(study.readingTime))}
+              </span>
+              <time className="text-sm text-muted-foreground" dateTime={study.datePublished}>
+                {formatDate(study.datePublished)}
+              </time>
+            </div>
+          </>
+        }
+      />
 
       {/* Article body */}
-      <article className="py-12 sm:py-16">
-        <div className="plus-container">
-          <div className="mx-auto max-w-3xl">
+      <article className="pb-[88px] md:pb-[120px]">
+        <div className={WRAP}>
+          <div className="max-w-3xl border-t border-border pt-10">
             {/* Content */}
             <ContentComponent />
-
-            {/* CTA */}
-            <div className="mt-16 text-center">
-              <h2 className="text-2xl font-bold mb-2 font-heading">Tell us about your band</h2>
-              <p className="text-muted-foreground mb-6">We&apos;ll talk through what your students need from this season&apos;s show.</p>
-              <Button size="lg" asChild>
-                <Link href="/contact">Contact us</Link>
-              </Button>
-            </div>
 
             {/* Back links */}
             <div className="mt-12 pt-8 border-t flex items-center justify-between">
               <Link href="/blog/case-studies" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
-                <ChevronRight className="w-4 h-4 rotate-180" /> All Success Stories
+                <ChevronRight className="w-4 h-4 rotate-180" aria-hidden="true" /> {labels.allCaseStudies.label}
               </Link>
               <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
-                <ChevronRight className="w-4 h-4 rotate-180" /> Back to Blog
+                <ChevronRight className="w-4 h-4 rotate-180" aria-hidden="true" /> {labels.backToBlog.label}
               </Link>
             </div>
           </div>

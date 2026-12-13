@@ -16,7 +16,7 @@ Each show ships with the sound design files we used in the original performance:
 
 Buying and changing a show
 
-Buy the full show, build your own from the arrangements, or keep two parts and have us write the rest. We will rebalance any show on this page for your exact instrumentation before delivery. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+Buy the full show, or build your own from movements of several shows, with a new movement or two written if the show needs it. We will rebalance any show on this page for your exact instrumentation before delivery. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
 
 ---faq---
 Q: How small is small?
@@ -29,4 +29,4 @@ Q: Can a small band buy a show from another collection?
 A: Yes. We rewrite the balance for your instrumentation as part of the sale. Tell us your numbers and we will say honestly whether a show will work at your size.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

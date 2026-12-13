@@ -27,7 +27,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'how-to-choose-a-designer',
     title: 'How to Choose a Marching Band Show Designer',
     description:
-      'A comprehensive guide for band directors on selecting the right custom show designer — avoid ghosting, missed deadlines, and unplayable parts.',
+      'A guide for band directors on choosing a custom show designer: how to avoid ghosting, missed deadlines, and unplayable parts.',
     excerpt:
       'Choosing a design team is one of the biggest decisions you make for your competitive season. Here is what to look for, and what to avoid.',
     author: 'Bright Designs',
@@ -100,7 +100,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     badge: 'BOA Finalist',
     title: 'Alpharetta High School: Sophistication in Design',
     description:
-      'Custom wind and percussion arrangements tailored for Alpharetta High School\'s specific section strengths and BOA competition.',
+      'Custom wind and percussion arrangements written for Alpharetta High School\'s section strengths and BOA competition.',
     excerpt:
       'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country.',
     author: 'Bright Designs',

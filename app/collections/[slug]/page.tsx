@@ -10,7 +10,10 @@ import { createBreadcrumbSchema, createFAQSchema, createCollectionPageSchema } f
 import { ShowCard } from "@/components/features/shows/ShowCard";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import PageHero from "@/components/layout/page-hero";
+import { Breadcrumbs } from "@/components/layout/breadcrumbs";
+import { SectionRow, WRAP } from "@/components/layout/section-head";
+import { collectionPageContent as copy } from "@/lib/content/collections-pages";
 import { contactHref } from "@/lib/contact-link";
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
@@ -84,55 +87,35 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="bg-white text-brand-midnight">
       <JsonLd data={schemas} />
       {/* Hero: short, so the first row of shows starts on the first screen. */}
-      <section className="border-b border-border bg-background">
-        <div className="container mx-auto px-4 py-8 sm:py-12">
-          <div className="max-w-3xl">
-            <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground">
-              <ol className="flex flex-wrap items-center gap-1.5">
-                <li>
-                  <Link href="/shows" className="underline-offset-4 hover:underline hover:text-foreground">Shows</Link>
-                </li>
-                <li aria-hidden="true"><ChevronRight className="w-4 h-4" /></li>
-                <li>
-                  <Link href="/collections" className="underline-offset-4 hover:underline hover:text-foreground">Collections</Link>
-                </li>
-                <li aria-hidden="true"><ChevronRight className="w-4 h-4" /></li>
-                <li aria-current="page" className="font-medium text-foreground">{collection.h1}</li>
-              </ol>
-            </nav>
+      <PageHero
+        size="title"
+        title={collection.h1}
+        subtitle={lede}
+        above={
+          <Breadcrumbs
+            items={[
+              { label: "Shows", href: "/shows" },
+              { label: "Collections", href: "/collections" },
+              { label: collection.h1 },
+            ]}
+          />
+        }
+      >
+        <Button className="w-full sm:w-auto" asChild>
+          <Link href={contactHref(copy.ask.interest.replace("{collection}", collection.h1))}>{copy.ask.label}</Link>
+        </Button>
+        <Button variant="outline" className="w-full sm:w-auto" asChild>
+          <Link href={copy.allShows.href}>{copy.allShows.label}</Link>
+        </Button>
+      </PageHero>
 
-            {/* Specific H1 for SEO */}
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-heading font-bold tracking-tight mb-4 text-brand-midnight">
-              {collection.h1}
-            </h1>
-
-            <p className="text-base sm:text-lg text-muted-foreground mb-6 leading-relaxed">
-              {lede}
-            </p>
-
-            <p className="text-sm text-foreground/80 mb-6">
-              Every show here is for sale as-is, as arrangements for a build-your-own show, or as the start of a partial
-              custom show. Pricing is quoted per program.
-            </p>
-
-            <div className="flex flex-wrap gap-3">
-              <Button asChild>
-                <Link href={contactHref(`Collection: ${collection.h1}`)}>Ask about a show in this collection</Link>
-              </Button>
-              <Button variant="outline" asChild>
-                <Link href="/shows">See all shows</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Show List */}
-      <section className="py-8 sm:py-12 bg-background">
-        <div className="container mx-auto px-4">
+      <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
+        {/* Show list */}
+        <section aria-label={collection.h1} className="border-t border-border pb-12 pt-8 md:pb-16">
+          <p className="mb-8 max-w-[76ch] text-[15px] text-muted-foreground">{copy.buying}</p>
           {shows.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {shows.map((show) => (
@@ -140,70 +123,56 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 bg-muted/30 rounded-xl border border-border">
-              <h2 className="text-xl font-bold mb-2">No shows in this collection yet</h2>
-              <p className="text-muted-foreground mb-6">The full catalog has every show we have for sale.</p>
-              <Button asChild>
-                <Link href="/shows">See all shows</Link>
-              </Button>
+            <div>
+              <h2 className="font-heading text-xl font-bold">{copy.empty.heading}</h2>
+              <p className="mt-2 text-base text-muted-foreground">{copy.empty.body}</p>
             </div>
           )}
-        </div>
-      </section>
-
-      {rest.sections.length > 0 && (
-        <section className="py-12 border-t border-border bg-muted/10">
-          <div className="container mx-auto px-4 max-w-3xl">
-            <h2 className="text-2xl font-heading font-bold mb-4">About these shows</h2>
-            <ProgramNotes notes={rest} />
-          </div>
         </section>
-      )}
 
-      {faq.length > 0 && (
-        <section className="py-12 border-t border-border">
-          <div className="container mx-auto px-4 max-w-3xl">
-            <h2 className="text-2xl font-heading font-bold mb-6">Questions directors ask</h2>
-            {faq.map((item) => (
-              <div key={item.question} className="mb-6">
-                <h3 className="text-lg font-heading font-semibold mb-2">{item.question}</h3>
-                <p className="text-muted-foreground leading-relaxed">{item.answer}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+        {rest.sections.length > 0 && (
+          <SectionRow id="about-h" heading={copy.about.heading}>
+            <ProgramNotes notes={rest} className="max-w-[68ch]" />
+          </SectionRow>
+        )}
 
-      {(related.length > 0 || collection.relatedArticles.length > 0) && (
-        <section className="py-12 border-t border-border bg-muted/10">
-          <div className="container mx-auto px-4 max-w-3xl">
-            {related.length > 0 && (
-              <>
-                <h2 className="text-2xl font-heading font-bold mb-4">Related collections</h2>
-                <ul className="list-disc pl-6 mb-8 space-y-1">
-                  {related.map((c) => (
-                    <li key={c.slug}>
-                      <Link className="underline" href={`/collections/${c.slug}`}>{c.h1}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-            {collection.relatedArticles.length > 0 && (
-              <>
-                <h2 className="text-2xl font-heading font-bold mb-4">Read next</h2>
-                <ul className="list-disc pl-6 space-y-1">
-                  {collection.relatedArticles.map((a) => (
-                    <li key={a.href}>
-                      <Link className="underline" href={a.href}>{a.title}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-        </section>
-      )}
+        {faq.length > 0 && (
+          <SectionRow id="faq-h" heading={copy.faq.heading}>
+            <div className="max-w-[68ch] space-y-6">
+              {faq.map((item) => (
+                <div key={item.question}>
+                  <h3 className="font-heading text-lg font-semibold">{item.question}</h3>
+                  <p className="mt-2 leading-relaxed text-muted-foreground">{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          </SectionRow>
+        )}
+
+        {related.length > 0 && (
+          <SectionRow id="related-h" heading={copy.related.heading}>
+            <ul className="divide-y divide-border">
+              {related.map((c) => (
+                <li key={c.slug} className="py-3 first:pt-0 last:pb-0">
+                  <Link className="font-medium underline underline-offset-[3px]" href={`/collections/${c.slug}`}>{c.h1}</Link>
+                </li>
+              ))}
+            </ul>
+          </SectionRow>
+        )}
+
+        {collection.relatedArticles.length > 0 && (
+          <SectionRow id="read-next-h" heading={copy.readNext.heading}>
+            <ul className="divide-y divide-border">
+              {collection.relatedArticles.map((a) => (
+                <li key={a.href} className="py-3 first:pt-0 last:pb-0">
+                  <Link className="font-medium underline underline-offset-[3px]" href={a.href}>{a.title}</Link>
+                </li>
+              ))}
+            </ul>
+          </SectionRow>
+        )}
+      </div>
     </div>
   );
 }

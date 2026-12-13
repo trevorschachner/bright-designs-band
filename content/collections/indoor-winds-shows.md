@@ -35,4 +35,4 @@ Q: Can a fall show be cut down for indoor?
 A: Sometimes. A three-part fall show with a strong ballad can be trimmed to six minutes. We will tell you whether a specific show works before you buy it.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

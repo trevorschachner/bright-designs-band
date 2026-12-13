@@ -1,6 +1,6 @@
 # Bright Designs design system
 
-Dated 2026-12-01. The homepage is the reference: when a page and this file disagree, match the homepage and fix this file. Two tests enforce the checkable rules: `lib/__tests__/design-rules.test.ts` (banned classes) and `lib/__tests__/token-contrast.test.ts` (contrast of every pair below).
+Dated 2026-12-12. /services is the reference: when a page and this file disagree, match /services and fix this file. Two tests enforce the checkable rules: `lib/__tests__/design-rules.test.ts` (banned classes) and `lib/__tests__/token-contrast.test.ts` (contrast of every pair below).
 
 ## Mode
 
@@ -40,15 +40,17 @@ Rules:
 ## Type
 
 - Poppins only (`font-sans`, `font-heading`). Body is 16px/1.6 at weight 400.
-- Scale: 12 · 14 · 15 (card lead) · 16 · 18 · 20 · 24 · 30/36 (h2) · 36/60 (h1). Use `plus-h1…h4`, `plus-body-lg`, `plus-body-sm`, `plus-caption`.
+- Scale: 12 · 14 · 15 (card lead) · 16 · 17/18 (section intro) · 18/21 (hero lead) · 20 · 24. Headings use the constants in `components/layout`: `H1_DISPLAY` (44–96px), `H1_TITLE` (36–64px), `H2` (34–56px), `H3` (24–32px). The `plus-*` type classes remain for the pages not yet moved (legal, giveaway, admin).
 - Headings are 600–700 with `tracking-tight`, in Charcoal or Midnight.
 - Nothing under 12px. No tracked-caps eyebrows: labels and buttons are in sentence case.
 
 ## Space and layout
 
-- One container: `plus-container` (`max-w-7xl px-6 lg:px-8`). The catalog's full-width filter layout uses `container`.
-- Sections: `plus-section` (`py-24 sm:py-32`), or `py-16 sm:py-20` for a band such as the stats row.
-- Section heading block: centred, `mb-16`, with the subtitle at `max-w-2xl`.
+- One wrap: `WRAP` (`mx-auto max-w-[1240px] px-5 md:px-8`, in `components/layout/section-head`). The catalog's full-width filter layout uses `container`.
+- A page opens with `PageHero`: a left-aligned display `h1` in Midnight, a lead paragraph under it, optional buttons at the right. Long titles (articles, collections) use `size="title"`.
+- A section opens with `SectionHead`: the `h2` on the left, a short intro on the right, and a rule under it (`rule`) unless the content starts with its own. Sections are `pt-[88px] md:pt-32`.
+- Several short sections listed down a page (FAQ categories, blog lists, a collection's notes) use `SectionRow`: a rule, the heading on the left, the content on the right.
+- Copy lives in `lib/content/<page>.ts`; the page file is layout only. Every page ends with the site-wide `CTASection`, never its own contact block.
 - Midnight panels are inset with `mx-2 md:mx-4 rounded-3xl`.
 - Measure: prose `max-w-3xl`, and 16–18px text at 60–75ch.
 
@@ -63,7 +65,8 @@ Rules:
 
 - `Button` (`components/ui/button`): `default` = yellow fill, `outline`, `ghost`, `secondary` = Midnight, `link` = Charcoal text with a yellow underline. Don't restyle the default's colours.
 - `Card` (`components/ui/card`).
-- `PageHero` (`components/layout/page-hero`): every top-level page hero. The catalog keeps its compact `ShowCatalogHero` so the first row of shows starts on the first screen.
+- `PageHero` (`components/layout/page-hero`): every page's opening. The catalog keeps its compact `ShowCatalogHero` so the first row of shows starts on the first screen.
+- `SectionHead`, `SectionRow` (`components/layout/section-head`) and `Breadcrumbs` (`components/layout/breadcrumbs`).
 - `ShowCard` (`components/features/shows/ShowCard`): use `featured` on the homepage and the default in the catalog. `ShowListView` is the list view.
 - `CTASection` (closing band) and `Testimonials` (the Midnight voice panel).
 - Add to this list before adding a second version of anything here.

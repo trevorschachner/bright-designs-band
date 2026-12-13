@@ -14,7 +14,7 @@ In Living Color is grade 2 to 3 for a small band. Dot by Dot and Drawn to Life a
 
 Buying an art show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. The show graphics are included, which for an art show matters: the poster, the flag design direction and the colour palette come with the music. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. The show graphics are included, which for an art show matters: the poster, the flag design direction and the colour palette come with the music. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
 
 ---faq---
 Q: Do art shows need expensive props?
@@ -27,4 +27,4 @@ Q: Does the show come with a visual design?
 A: The show graphic and colour direction are included. Flag design, props and choreography are available on request.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

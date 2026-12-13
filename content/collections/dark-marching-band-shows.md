@@ -14,7 +14,7 @@ Dark does not have to mean difficult. Immortal is a grade 2 show. The Uninvited 
 
 Buying a dark show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. Licensing goes through Tresona and is paid by the school; some film and pop pieces take longer to clear than others, and we tell you that up front. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Licensing goes through Tresona and is paid by the school; some film and pop pieces take longer to clear than others, and we tell you that up front. Pricing is quoted per program.
 
 ---faq---
 Q: Which dark show is easiest?
@@ -24,7 +24,7 @@ Q: Are these shows appropriate for a high school audience?
 A: Yes. They are spooky rather than graphic, and all were performed by public high school bands at football games and contests.
 
 Q: Can we swap the ballad in a dark show?
-A: Yes. Build-your-own and partial custom cover that. Uninvited and Adagio in G Minor are both available on their own.
+A: Yes. Build your own show covers that: pick the movements you want and we make them one show, and we can write a new movement or two. Uninvited and Adagio in G Minor are both available on their own.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
