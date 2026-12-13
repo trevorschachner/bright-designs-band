@@ -32,7 +32,7 @@ jobs:
         with:
           # Matches NODE_VERSION in netlify.toml. Testing a version production
           # does not run buys nothing.
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       # Next's incremental build cache. Exact hit when neither the lockfile nor
@@ -85,7 +85,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - uses: actions/cache@v4
