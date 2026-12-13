@@ -127,3 +127,16 @@ describe('program notes, ensemble size and includes', () => {
     expect(result.success && result.data.programNotes).toBe('Notes');
   });
 });
+
+describe('slug on update', () => {
+  const base = { id: 1, updatedAt: '2026-10-09T00:00:00.000Z' };
+
+  it('rejects an all-digit slug (proxy.ts reads /shows/<digits> as a legacy id)', () => {
+    expect(updateShowSchema.safeParse({ ...base, slug: '1985' }).success).toBe(false);
+  });
+
+  it('accepts a slug that only contains digits alongside letters', () => {
+    expect(updateShowSchema.safeParse({ ...base, slug: 'show-1985' }).success).toBe(true);
+    expect(updateShowSchema.safeParse({ ...base, slug: '1985-revisited' }).success).toBe(true);
+  });
+});
