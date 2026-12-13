@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database'
 import { files, shows } from '@/lib/database/schema'
@@ -85,6 +85,10 @@ export type FileOwner = { showId: number } | { arrangementId: number }
 
 /**
  * Removes every file a show or part owns, before the owner itself is deleted.
+ * A show owns its show-level files only (`arrangement_id IS NULL`): part
+ * uploads carry the show id too, but they belong to the part, and a part can
+ * outlive the show (it may be on another show). deleteShow removes the files
+ * of the parts it deletes by calling this once per part.
  * One file at a time, each committed on its own, so a retry after a failure
  * resumes with the files left. (Rolling back rows whose objects were already
  * removed would leave rows a later delete could never confirm.) Stops at the
@@ -108,7 +112,11 @@ export async function removeOwnerFiles(
   const list = await db
     .select(REMOVABLE_FILE_COLUMNS)
     .from(files)
-    .where('showId' in owner ? eq(files.showId, owner.showId) : eq(files.arrangementId, owner.arrangementId))
+    .where(
+      'showId' in owner
+        ? and(eq(files.showId, owner.showId), isNull(files.arrangementId))
+        : eq(files.arrangementId, owner.arrangementId)
+    )
 
   const ownShowId = 'showId' in owner ? owner.showId : null
   const ownArrangementId = 'arrangementId' in owner ? owner.arrangementId : null
@@ -142,4 +150,42 @@ export async function removeOwnerFiles(
     if (file.arrangementId && file.arrangementId !== ownArrangementId) touchedArrangements.add(file.arrangementId)
   }
   return { removed, invalidateRemoved }
+}
+
+/**
+ * removeOwnerFiles for several owners in turn (deleteShow: the show, then
+ * each part deleted with it). On a failure, the owners finished before it
+ * are a public change too, so they are invalidated (owner and what their
+ * removal touched) before rethrowing; removeOwnerFiles already handled the
+ * owner that failed. On success, `invalidateRemoved` covers every owner's
+ * touched pages; the caller still invalidates the owners it deleted.
+ */
+export async function removeOwnersFiles(
+  db: Database,
+  owners: FileOwner[]
+): Promise<{ removed: number; invalidateRemoved: () => Promise<void> }> {
+  const done: { owner: FileOwner; removed: number; invalidateRemoved: () => Promise<void> }[] = []
+  for (const owner of owners) {
+    try {
+      done.push({ owner, ...(await removeOwnerFiles(db, owner)) })
+    } catch (error) {
+      try {
+        for (const finished of done) {
+          if (finished.removed === 0) continue
+          await invalidateFileOwner(finished.owner)
+          await finished.invalidateRemoved()
+        }
+      } catch (invalidationError) {
+        // Never mask the removal failure with an invalidation one.
+        console.error('Invalidation after a partial file removal failed:', invalidationError)
+      }
+      throw error
+    }
+  }
+  return {
+    removed: done.reduce((sum, d) => sum + d.removed, 0),
+    invalidateRemoved: async () => {
+      for (const finished of done) await finished.invalidateRemoved()
+    },
+  }
 }

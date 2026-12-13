@@ -1,10 +1,10 @@
 'use server'
 
-import { eq } from 'drizzle-orm'
-import type { Tx } from '@/lib/database'
-import { shows, slugRedirects } from '@/lib/database/schema'
-import { removeOwnerFiles } from '@/lib/services/file-removal'
-import { invalidateShow } from '@/lib/services/invalidate'
+import { and, asc, eq, inArray, isNotNull, ne } from 'drizzle-orm'
+import type { Database, Tx } from '@/lib/database'
+import { arrangements, files, showArrangements, shows, slugRedirects } from '@/lib/database/schema'
+import { removeOwnersFiles, type FileOwner } from '@/lib/services/file-removal'
+import { invalidateArrangement, invalidateShow } from '@/lib/services/invalidate'
 import { toIso } from '@/lib/services/cache'
 import { firstFreeSlug, showSlugBase } from '@/lib/slug'
 import {
@@ -16,7 +16,7 @@ import {
   type CreateShowInput,
   type UpdateShowActionInput,
 } from '@/lib/validation/shows'
-import { assertFresh, guarded, InvalidError, NotFoundError } from './_guarded'
+import { assertFresh, ConflictError, guarded, InvalidError, NotFoundError } from './_guarded'
 import { replaceTagLinks } from './_links'
 import type { ActionResult } from './result'
 
@@ -184,24 +184,90 @@ export async function updateShow(input: UpdateShowActionInput): Promise<ActionRe
 
 // ---------------------------------------------------------------------------
 
+type ShowPart = { id: number; slug: string }
+
+/**
+ * The show's parts, split by whether deleting the show deletes them: `sole`
+ * parts are on this show only; `shared` parts are also on another show and
+ * outlive it (since #51 a part can be on several shows).
+ */
+async function showParts(q: Database | Tx, showId: number): Promise<{ sole: ShowPart[]; shared: ShowPart[] }> {
+  const parts = await q
+    .select({ id: showArrangements.arrangementId, slug: arrangements.slug })
+    .from(showArrangements)
+    .innerJoin(arrangements, eq(arrangements.id, showArrangements.arrangementId))
+    .where(eq(showArrangements.showId, showId))
+    .orderBy(asc(showArrangements.orderIndex))
+  if (parts.length === 0) return { sole: [], shared: [] }
+  const elsewhere = await q
+    .select({ arrangementId: showArrangements.arrangementId })
+    .from(showArrangements)
+    .where(and(inArray(showArrangements.arrangementId, parts.map((p) => p.id)), ne(showArrangements.showId, showId)))
+  const sharedIds = new Set(elsewhere.map((row) => row.arrangementId))
+  const toPart = (p: { id: number; slug: string }) => ({ id: p.id, slug: p.slug })
+  return {
+    sole: parts.filter((p) => !sharedIds.has(p.id)).map(toPart),
+    shared: parts.filter((p) => sharedIds.has(p.id)).map(toPart),
+  }
+}
+
+const sameIds = (a: ShowPart[], b: ShowPart[]) =>
+  a.length === b.length && a.every((part) => b.some((other) => other.id === part.id))
+
+/**
+ * Deleting a show deletes the parts that are on it only, and keeps the parts
+ * shared with another show (and their files).
+ *
+ * 1. Files first (lib/services/file-removal.ts), one at a time, each committed
+ *    on its own, because a Storage object cannot be rolled back: the show's
+ *    show-level files, then every file of each sole part. A failure aborts
+ *    with the show and parts kept; what was removed is invalidated.
+ * 2. Then one transaction: lock the show, re-check the split (a part linked
+ *    to another show, or added, since step 1 is a `conflict`: retry), detach
+ *    the shared parts' files from the show (files.show_id cascades, and would
+ *    take their rows and strand their objects), delete the sole parts (their
+ *    tag, piece and show links cascade), delete the show (its tag links, part
+ *    links and slug redirects cascade).
+ * 3. Invalidate the show, every deleted part and every kept shared part.
+ */
 const runDeleteShow = guarded(
   'canManageShows',
   showIdSchema,
   async ({ id }, { db }) => {
     const [show] = await db.select({ id: shows.id, slug: shows.slug }).from(shows).where(eq(shows.id, id)).limit(1)
     if (!show) throw new NotFoundError('show')
+    const planned = await showParts(db, show.id)
 
-    // The show's files first (lib/services/file-removal.ts). A failure aborts
-    // with the show kept and what was already removed invalidated.
-    const { invalidateRemoved } = await removeOwnerFiles(db, { showId: show.id })
+    const owners: FileOwner[] = [{ showId: show.id }, ...planned.sole.map((part) => ({ arrangementId: part.id }))]
+    const { invalidateRemoved } = await removeOwnersFiles(db, owners)
 
-    // Tag links, part links and slug redirects go with it (FK cascades).
-    const [deleted] = await db.delete(shows).where(eq(shows.id, id)).returning({ id: shows.id, slug: shows.slug })
-    if (!deleted) throw new NotFoundError('show')
+    const { deleted, sole, shared } = await db.transaction(async (tx) => {
+      await lockShow(tx, id)
+      const current = await showParts(tx, id)
+      if (!sameIds(current.sole, planned.sole) || !sameIds(current.shared, planned.shared)) {
+        throw new ConflictError([{ path: 'id', message: "This show's parts changed. Try again." }])
+      }
+      if (current.shared.length > 0) {
+        await tx
+          .update(files)
+          .set({ showId: null })
+          .where(and(eq(files.showId, id), isNotNull(files.arrangementId)))
+      }
+      if (current.sole.length > 0) {
+        await tx.delete(arrangements).where(inArray(arrangements.id, current.sole.map((part) => part.id)))
+      }
+      const [deleted] = await tx.delete(shows).where(eq(shows.id, id)).returning({ id: shows.id, slug: shows.slug })
+      if (!deleted) throw new NotFoundError('show')
+      return { deleted, ...current }
+    })
+
     return {
       data: { id: deleted.id },
       invalidate: async () => {
         invalidateShow(deleted.id, deleted.slug)
+        for (const part of sole) invalidateArrangement(part.id, part.slug, deleted.slug)
+        // A kept part's page listed the deleted show among its shows.
+        for (const part of shared) invalidateArrangement(part.id, part.slug, null)
         await invalidateRemoved()
       },
     }
@@ -211,6 +277,25 @@ const runDeleteShow = guarded(
 
 export async function deleteShow(id: number): Promise<ActionResult<{ id: number }>> {
   return runDeleteShow({ id })
+}
+
+export type DeleteShowPreview = { partsDeleted: number; partsKept: number }
+
+const runPreviewDeleteShow = guarded(
+  'canManageShows',
+  showIdSchema,
+  async ({ id }, { db }) => {
+    const [show] = await db.select({ id: shows.id }).from(shows).where(eq(shows.id, id)).limit(1)
+    if (!show) throw new NotFoundError('show')
+    const { sole, shared } = await showParts(db, id)
+    return { data: { partsDeleted: sole.length, partsKept: shared.length } }
+  },
+  'previewDeleteShow'
+)
+
+/** What `deleteShow` would delete with the show, for the admin's confirm dialog. Read-only. */
+export async function previewDeleteShow(id: number): Promise<ActionResult<DeleteShowPreview>> {
+  return runPreviewDeleteShow({ id })
 }
 
 // ---------------------------------------------------------------------------
