@@ -33,10 +33,14 @@ const CLOSED_STAGES = new Set(['Signed', 'Lost']);
 
 /** Form service ids → Attio deal "Services" options. Unlisted ids go in the note only. */
 const SERVICE_OPTIONS: Record<string, string> = {
-  // The inquiry form's current ids. Custom music, build your own, full show
-  // resale, aesthetic design and judging have no option in the workspace yet,
-  // so they go in the note only.
+  // The inquiry form's current ids (lib/content/contact.ts). The five options
+  // named after a service were added to the workspace on 2026-12-12.
+  'custom-music': 'Custom music',
+  'build-your-own': 'Build your own show',
+  resale: 'Full show resale',
+  aesthetic: 'Aesthetic design',
   coordination: 'Coordination',
+  judging: 'Judging',
   // 'drill' and 'choreography' are unchanged; the rest are ids from earlier versions of the form.
   'wind-arranging': 'Winds',
   'music-arranging': 'Winds',

@@ -60,7 +60,7 @@ function TravelersRestContent() {
           &quot;We needed a change. We needed a design team that understood where we were and, more importantly, where
           we wanted to go. Bright Designs didn&apos;t just write us a show; they built us a ladder.&quot;
         </blockquote>
-        <figcaption className="font-bold text-brand-midnight">– Ryan Wilhite, Former Director of Bands</figcaption>
+        <figcaption className="font-bold text-brand-midnight">– Harrison Thornton, Travelers Rest High School</figcaption>
       </figure>
 
       <h2>The Strategy: &quot;Maximize GE&quot;</h2>

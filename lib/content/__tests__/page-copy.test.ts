@@ -77,8 +77,17 @@ describe('the inquiry form’s services', () => {
     expect(staff).not.toContain('custom-music')
   })
 
-  it('reach Attio as options where the workspace has one', () => {
-    expect(attioServices(INQUIRY_SERVICES.map((s) => s.id))).toEqual(['Drill', 'Choreography', 'Coordination'])
+  it('each reach Attio as a Services option', () => {
+    expect(attioServices(INQUIRY_SERVICES.map((s) => s.id))).toEqual([
+      'Custom music',
+      'Build your own show',
+      'Full show resale',
+      'Drill',
+      'Choreography',
+      'Aesthetic design',
+      'Coordination',
+      'Judging',
+    ])
   })
 })
 
