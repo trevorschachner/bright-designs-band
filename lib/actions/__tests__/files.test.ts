@@ -388,16 +388,12 @@ describe('deleteShow removes its files first', () => {
     expect(invalidateFileOwner).toHaveBeenCalledWith({ showId: 7 })
   })
 
-  it('a removed file that also belonged to a part invalidates that part', async () => {
-    use(filesDb({
-      'select:files': () => [{ ...SHOW_FILES[0], arrangementId: 4 }],
-      'select:shows': () => [{ id: 7, slug: 'my-show', thumbnailUrl: null, graphicUrl: null }],
-      'delete:shows': () => [{ id: 7, slug: 'my-show' }],
-    }))
-    expect(await deleteShow(7)).toEqual({ ok: true, data: { id: 7 } })
-    expect(invalidateShow).toHaveBeenCalledWith(7, 'my-show')
-    expect(invalidateFileOwner).toHaveBeenCalledWith({ arrangementId: 4 })
-    expect(invalidateFileOwner).not.toHaveBeenCalledWith({ showId: 7 })
+  it('removes only show-level files; part files belong to the parts (see delete-show.test.ts)', async () => {
+    const fake = useShowDb()
+    await deleteShow(7)
+    const [select] = opsOn(fake.ops, 'files', 'select')
+    expect(select.where?.sql).toBe('("files"."show_id" = $1 and "files"."arrangement_id" is null)')
+    expect(select.where?.params).toEqual([7])
   })
 
   it('not_found for an unknown show, before any Storage call', async () => {

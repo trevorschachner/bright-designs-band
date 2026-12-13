@@ -2,7 +2,8 @@
 
 import AdminTable, { ColumnDef } from '@/components/features/admin/AdminTable';
 import { Show } from '@/lib/types/shows';
-import { deleteShow } from '@/lib/actions/shows';
+import { deleteShow, previewDeleteShow } from '@/lib/actions/shows';
+import { deleteShowDetail } from './delete-show-detail';
 
 const columns: ColumnDef<Show>[] = [
   {
@@ -33,6 +34,14 @@ const columns: ColumnDef<Show>[] = [
   },
 ];
 
+async function describeShowDelete(id: number) {
+  try {
+    return deleteShowDetail(await previewDeleteShow(id));
+  } catch {
+    return deleteShowDetail({ ok: false, error: 'failed' });
+  }
+}
+
 export default function ShowsTable() {
   return (
     <AdminTable<Show>
@@ -41,6 +50,7 @@ export default function ShowsTable() {
       columns={columns}
       resourceName="shows"
       onDelete={deleteShow}
+      describeDelete={describeShowDelete}
     />
   );
 }
