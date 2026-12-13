@@ -180,6 +180,20 @@ export function getCollectionBySlug(slug: string): CollectionConfig | undefined 
   return collections.find((c) => c.slug === slug)
 }
 
+/**
+ * Every tag name a collection filters on. Collections match tags by exact
+ * name, so renaming or deleting one of these tags empties its collection page
+ * (it 404s and leaves the sitemap). lib/actions/tags.ts refuses both (#130).
+ */
+export function collectionTagNames(): string[] {
+  return [...new Set(collections.flatMap((c) => c.filter.tags ?? []))]
+}
+
+/** The collections whose filter names this tag (exact, case-sensitive match, as matchesFilter does). */
+export function collectionsUsingTag(name: string): CollectionConfig[] {
+  return collections.filter((c) => c.filter.tags?.includes(name))
+}
+
 export type ShowFacts = { difficulty: string | null; year: number | null; tagNames: string[] }
 
 export function matchesFilter(show: ShowFacts, filter: CollectionConfig['filter']): boolean {
