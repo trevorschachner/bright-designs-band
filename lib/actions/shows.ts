@@ -6,7 +6,7 @@ import { shows, slugRedirects } from '@/lib/database/schema'
 import { removeOwnerFiles } from '@/lib/services/file-removal'
 import { invalidateShow } from '@/lib/services/invalidate'
 import { toIso } from '@/lib/services/cache'
-import { firstFreeSlug, slugFromTitle } from '@/lib/slug'
+import { firstFreeSlug, showSlugBase } from '@/lib/slug'
 import {
   createShowSchema,
   setFeaturedSchema,
@@ -90,7 +90,7 @@ const runCreateShow = guarded(
   createShowSchema,
   async (data, { db }) => {
     const { tags: tagIds, ...fields } = data
-    const base = slugFromTitle(fields.title)
+    const base = showSlugBase(fields.title)
     if (!base) throw new InvalidError([{ path: 'title', message: 'Title needs at least one letter or number' }])
 
     const created = await db.transaction(async (tx) => {

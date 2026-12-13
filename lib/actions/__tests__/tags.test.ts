@@ -39,7 +39,7 @@ function tagDb(overrides: Partial<Record<string, (op: Op) => unknown[]>> = {}): 
   return (op) => {
     const custom = overrides[`${op.kind}:${op.table}`]
     if (custom) return custom(op)
-    if (op.kind === 'select') return [{ updatedAt: new Date(LOADED) }]
+    if (op.kind === 'select') return [{ name: 'Dark', updatedAt: new Date(LOADED) }]
     if (op.kind === 'insert') {
       const values = op.values as { name: string; kind?: string }
       return [{ id: 5, name: values.name, kind: values.kind ?? 'other', updatedAt: SAVED }]
@@ -110,5 +110,47 @@ describe('tag actions', () => {
     use(tagDb({ 'delete:tags': () => [] }))
     expect(await deleteTag(6)).toEqual({ ok: false, error: 'not_found' })
     expect(await deleteTag(-1)).toMatchObject({ ok: false, error: 'invalid' })
+  })
+
+  describe('a tag that drives a collection page (lib/collections.ts)', () => {
+    const named = (name: string) => tagDb({ 'select:tags': () => [{ name, updatedAt: new Date(LOADED) }] })
+    const SMALL_BAND = [{ path: 'name', message: 'This tag drives the "Marching Band Shows for Small Bands" collection page; change lib/collections.ts first.' }]
+
+    it('updateTag refuses a rename with invalid, writes nothing, does not invalidate', async () => {
+      use(named('Small Band'))
+      expect(await updateTag({ id: 5, name: 'Small Bands', updatedAt: LOADED })).toEqual({ ok: false, error: 'invalid', issues: SMALL_BAND })
+      expect(opsOn(state.fake.ops, 'tags', 'update')).toHaveLength(0)
+      expect(invalidateTags).not.toHaveBeenCalled()
+    })
+
+    it('updateTag treats a case-only rename as a rename (collections match exact names)', async () => {
+      use(named('Theme: Space'))
+      expect(await updateTag({ id: 5, name: 'Theme: space', updatedAt: LOADED })).toMatchObject({ ok: false, error: 'invalid' })
+    })
+
+    it('updateTag still saves when the name stays the same (kind only)', async () => {
+      use(named('Small Band'))
+      expect(await updateTag({ id: 5, name: 'Small Band', kind: 'style', updatedAt: LOADED })).toMatchObject({ ok: true, data: { name: 'Small Band' } })
+    })
+
+    it('updateTag checks staleness before the collection guard', async () => {
+      use(tagDb({ 'select:tags': () => [{ name: 'Small Band', updatedAt: new Date('2026-10-07T12:00:01.000Z') }] }))
+      expect(await updateTag({ id: 5, name: 'Small Bands', updatedAt: LOADED })).toEqual({ ok: false, error: 'stale' })
+    })
+
+    it('deleteTag refuses with invalid and deletes nothing', async () => {
+      use(named('Small Band'))
+      expect(await deleteTag(5)).toEqual({ ok: false, error: 'invalid', issues: SMALL_BAND })
+      expect(opsOn(state.fake.ops, 'tags', 'delete')).toHaveLength(0)
+      expect(invalidateTags).not.toHaveBeenCalled()
+    })
+
+    it('deleteTag reads the tag under a row lock first; a missing tag is not_found', async () => {
+      expect(await deleteTag(5)).toEqual({ ok: true, data: { id: 5 } })
+      expect(opsOn(state.fake.ops, 'tags', 'select')[0].lock).toBe('update')
+      use(tagDb({ 'select:tags': () => [] }))
+      expect(await deleteTag(5)).toEqual({ ok: false, error: 'not_found' })
+      expect(opsOn(state.fake.ops, 'tags', 'delete')).toHaveLength(0)
+    })
   })
 })

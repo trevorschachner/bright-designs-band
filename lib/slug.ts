@@ -61,6 +61,24 @@ export async function firstFreeSlug(
 export async function uniqueArrangementSlug(title: string, exists: (slug: string) => Promise<boolean>): Promise<string> {
   const raw = slugFromTitle(title)
   // Empty or all-digit slugs would be read as numeric ids by the route.
-  const base = raw === '' ? 'arrangement' : /^\d+$/.test(raw) ? `arrangement-${raw}` : raw
+  const base = raw === '' ? 'arrangement' : isNumericSlug(raw) ? `arrangement-${raw}` : raw
   return firstFreeSlug(base, exists)
+}
+
+/**
+ * True for a slug made only of digits. Such a slug collides with numeric-id
+ * URLs: proxy.ts 308s /shows/<digits> to the show with that id (old links).
+ */
+export function isNumericSlug(slug: string): boolean {
+  return /^\d+$/.test(slug)
+}
+
+/**
+ * The base slug for a new show: the title's slug, with an all-digit one
+ * ("1985") prefixed to `show-1985` so the URL is not read as a legacy id.
+ * Empty when the title has no letters or digits; `createShow` rejects that.
+ */
+export function showSlugBase(title: string): string {
+  const raw = slugFromTitle(title)
+  return isNumericSlug(raw) ? `show-${raw}` : raw
 }
