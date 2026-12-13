@@ -14,17 +14,17 @@ Feathered Flame and Ride the Wave are grade 2. 4 Seasons of Kansas, Apex and Hea
 
 Buying a nature show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program; tell us the show and your instrumentation and we will send a quote within a day.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program; tell us the show and your instrumentation and we will send a quote.
 
 ---faq---
 Q: Which nature show is right for a young band?
 A: Feathered Flame, written at grade 2 and running 7:13, or Ride the Wave at 5:48.
 
 Q: Do these shows include drill?
-A: No. Pre-written shows include the music, percussion, sound design files and show graphic. Your drill writer writes drill for your band.
+A: No. A show from our catalog is music only: the wind book, percussion book, sound design files and show graphic. Drill is always written new for your band, as a separate service.
 
 Q: Can we change the ending of a show?
-A: Yes. Swapping or rewriting a closer is a partial custom job and one of the most common things we do.
+A: Yes. Swapping a closer for one from another show, or having us write a new one, is how build your own show works, and it is one of the most common things we do.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

@@ -5,8 +5,9 @@ import { arrangementContactHref, contactHref, showContactHref } from '@/lib/cont
 
 /**
  * Every show and every arrangement on the site is for sale, priced by
- * conversation. Three ways to buy: the full show as-is, build your own from
- * existing arrangements, or partial custom (new pieces plus existing ones).
+ * conversation. The words match /services: a full show as written (full show
+ * resale), or build your own show from movements in our library, with a new
+ * movement or two written if the show needs it. No prices and no reply times.
  */
 type ResaleCalloutProps =
   | { kind: 'show' | 'arrangement'; title: string; className?: string }
@@ -14,18 +15,18 @@ type ResaleCalloutProps =
 
 const copy = {
   show: {
-    heading: 'Like this show? Use it as-is, swap parts, or mix in new music.',
-    body: 'Every show here is available. Take it as written, trade a movement for an arrangement from another show, or have us write a few new pieces around the parts you like.',
+    heading: 'Buy this show or build your own',
+    body: 'Every show here is for sale. Take this one as written, with its wind book, percussion book and sound design. Or pick movements from it and from other shows in our library, and we make them one show for your band. We can write a new movement or two if the show needs it.',
     cta: 'Ask about this show',
   },
   arrangement: {
     heading: 'Build your own show',
-    body: 'Every arrangement here is available on its own. Combine it with arrangements from other shows, or add it to a show where we write a few new pieces for your band.',
+    body: 'Every arrangement here is available on its own. Pick it and movements from other shows in our library, and we make them one show for your band. We can write a new movement or two if the show needs it.',
     cta: 'Ask about this arrangement',
   },
   catalog: {
     heading: 'Build your own show',
-    body: 'Every arrangement here is available. Combine arrangements from different shows, or add a few to a show where we write new pieces for your band.',
+    body: 'Every arrangement here is available. Pick movements from different shows in our library and we make them one show for your band. We can write a new movement or two if the show needs it.',
     cta: 'Contact us',
   },
 } as const
@@ -50,7 +51,7 @@ export function ResaleCallout({ kind, title, className }: ResaleCalloutProps) {
         <h2 className="text-xl font-heading font-bold text-foreground mb-1">{text.heading}</h2>
         <p className="text-sm text-muted-foreground">
           {text.body} The price depends on how you buy, your band size and which services you need. Tell us
-          what you&apos;re looking at and we&apos;ll send a quote within 24 hours.
+          what you&apos;re looking at and we&apos;ll send a quote.
         </p>
       </div>
       <Button asChild className="shrink-0">

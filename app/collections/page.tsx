@@ -4,6 +4,8 @@ import type { CollectionConfig } from "@/lib/collections";
 import { publishedCollections } from "@/lib/services/collections";
 import { getCollectionCounts, getCollectionCovers } from "@/lib/services/shows";
 import PageHero from "@/components/layout/page-hero";
+import { LEAD, SectionRow, WRAP } from "@/components/layout/section-head";
+import { collectionsIndexContent as copy } from "@/lib/content/collections-pages";
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
 
@@ -15,17 +17,19 @@ export const metadata: Metadata = buildMetadata({
   path: "/collections",
 });
 
+// Copy lives in lib/content/collections-pages.ts.
+
 /**
  * The index's sections. Indoor winds is an activity, not a band size, so it
  * gets its own section even though lib/collections.ts files it under `size`.
  */
 const INDOOR_WINDS = "indoor-winds-shows";
-const SECTIONS: { heading: string; match: (c: CollectionConfig) => boolean }[] = [
-  { heading: "By difficulty", match: (c) => c.group === "level" },
-  { heading: "By band size", match: (c) => c.group === "size" && c.slug !== INDOOR_WINDS },
-  { heading: "Indoor winds", match: (c) => c.slug === INDOOR_WINDS },
-  { heading: "By theme", match: (c) => c.group === "theme" },
-  { heading: "By season", match: (c) => c.group === "season" },
+const SECTIONS: { id: string; heading: string; match: (c: CollectionConfig) => boolean }[] = [
+  { id: "level", heading: copy.sections.level, match: (c) => c.group === "level" },
+  { id: "size", heading: copy.sections.size, match: (c) => c.group === "size" && c.slug !== INDOOR_WINDS },
+  { id: "indoor", heading: copy.sections.indoor, match: (c) => c.slug === INDOOR_WINDS },
+  { id: "theme", heading: copy.sections.theme, match: (c) => c.group === "theme" },
+  { id: "season", heading: copy.sections.season, match: (c) => c.group === "season" },
 ];
 
 export default async function CollectionsIndexPage() {
@@ -39,21 +43,17 @@ export default async function CollectionsIndexPage() {
   );
 
   return (
-    <div className="min-h-screen">
-      <PageHero title="Show Collections" subtitle="Our shows grouped by grade, band size and theme." />
+    <div className="bg-white text-brand-midnight">
+      <PageHero title={copy.hero.headline} subtitle={copy.hero.body} />
 
-      <section className="py-12 sm:py-16 bg-background">
-        <div className="container mx-auto px-4">
-          <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed mb-12">
-            Collections are the quickest way into the catalog. Every show here is a complete marching band production we wrote for a real program, and every one is for sale as a complete show or as movements for a show you build from our library. Start with your band&apos;s grade level or size, or browse by theme if you already know the story you want to tell. Pricing is quoted per program; tell us which show you are looking at and we will send a quote.
-          </p>
-          {SECTIONS.map(({ heading, match }) => {
-            const items = published.filter(match);
-            if (items.length === 0) return null;
-            return (
-              <div key={heading} className="mb-12">
-                <h2 className="text-2xl font-heading font-bold mb-6">{heading}</h2>
-                <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
+        <p className={`${LEAD} mb-10 max-w-[68ch] md:mb-14`}>{copy.intro}</p>
+        {SECTIONS.map(({ id, heading, match }) => {
+          const items = published.filter(match);
+          if (items.length === 0) return null;
+          return (
+              <SectionRow key={id} id={`collections-${id}`} heading={heading}>
+                <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
                   {items.map((collection) => {
                     const preview = previews.get(collection.slug);
                     return (
@@ -78,7 +78,7 @@ export default async function CollectionsIndexPage() {
                             <p className="mt-2 text-[0.9375rem] leading-6 text-muted-foreground">{collection.description}</p>
                             {preview && (
                               <p className="mt-auto pt-4 text-sm font-medium text-foreground tabular-nums">
-                                {preview.count} {preview.count === 1 ? "show" : "shows"}
+                                {preview.count} {preview.count === 1 ? copy.count.one : copy.count.many}
                               </p>
                             )}
                           </div>
@@ -87,11 +87,10 @@ export default async function CollectionsIndexPage() {
                     );
                   })}
                 </ul>
-              </div>
+              </SectionRow>
             );
           })}
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

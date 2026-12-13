@@ -14,18 +14,18 @@ Every show page has a recording of each part, the source pieces and composers cr
 
 The calendar for 2027
 
-Directors who buy a pre-written show for next fall usually decide in December or January so the band has music before spring break. Custom shows start with concept meetings in the winter; music is due May 1 and drill by Labor Day. Either way, the earlier the conversation, the more choice you have.
+Directors who buy a show from our catalog for next fall usually decide in the winter so the band has the music early. Custom shows start with concept meetings in the winter; music is delivered before summer and drill before Labor Day. Either way, the earlier the conversation, the more choice you have.
 
 Buying and changing a show
 
-Buy the full show, mix arrangements from several shows, or use one as the start of a partial custom program. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program; tell us the show and your instrumentation and we will send a quote within a day.
+Buy the full show, or build your own from movements of several shows, with a new movement or two written if the show needs it. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program; tell us the show and your instrumentation and we will send a quote.
 
 ---faq---
 Q: Has anyone else performed these shows?
 A: Each was written for one band and performed by that band for one season. We tell you a show's full performance history before you buy it.
 
 Q: Will another band in our circuit have the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
 
 Q: When should we decide on a show for 2027?
-A: By January if you want music before spring break. Custom shows need a concept meeting by February to hit the May 1 music deadline.
+A: In the winter if you can. Custom shows start with a concept meeting in the winter so the music is delivered before summer and the drill before Labor Day.

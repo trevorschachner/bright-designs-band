@@ -12,13 +12,13 @@ How we keep an easy show interesting
 
 The difficulty lives in the writing, not the parts. Short phrases get passed around the band so every section has a moment. Percussion carries the energy while winds hold sustained lines. Sound design files are included, so a synth pad or a sampled voice can fill the texture a small wind section leaves open.
 
-Three ways to buy
+Three ways to get the music
 
-- The full show as written, with winds, percussion, sound design files and the show graphic.
-- Build your own: take the ballad from one show and the closer from another. Every arrangement in the catalog is available on its own.
-- Partial custom: keep two parts we have already written and have us write the rest for your band.
+- Full show resale: the show as written, with winds, percussion, sound design files and the show graphic.
+- Build your own show: take the ballad from one show and the closer from another, and we make them one show for your band. We can write a new movement or two if the show needs it. Every arrangement in the catalog is available on its own.
+- Custom music: we write new music for your band.
 
-Licensing goes through Tresona and is paid by the school; we tell you what each piece needs before you commit. Pricing is quoted per program. Tell us your instrumentation and we will send a quote within a day.
+Licensing goes through Tresona and is paid by the school; we tell you what each piece needs before you commit. Pricing is quoted per program. Tell us your instrumentation and we will send a quote.
 
 ---faq---
 Q: What grade level are the easy marching band shows?
@@ -31,4 +31,4 @@ Q: How many winds do I need for one of these shows?
 A: They were written for small and medium bands. We can rebalance any of them for a smaller or larger group; tell us your instrumentation when you ask for a quote.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

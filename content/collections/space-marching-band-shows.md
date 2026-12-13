@@ -18,7 +18,7 @@ Contrast. The audience expects big brass and a Holst quote; the shows that win d
 
 Buying a space show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. A common request is to take the Jupiter opener from Pale Blue Dot and pair it with a different ballad. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. A common request is to take the Jupiter opener from Pale Blue Dot and pair it with a different ballad. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
 
 ---faq---
 Q: Which space show is right for a beginner band?
@@ -28,7 +28,7 @@ Q: Do these shows include sound design?
 A: Yes. Each ships with the sound design files from the original performance, which carry most of the space atmosphere.
 
 Q: Can you write a custom space show?
-A: Yes. Space is one of the most requested themes we write, and we start custom concepts in the winter for music by May 1.
+A: Yes. Space is one of the most requested themes we write, and we start custom concepts in the winter so the music is delivered before summer.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

@@ -14,7 +14,7 @@ Public-domain pieces need no licence. Arrangements of recent film and pop pieces
 
 Buying a classical show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. Building a new show out of public-domain movements from several of these is a common and inexpensive route. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Building a new show out of public-domain movements from several of these is a common and inexpensive route. Pricing is quoted per program.
 
 ---faq---
 Q: Which classical show is easiest?
@@ -27,4 +27,4 @@ Q: Can we build a show only from public-domain pieces?
 A: Yes. Tell us the mood you want and we will assemble one from the arrangements in the catalog or write new movements.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

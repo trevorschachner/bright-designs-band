@@ -14,7 +14,7 @@ A grade 3 show gives a band something to grow into without a cliff in September.
 
 Changing a show to fit your band
 
-Every show on this page can be bought as written, assembled from parts of several shows, or used as the start of a partial custom program. Swapping a ballad is common; so is cutting a four-part show to three for a shorter runtime. Licensing is handled through Tresona and paid by the school. Pricing is quoted per program.
+Every show on this page can be bought as written, or you can build your own show from movements of several shows, with a new movement or two written if the show needs it. Swapping a ballad is common; so is cutting a four-part show to three for a shorter runtime. Licensing is handled through Tresona and paid by the school. Pricing is quoted per program.
 
 ---faq---
 Q: What is the difference between a grade 3 and a grade 4 show?
@@ -24,7 +24,7 @@ Q: Were these shows written for big bands?
 A: No. Most were written for bands of 40 to 90 winds. A few, like Off the Rails and Gold Rush, were written for smaller groups and are tagged as small-band shows.
 
 Q: How fast can we get the music?
-A: Pre-written shows ship as soon as licensing clears. Custom work follows our calendar: music by May 1, drill by Labor Day.
+A: Shows from our catalog ship as soon as licensing clears. Custom work follows our calendar: music before summer, drill before Labor Day.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
