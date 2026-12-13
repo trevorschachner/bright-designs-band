@@ -229,7 +229,7 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
               )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-heading font-bold mb-3 text-foreground">{arr.title}</h1>
+            <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-[-0.03em] mb-3 text-brand-midnight">{arr.title}</h1>
 
             {parentShow && (
               <p className="text-lg text-foreground mb-4">

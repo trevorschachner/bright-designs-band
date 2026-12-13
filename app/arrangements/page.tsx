@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { FilterBar } from '@/components/features/filters/filter-bar';
 import { ResaleCallout } from '@/components/features/resale-callout';
+import { H1_TITLE } from '@/components/layout/page-hero';
 import { ArrangementsSkeleton } from '@/components/features/catalog/CatalogSkeleton';
 import { ArrangementsList, ArrangementsResultCount } from '@/components/features/catalog/ArrangementsList';
 import { ARRANGEMENTS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
@@ -29,7 +30,7 @@ export default async function ArrangementsPage({ searchParams }: { searchParams:
   return (
     <div className="container mx-auto px-4 py-10 sm:py-14">
       <div className="mb-8">
-        <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-brand-midnight mb-6">Arrangements</h1>
+        <h1 className={`${H1_TITLE} mb-6`}>Arrangements</h1>
 
         <ResaleCallout kind="catalog" className="mb-8" />
 

@@ -309,7 +309,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
               {displayDifficulty && <Badge variant="secondary" className="text-sm">{displayDifficulty}</Badge>}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-heading font-bold mb-4 text-foreground">{show.title}</h1>
+            <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-[-0.03em] mb-4 text-brand-midnight">{show.title}</h1>
             {show.description && (
               <p className="text-base sm:text-lg text-muted-foreground mb-6 max-w-prose">{show.description}</p>
             )}
