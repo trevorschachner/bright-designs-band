@@ -35,7 +35,7 @@ const config: Config = {
           DEFAULT: "hsl(var(--action))",
           foreground: "hsl(var(--action-foreground))",
         },
-        // Deprecated alias of `action` for app/about, app/services and admin until the redesigns merge.
+        // Deprecated alias of `action`, still used by admin. See DESIGN.md "Pending".
         primary: {
           DEFAULT: "hsl(var(--primary))",
           foreground: "hsl(var(--primary-foreground))",
@@ -74,6 +74,8 @@ const config: Config = {
           // Sky as text on white/cream (4.2:1, large text only). Plain sky is for midnight backgrounds.
           "sky-deep": "#0784B5",
           midnight: "#1A244D", 
+          // A raised surface on Midnight (tiles, timeline bars, image placeholders). White on it is 11:1.
+          "midnight-raised": "#2B3870",
           electric: "#FFD230",
           turf: "#0C3825",
           lampshade: "#F2E9D0",
