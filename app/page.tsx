@@ -1,13 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { ShowCard } from "@/components/features/shows/ShowCard"
 import Testimonials from "@/components/features/testimonials"
-import { JsonLd } from "@/components/features/seo/JsonLd"
 import PageHero from "@/components/layout/page-hero"
 import Link from "next/link"
 import { Metadata } from "next"
 import { generateMetadata as buildMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
-import { marchingBandSchemas } from "@/lib/seo/structured-data"
 import { getFeaturedShows } from "@/lib/services/shows"
+import { BrowseByLinks } from "@/components/features/catalog/BrowseByLinks"
+import { serviceGroups } from "@/lib/content/brand"
 
 export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/" })
 
@@ -18,29 +18,12 @@ export default async function HomePage() {
   // Fetch cached featured shows from the service layer
   const featuredShows = await getFeaturedShows();
 
-  // Music and drill are separate services; a band can book either one on its own.
-  const homeServices = [
-    {
-      title: "Full show design",
-      description:
-        "Concept, music, drill and visual design as one show, built around what your students already do well.",
-    },
-    {
-      title: "Music",
-      description:
-        "Custom wind, percussion and sound design written for your band's size and skill level. Start from a blank page or from movements we have already arranged.",
-    },
-    {
-      title: "Drill",
-      description:
-        "Drill and choreography your students can learn, clean and perform with confidence.",
-    },
-    {
-      title: "Program coordination",
-      description:
-        "One point of contact for the whole design team, from the first call to the end of the season.",
-    },
-  ]
+  // The same four groups, in the same order, as /services (lib/content/brand.ts).
+  const homeServices = serviceGroups.map(({ id, name, summary }) => ({
+    title: name,
+    description: summary,
+    href: `/services#${id}`,
+  }))
 
   return (
     <div className="min-h-screen">
@@ -48,7 +31,7 @@ export default async function HomePage() {
       <PageHero
         title={<>Student centered <span className="text-brand-sky-deep">marching band design.</span></>}
         subtitle={
-          "We design marching band shows that help students shine. More than 100 shows performed nationwide, in every competitive circuit."
+          "We write custom music, drill and choreography for competitive high school marching bands. You can also buy a complete show from our catalog."
         }
       >
         <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto">
@@ -99,7 +82,8 @@ export default async function HomePage() {
           <div className="text-center mb-16">
             <h2 className="plus-h2 mb-4">Featured Shows</h2>
             <p className="plus-body-lg max-w-2xl mx-auto">
-              Recent shows from our catalog. Press play to hear a preview.
+              Recent shows from our catalog. Press play to hear a preview. Every show is for sale with its wind book,
+              percussion book and sound design.
             </p>
           </div>
 
@@ -124,6 +108,7 @@ export default async function HomePage() {
               <Link href="/shows">View all shows</Link>
             </Button>
           </div>
+          <BrowseByLinks className="mt-8 flex justify-center" />
         </div>
       </section>
 
@@ -133,9 +118,16 @@ export default async function HomePage() {
           <div className="max-w-4xl">
             <h2 className="plus-h2 mb-10">Design services</h2>
             <dl className="grid gap-x-12 sm:grid-cols-2">
-              {homeServices.map(({ title, description }) => (
+              {homeServices.map(({ title, description, href }) => (
                 <div key={title} className="border-t border-border py-6">
-                  <dt className="plus-h4 mb-2">{title}</dt>
+                  <dt className="plus-h4 mb-2">
+                    <Link
+                      href={href}
+                      className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      {title}
+                    </Link>
+                  </dt>
                   <dd className="text-base leading-7 text-muted-foreground">{description}</dd>
                 </div>
               ))}
@@ -147,10 +139,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Structured data. The show-design and arrangement service schemas
-          live on the /shows and /arrangements layouts; the FAQPage schema lives
-          on /faqs, which renders that copy (this page has no FAQ section). */}
-      <JsonLd data={[marchingBandSchemas.drillService, marchingBandSchemas.programCoordination]} />
+      {/* Structured data for this page comes from the root layout (Organization,
+          WebSite and the business with its service catalog). Each service's own
+          Service node lives on /services. */}
     </div>
   );
 }
