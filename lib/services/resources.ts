@@ -1,6 +1,12 @@
 /**
  * Resource (downloadable guide) reads. Inactive resources are drafts: only the
  * uncached admin read returns them. Every function throws on a database failure.
+ *
+ * A resource with `requiresContactForm` is lead capture: the visitor fills in
+ * the contact form and the team sends the file. The public reads
+ * (`getActiveResources`, `getResource`) therefore return `fileUrl: null` for
+ * those rows; only the admin reads (`getResourcesPageForAdmin`,
+ * `getResourceForAdmin`) carry the real URL.
  */
 
 import { db } from '@/lib/database';
@@ -48,17 +54,22 @@ type RawResource = Omit<ResourceRow, 'createdAt' | 'updatedAt'> & {
 const serialise = (rows: RawResource[]): ResourceRow[] =>
   rows.map((r) => ({ ...r, createdAt: toIso(r.createdAt), updatedAt: toIso(r.updatedAt) }));
 
+/** Public shape of a row: a gated resource's file link is withheld. */
+const hideGatedUrl = (row: ResourceRow): ResourceRow =>
+  row.requiresContactForm ? { ...row, fileUrl: null } : row;
+
 async function fetchActiveResources(): Promise<ResourceRow[]> {
   const rows = await db
     .select(RESOURCE_COLUMNS)
     .from(resources)
     .where(eq(resources.isActive, true))
     .orderBy(desc(resources.createdAt));
-  return serialise(rows);
+  return serialise(rows).map(hideGatedUrl);
 }
 
-/** Active resources, newest first. */
-export const getActiveResources = cachedRead('active-resources-v2', fetchActiveResources, {
+/** Active resources, newest first. Public: gated resources have `fileUrl: null`. */
+// v3: v2 entries cached the gated URLs; a new key keeps them from being served.
+export const getActiveResources = cachedRead('active-resources-v3', fetchActiveResources, {
   tags: () => [TAGS.resources],
   atBuildWithoutDb: [] as ResourceRow[],
 });
@@ -103,16 +114,23 @@ async function fetchResource(idOrSlug: string): Promise<ResourceRow | null> {
   return row ? serialise([row])[0] : null;
 }
 
+async function fetchPublicResource(idOrSlug: string): Promise<ResourceRow | null> {
+  const row = await fetchResource(idOrSlug);
+  return row ? hideGatedUrl(row) : null;
+}
+
 /**
- * One resource by id or slug, active or not, or null. Cached: the route
- * decides who may see an inactive one (staff only, never publicly cached).
- * Every resource write calls invalidateResources(), which expires this.
+ * One resource by id or slug, active or not, or null. Public: a gated
+ * resource has `fileUrl: null`. Cached: the route decides who may see an
+ * inactive one (staff only, never publicly cached) and gives staff the full
+ * row from getResourceForAdmin. Every resource write calls
+ * invalidateResources(), which expires this.
  */
-export const getResource = cachedRead('resource-v1', fetchResource, {
+// v2: v1 entries cached the gated URLs; a new key keeps them from being served.
+export const getResource = cachedRead('resource-v2', fetchPublicResource, {
   tags: () => [TAGS.resources],
   atBuildWithoutDb: null as ResourceRow | null,
 });
-
 
 /** One resource by id or slug, drafts included, uncached. For the admin editor (it saves with `updatedAt`). */
 export function getResourceForAdmin(idOrSlug: string): Promise<ResourceRow | null> {

@@ -191,7 +191,7 @@ describe('cache keys', () => {
 
   it('queryArrangements uses its own key and the trimmed projection', async () => {
     await queryArrangements(parseArrangementsQuery(q({})))
-    expect(cacheCalls[0].key).toEqual(['arrangements-page-v5'])
+    expect(cacheCalls[0].key).toEqual(['arrangements-page-v6'])
     const opts = arrangementsFindMany.mock.calls[0][0] as { columns: Record<string, boolean>; with: Record<string, unknown> }
     expect(Object.keys(opts.columns).sort()).toEqual(['composer', 'durationSeconds', 'id', 'slug', 'title'])
     expect(opts.with).not.toHaveProperty('arrangementsToTags')

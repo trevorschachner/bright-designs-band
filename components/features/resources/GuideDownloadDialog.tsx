@@ -42,8 +42,8 @@ export function GuideDownloadDialog({ resourceId, resourceTitle }: GuideDownload
       const response = await postContact({
         ...formData,
         type: 'resource_download',
+        // The server looks the title up by id; it never trusts one sent here.
         resourceId,
-        resourceTitle,
         turnstileToken: turnstileToken ?? '',
       });
 

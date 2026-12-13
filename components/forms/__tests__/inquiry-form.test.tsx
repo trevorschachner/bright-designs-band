@@ -48,6 +48,10 @@ describe('InquiryForm', () => {
     await user.click(screen.getByRole('button', { name: /submit inquiry/i }))
     expect(await screen.findByText('Enter your name.')).toBeInTheDocument()
     expect(screen.getByText('Enter your school or organization.')).toBeInTheDocument()
+    // Unpicked radio groups: zod v4 has no `required_error`, so these come
+    // from an `error` callback that fires only for a missing value.
+    expect(screen.getByText("Choose your band's size.")).toBeInTheDocument()
+    expect(screen.getByText('Choose the difficulty your band plays well.')).toBeInTheDocument()
     // Services are optional.
     expect(screen.queryByText(/at least one service/i)).not.toBeInTheDocument()
   })

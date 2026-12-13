@@ -59,6 +59,11 @@ interface AdminTableProps<T> {
   endpoint: string;
   /** Deletes one row: a Server Action (e.g. `deleteShow`). `not_found` counts as done. */
   onDelete: (id: number) => Promise<ActionResult<unknown>>;
+  /**
+   * Extra text for the delete confirm dialog, loaded when it opens (e.g. how
+   * many parts go with a show). `null` adds nothing.
+   */
+  describeDelete?: (id: number) => Promise<string | null>;
   /** Fixed query string for list requests only, e.g. "all=true". */
   listQuery?: string;
   columns: ColumnDef<T>[];
@@ -71,12 +76,14 @@ export default function AdminTable<T extends { id: number }>({
   columns,
   resourceName,
   onDelete,
+  describeDelete,
 }: AdminTableProps<T>) {
   const [data, setData] = useState<T[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteDetail, setDeleteDetail] = useState<{ id: number; text: string | null } | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [sort, setSort] = useState<TableSort | null>(null);
   const [query, setQuery] = useState('');
@@ -222,7 +229,9 @@ export default function AdminTable<T extends { id: number }>({
     try {
       const result = await onDelete(id);
       if (!result.ok && result.error !== 'not_found') {
-        setDeleteError(DELETE_ERRORS[result.error]);
+        // A conflict can say what to do (e.g. "This show's parts changed. Try again.").
+        const issue = result.error === 'conflict' ? result.issues?.[0]?.message : undefined;
+        setDeleteError(issue ?? DELETE_ERRORS[result.error]);
         return;
       }
       setDeletingId(null);
@@ -232,6 +241,16 @@ export default function AdminTable<T extends { id: number }>({
     } finally {
       setIsDeleting(false);
     }
+  };
+
+  const openDelete = (id: number | null) => {
+    setDeleteError(null);
+    setDeletingId(id);
+    setDeleteDetail(null);
+    if (id === null || !describeDelete) return;
+    describeDelete(id)
+      .then((text) => setDeleteDetail({ id, text }))
+      .catch(() => setDeleteDetail({ id, text: null }));
   };
 
   const toolbar = <AdminTableToolbar resourceName={resourceName} onSearch={handleSearch} />;
@@ -301,7 +320,7 @@ export default function AdminTable<T extends { id: number }>({
                     <Button variant="outline" size="sm">Edit</Button>
                   </Link>
                   
-                  <AlertDialog open={deletingId === row.id} onOpenChange={(open) => { setDeleteError(null); setDeletingId(open ? row.id : null); }}>
+                  <AlertDialog open={deletingId === row.id} onOpenChange={(open) => openDelete(open ? row.id : null)}>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm" className="w-8 h-8 p-0">
                         <Trash2 className="h-4 w-4" />
@@ -314,6 +333,12 @@ export default function AdminTable<T extends { id: number }>({
                         <AlertDialogDescription>
                           This action cannot be undone. This will permanently delete this {resourceName.slice(0, -1)} and remove it from our servers.
                         </AlertDialogDescription>
+                        {describeDelete && deleteDetail?.id !== row.id && (
+                          <p className="text-sm text-muted-foreground">Checking what else this deletes…</p>
+                        )}
+                        {deleteDetail?.id === row.id && deleteDetail.text && (
+                          <p className="text-sm font-medium">{deleteDetail.text}</p>
+                        )}
                         {deleteError && <p className="text-sm text-destructive" role="alert">{deleteError}</p>}
                       </AlertDialogHeader>
                       <AlertDialogFooter>

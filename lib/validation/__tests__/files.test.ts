@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  attachYouTubeSchema,
   buildUploadPath,
   displayFileName,
   extensionForMime,
@@ -124,5 +125,29 @@ describe('displayFileName (display only, never a path)', () => {
 
   it('caps the length', () => {
     expect(displayFileName('x'.repeat(500))).toHaveLength(200)
+  })
+})
+
+// zod v4 words its default length message differently; the v3 wording is
+// pinned because the upload and YouTube forms show it to the admin.
+describe('file description length message', () => {
+  const long = 'x'.repeat(501)
+
+  it('keeps the v3 wording on signUpload', () => {
+    const result = signUploadSchema.safeParse({
+      showId: 1, fileName: 'a.mp3', mimeType: 'audio/mpeg', size: 10, kind: 'audio', isPublic: true, description: long,
+    })
+    expect(result.success).toBe(false)
+    expect(result.error!.issues).toEqual([
+      expect.objectContaining({ path: ['description'], message: 'String must contain at most 500 character(s)' }),
+    ])
+  })
+
+  it('keeps the v3 wording on attachYouTube', () => {
+    const result = attachYouTubeSchema.safeParse({ showId: 1, url: 'https://youtu.be/abc', description: long })
+    expect(result.success).toBe(false)
+    expect(result.error!.issues).toEqual([
+      expect.objectContaining({ path: ['description'], message: 'String must contain at most 500 character(s)' }),
+    ])
   })
 })
