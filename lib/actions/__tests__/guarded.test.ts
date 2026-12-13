@@ -156,6 +156,13 @@ describe('guarded()', () => {
     expect(() => guarded('canManageTags', z.object({ name: z.string() }), async () => ({ data: 'x' }), 'loose')).toThrow(/strict/)
   })
 
+  // zod v4 dropped `_def.unknownKeys`; strictness is now read from the catchall.
+  it('refuses a passthrough object schema and accepts a strict one', () => {
+    const passthrough = z.object({ name: z.string() }).passthrough()
+    expect(() => guarded('canManageTags', passthrough, async () => ({ data: 'x' }), 'passthrough')).toThrow(/strict/)
+    expect(() => guarded('canManageTags', z.object({ name: z.string() }).strict(), async () => ({ data: 'x' }), 'strict')).not.toThrow()
+  })
+
   it('maps a throw from fn without leaking its message', async () => {
     const run = guarded('canManageTags', schema, async () => {
       throw new Error('relation "tags" does not exist')

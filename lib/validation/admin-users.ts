@@ -11,7 +11,7 @@ const email = z.preprocess(
   (value) => (typeof value === 'string' ? value.trim().toLowerCase() : value),
   z.string().email('Enter a valid email address').max(320, 'Email is too long')
 )
-const role = z.enum(ADMIN_ROLES, { errorMap: () => ({ message: 'Role must be owner or editor' }) })
+const role = z.enum(ADMIN_ROLES, { error: 'Role must be owner or editor' })
 
 export const addAdminUserSchema = z.object({ email, role }).strict()
 export const setAdminUserRoleSchema = z.object({ email, role }).strict()

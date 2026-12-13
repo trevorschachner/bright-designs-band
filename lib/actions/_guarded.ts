@@ -1,4 +1,4 @@
-import { z, ZodObject, type ZodTypeAny } from 'zod'
+import { z, ZodObject } from 'zod'
 import { authorize } from '@/lib/auth/guard'
 import type { Permission } from '@/lib/auth/permissions'
 import { db, type Database } from '@/lib/database'
@@ -114,13 +114,22 @@ export function assertFresh(stored: Date | string | null, submitted: string, wha
   if (Number.isNaN(storedMs) || storedMs !== submittedMs) throw new StaleError(what)
 }
 
-export function guarded<S extends ZodTypeAny, T>(
+/**
+ * zod v4 has no `unknownKeys` flag: `.strict()` sets the object's catchall to
+ * `z.never()`, `.passthrough()`/`.loose()` set it to `z.unknown()`, and the
+ * default (strip) leaves it unset.
+ */
+function isStrictObject(schema: ZodObject): boolean {
+  return schema.def.catchall?._zod.def.type === 'never'
+}
+
+export function guarded<S extends z.ZodType, T>(
   permission: Permission,
   schema: S,
   fn: (data: z.output<S>, ctx: ActionContext) => Promise<ActionOutcome<T>>,
   operation: string = fn.name || 'action'
 ): (input: unknown) => Promise<ActionResult<T>> {
-  if (schema instanceof ZodObject && schema._def.unknownKeys !== 'strict') {
+  if (schema instanceof ZodObject && !isStrictObject(schema)) {
     throw new Error(`guarded(${operation}): the schema must be .strict()`)
   }
 
