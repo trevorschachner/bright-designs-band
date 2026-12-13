@@ -135,52 +135,6 @@
   }
 }
 
-/*
- * Services drill tiles (components/features/services/drill-diagram.tsx). The
- * same tempo as the free-show page. Dots that move between two sets reuse
- * .drill-marcher above; these are the moves made in place. Without motion
- * every tile shows its finished form.
- */
-.drill-tile {
-  --count: 500ms;
-}
-.drill-ripple,
-.drill-toss {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.drill-pinwheel {
-  transform-origin: 150px 85px;
-}
-/* Winds: swell for one count, once every 8, each dot a half count after its neighbour. */
-@keyframes drill-ripple {
-  0%, 12.5%, 100% { transform: scale(1); opacity: 1; }
-  6.25% { transform: scale(1.5); opacity: 0.75; }
-}
-/* Guard: a two-count toss, once every 8. */
-@keyframes drill-toss {
-  0%, 25%, 100% { transform: translateY(0); }
-  12.5% { transform: translateY(-12px); }
-}
-/* Hold 4 counts, turn a quarter in 8, hold 4. A quarter turn lands on the same picture. */
-@keyframes drill-pinwheel {
-  0%, 25% { transform: rotate(0deg); }
-  75%, 100% { transform: rotate(90deg); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .drill-ripple {
-    animation: drill-ripple calc(var(--count) * 8) ease-in-out infinite;
-    animation-delay: calc(var(--delay, 0) * var(--count) / 2);
-  }
-  .drill-toss {
-    animation: drill-toss calc(var(--count) * 8) ease-in-out infinite;
-    animation-delay: calc(var(--delay, 0) * var(--count) * 2);
-  }
-  .drill-pinwheel {
-    animation: drill-pinwheel calc(var(--count) * 16) linear infinite;
-  }
-}
-
 /* How-it-works marcher: hold on each step for 4 counts, 8 counts between. */
 @keyframes step-march {
   0%, 12.5% { left: 0%; opacity: 1; }

@@ -35,8 +35,6 @@ export type ServiceId =
   | 'aesthetic'
   | 'coordination'
   | 'judging';
-/** The drill animations in components/features/services/drill-diagram.tsx. */
-export type DrillDiagram = 'front' | 'ripple' | 'together' | 'pinwheel';
 
 /** One labeled row of a path's fact list. `value` is rich; an array renders as a bulleted list. */
 export type WayFact = { label: string; value: string | string[] };
@@ -87,9 +85,8 @@ export type TimelineBar = {
   tone: 'outline' | 'lampshade' | 'sky' | 'white' | 'deep';
 };
 
-export type ServiceTile =
-  | { kind: 'show'; show: string }
-  | { kind: 'drill'; diagram: DrillDiagram; caption: string };
+/** The show whose art illustrates a service. */
+export type ServiceTile = { show: string };
 
 export type ServiceRow = {
   id: ServiceId;
@@ -112,8 +109,8 @@ export type SingleService = {
   intro: string;
   /** Optional list of what's included. */
   items?: string[];
-  diagram: DrillDiagram;
-  tileCaption: string;
+  /** The show whose art sits beside the text. */
+  show: string;
   cta: Cta;
 };
 
@@ -314,7 +311,7 @@ export const servicesContent: ServicesContent = {
         when: 'Sets and transitions',
         writes: ['Drill', 'Staging'],
         how: 'We go through the score letter by letter to work out what the audience should be looking at, and plan how each soloist gets out of the form before their entrance.',
-        tile: { kind: 'drill', diagram: 'front', caption: 'A block opening into a company front' },
+        tile: { show: 'mechanica' },
       },
       {
         id: 'choreography',
@@ -323,7 +320,7 @@ export const servicesContent: ServicesContent = {
         when: 'Winds or color guard',
         writes: ['Wind choreography', 'Color guard choreography'],
         how: 'We write movement to the counts in the book, and check the drill to see how much room the winds and guard have in each set.',
-        tile: { kind: 'drill', diagram: 'ripple', caption: 'A ripple through the winds, guard in yellow' },
+        tile: { show: 'bewitched' },
       },
       {
         id: 'aesthetic',
@@ -332,7 +329,7 @@ export const servicesContent: ServicesContent = {
         when: 'Uniforms to floors',
         writes: ['Uniforms', 'Flags', 'Props', 'Floors', 'Full show aesthetic'],
         how: 'We design the look around the show concept. That can be one piece, like a flag or a floor, or the full aesthetic so everything on the field belongs to the same show.',
-        tile: { kind: 'show', show: 'art-shaped-box' },
+        tile: { show: 'art-shaped-box' },
       },
     ],
   },
@@ -343,8 +340,7 @@ export const servicesContent: ServicesContent = {
     short: 'One point of contact for the whole design team.',
     intro: 'We keep the director and every designer on the same page from the first call to the last show, whether the designers are ours or yours.',
     items: ['One point of contact', 'A schedule for the season', 'Design team calls every week or two while ideas come together'],
-    diagram: 'together',
-    tileCaption: 'Winds, percussion and guard arriving as one form',
+    show: 'second-nature',
     cta: { label: 'Ask about program coordination', href: '/contact?interest=Program%20coordination' },
   },
 
@@ -353,8 +349,7 @@ export const servicesContent: ServicesContent = {
     heading: 'Judging',
     short: 'We adjudicate marching band competitions.',
     intro: 'We’re available to adjudicate marching band competitions.',
-    diagram: 'pinwheel',
-    tileCaption: 'A pinwheel turning on the 50',
+    show: 'gargoyle',
     cta: { label: 'Ask about judging', href: '/contact?interest=Judging' },
   },
 

@@ -67,7 +67,9 @@ describe('services content', () => {
       ...(w.art.row ?? []).map((r) => r.show),
       ...(w.art.mix?.items ?? []).map((r) => r.show),
     ]),
-    ...copy.visual.rows.flatMap((r) => (r.tile.kind === 'show' ? [r.tile.show] : [])),
+    ...copy.visual.rows.map((r) => r.tile.show),
+    copy.coordination.show,
+    copy.judging.show,
     ...copy.posterWall.shows,
   ];
 

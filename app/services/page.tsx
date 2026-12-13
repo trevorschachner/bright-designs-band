@@ -6,7 +6,6 @@ import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import { servicesContent as copy, type ServiceRow, type SingleService } from "@/lib/content/services"
 import { testimonials } from "@/lib/data/testimonials"
 import { quoteSentences, splitHighlight } from "@/lib/services-display"
-import { DrillTile } from "@/components/features/services/drill-diagram"
 import { InboxPacket } from "@/components/features/services/inbox-packet"
 import { PosterWall } from "@/components/features/services/poster-wall"
 import { ProcessSheet } from "@/components/features/services/process-sheet"
@@ -46,14 +45,13 @@ function RowLabel({ children }: { children: string }) {
   return <span className={`mb-1.5 block font-heading text-sm font-medium min-[1100px]:sr-only ${MUTED}`}>{children}</span>
 }
 
-function ServiceTile({ row }: { row: ServiceRow }) {
-  const tile = row.tile
-  if (tile.kind === "drill") return <DrillTile diagram={tile.diagram} caption={tile.caption} />
-  const art = showArt(tile.show)
+/** A show's art with its title linked underneath. */
+function ShowTile({ show, sizes = "320px" }: { show: string; sizes?: string }) {
+  const art = showArt(show)
   return (
     <figure className="overflow-hidden rounded-2xl bg-brand-midnight">
       <div className="relative aspect-[16/9]">
-        <Image src={art.image} alt={art.alt} fill sizes="320px" className="object-cover" />
+        <Image src={art.image} alt={art.alt} fill sizes={sizes} className="object-cover" />
       </div>
       <figcaption className="px-3 pb-2.5 pt-2 text-[13px]">
         <Link href={art.href} className={`${FOCUS_DARK} text-white underline underline-offset-[3px]`}>
@@ -90,7 +88,7 @@ function ServiceRowItem({ row }: { row: ServiceRow }) {
         <Rich text={row.how} />
       </div>
       <div className="mt-2 max-w-[320px] md:col-start-2 md:row-span-3 md:row-start-1 md:mt-0 md:max-w-none min-[1100px]:col-start-4 min-[1100px]:row-span-1">
-        <ServiceTile row={row} />
+        <ShowTile show={row.tile.show} />
       </div>
     </article>
   )
@@ -129,7 +127,7 @@ function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }
   )
 }
 
-/** A service that stands as its own group: heading, intro, optional list, CTA and a drill tile. */
+/** A service that stands as its own group: heading, intro, optional list, CTA and a show's art. */
 function SinglePanel({ svc, light = false }: { svc: SingleService; light?: boolean }) {
   const h = `${svc.id}-h`
   return (
@@ -157,8 +155,8 @@ function SinglePanel({ svc, light = false }: { svc: SingleService; light?: boole
             <Button cta={svc.cta} tone="primary" onDark={!light} />
           </div>
         </div>
-        <div className="max-w-[400px] min-[1100px]:justify-self-end">
-          <DrillTile diagram={svc.diagram} caption={svc.tileCaption} className={light ? "bg-brand-midnight" : "bg-brand-midnight-raised"} />
+        <div className="w-full max-w-[400px] min-[1100px]:justify-self-end">
+          <ShowTile show={svc.show} sizes="400px" />
         </div>
       </div>
     </section>
