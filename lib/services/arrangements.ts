@@ -7,7 +7,7 @@
 import { db } from '@/lib/database';
 import { mediaProxyUrl } from '@/lib/media/public-url';
 import { arrangementPieces, arrangements, arrangementsToTags, files, showArrangements, shows } from '@/lib/database/schema';
-import { and, asc, eq, exists, inArray, sql, count, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, sql, count, type SQL } from 'drizzle-orm';
 import { buildTableQuery } from '@/lib/filters/table-query';
 import type { FilterState } from '@/lib/filters/types';
 import { TAGS } from '@/lib/cache-tags';
@@ -55,10 +55,15 @@ export type ArrangementListItem = {
 };
 
 /**
- * The catalog's order when the visitor picks none. Titles repeat, so the
- * primary key ends it: a paged read needs a unique last key (#129).
+ * The catalog's order when the visitor picks none: parts staff marked
+ * Featured first (#131), then by title. Titles repeat, so the primary key ends
+ * it: a paged read needs a unique last key (#129).
  */
-export const ARRANGEMENTS_DEFAULT_ORDER: SQL[] = [asc(arrangements.title), asc(arrangements.id)];
+export const ARRANGEMENTS_DEFAULT_ORDER: SQL[] = [
+  desc(arrangements.featured),
+  asc(arrangements.title),
+  asc(arrangements.id),
+];
 
 /**
  * One page of the arrangements catalog. Throws UnknownFilterFieldError for a
@@ -137,7 +142,7 @@ async function fetchArrangementsPage(
 }
 
 /** Cached per serialised filter; call it through `queryArrangements` (./catalog.ts). */
-export const getArrangementsPage = cachedRead('arrangements-page-v5', fetchArrangementsPage, {
+export const getArrangementsPage = cachedRead('arrangements-page-v6', fetchArrangementsPage, {
   tags: () => [TAGS.arrangements, TAGS.shows, TAGS.tags],
   atBuildWithoutDb: { data: [] as ArrangementListItem[], total: 0 },
   revalidate: (filterState) => (filterState.search ? SEARCH_REVALIDATE_SECONDS : REVALIDATE_SECONDS),
