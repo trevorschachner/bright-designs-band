@@ -37,6 +37,7 @@ export type ServiceCategory =
   | 'percussion'
   | 'solos'
   | 'visual-technique-guide'
+  | 'guide'
   
   // Other
   | 'collaboration'

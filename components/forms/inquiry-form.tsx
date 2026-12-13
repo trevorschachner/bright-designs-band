@@ -31,10 +31,10 @@ const inquiryFormSchema = z.object({
   school: z.string().trim().min(1, "Enter your school or organization."),
   showInterest: z.string(),
   bandSize: z.enum(["1-50", "51-100", "101-150", "150+"], {
-    required_error: "Choose your band's size.",
+    error: (issue) => (issue.input === undefined ? "Choose your band's size." : undefined),
   }),
   abilityLevel: z.enum(["1-2", "3-4", "5-6+"], {
-    required_error: "Choose the difficulty your band plays well.",
+    error: (issue) => (issue.input === undefined ? "Choose the difficulty your band plays well." : undefined),
   }),
   instrumentation: z.string().optional(),
   services: z.array(z.string()),

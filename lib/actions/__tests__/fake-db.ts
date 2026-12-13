@@ -1,4 +1,5 @@
-import { getTableName, type Table } from 'drizzle-orm'
+import { getTableName, type SQL, type Table } from 'drizzle-orm'
+import { PgDialect } from 'drizzle-orm/pg-core'
 
 /**
  * A recording stand-in for the Drizzle client, for action tests.
@@ -19,8 +20,12 @@ export type Op = {
   set?: Record<string, unknown>
   lock?: string
   onConflict?: unknown
+  /** The rendered `where` condition, e.g. `"files"."show_id" = $1` with params [7]. */
+  where?: { sql: string; params: unknown[] }
   inTransaction: boolean
 }
+
+const dialect = new PgDialect()
 
 export type Respond = (op: Op) => unknown[] | Promise<unknown[]>
 
@@ -36,7 +41,10 @@ export function createFakeDb(respond: Respond) {
         op.table = getTableName(table)
         return self
       },
-      where: pass,
+      where: (condition: SQL | undefined) => {
+        if (condition) op.where = dialect.sqlToQuery(condition)
+        return self
+      },
       limit: pass,
       orderBy: pass,
       innerJoin: pass,

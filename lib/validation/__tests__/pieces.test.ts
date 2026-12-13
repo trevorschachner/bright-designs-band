@@ -54,3 +54,17 @@ describe('arrangementPiecesInputSchema', () => {
     expect(arrangementPiecesInputSchema.safeParse({}).success).toBe(false)
   })
 })
+
+// zod v4 words its default length message differently; the v3 wording is
+// pinned because PiecesManager shows it to the admin.
+describe('pieceInputSchema length messages', () => {
+  it('keeps the v3 wording for over-long optional text', () => {
+    const result = pieceInputSchema.safeParse({ title: 'X', licensingStatus: 'x'.repeat(101), composer: 'y'.repeat(301) })
+    expect(result.success).toBe(false)
+    const messages = Object.fromEntries(result.error!.issues.map(issue => [issue.path.join('.'), issue.message]))
+    expect(messages).toEqual({
+      licensingStatus: 'String must contain at most 100 character(s)',
+      composer: 'String must contain at most 300 character(s)',
+    })
+  })
+})

@@ -54,8 +54,13 @@ export const SHOW_SORT_OPTIONS: SortOption[] = [
   { value: 'title', label: 'Title A–Z', sort: { field: 'title', direction: 'asc' } },
 ]
 
+/**
+ * `null` is lib/services/arrangements.ts ARRANGEMENTS_DEFAULT_ORDER: parts
+ * staff marked Featured first, then by title (#131). Plain A–Z stays offered.
+ */
 export const ARRANGEMENT_SORT_OPTIONS: SortOption[] = [
-  { value: 'default', label: 'Title A–Z', sort: null },
+  { value: 'default', label: 'Featured', sort: null },
+  { value: 'title', label: 'Title A–Z', sort: { field: 'title', direction: 'asc' } },
   { value: '-title', label: 'Title Z–A', sort: { field: 'title', direction: 'desc' } },
   { value: 'durationSeconds', label: 'Shortest', sort: { field: 'durationSeconds', direction: 'asc' } },
   { value: '-durationSeconds', label: 'Longest', sort: { field: 'durationSeconds', direction: 'desc' } },

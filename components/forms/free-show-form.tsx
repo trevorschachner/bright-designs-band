@@ -30,12 +30,12 @@ const freeShowFormSchema = z.object({
   school: z.string().min(2, "Please enter your group or school name."),
   location: z.string().min(2, "Please enter your city and state."),
   bandSize: z.enum(["Under 20", "20-35", "36-50", "51+"], {
-    required_error: "Please select your group size.",
+    error: (issue) => (issue.input === undefined ? "Please select your group size." : undefined),
   }),
   programBenefit: z.string().min(10, "Please add a sentence or two."),
   recentChallenges: z.string().min(10, "Please add a sentence or two."),
   usedDesignGroup: z.enum(["yes", "no"], {
-    required_error: "Please choose one.",
+    error: (issue) => (issue.input === undefined ? "Please choose one." : undefined),
   }),
   previousDesignGroup: z.string().optional(),
   message: z.string().optional(),
