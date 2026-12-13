@@ -83,9 +83,11 @@ describe('POST /api/contact Attio sync', () => {
     expect(report).toHaveBeenCalledWith(expect.any(Error), expect.objectContaining({ operation: 'syncSubmissionToAttio', submissionId: 41 }))
   })
 
-  it('writes nothing back when the sync is skipped (no API key)', async () => {
+  it('writes no Attio fields back when the sync is skipped (no API key)', async () => {
     await POST(request())
-    expect(update).not.toHaveBeenCalled()
+    // The only write is the email outcome (#124).
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update.mock.calls[0][0]).not.toHaveProperty('attioSyncedAt')
   })
 })
 
