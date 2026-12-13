@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { sendEmail } from '@/lib/email/service';
 import { generateContactEmailTemplate, generateCustomerConfirmationTemplate } from '@/lib/email/templates';
 import { db } from '@/lib/database';
@@ -105,7 +106,7 @@ export async function POST(request: NextRequest) {
     const validated = contactSubmissionSchema.safeParse(body);
     if (!validated.success) {
       return NextResponse.json(
-        { error: 'Bad request', details: validated.error.flatten() },
+        { error: 'Bad request', details: z.flattenError(validated.error) },
         { status: 400 }
       );
     }
