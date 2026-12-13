@@ -80,6 +80,9 @@ describe('the inquiry form’s services', () => {
   it('each reach Attio as a Services option', () => {
     expect(attioServices(INQUIRY_SERVICES.map((s) => s.id))).toEqual([
       'Custom music',
+      'Winds',
+      'Percussion',
+      'Sound design',
       'Build your own show',
       'Full show resale',
       'Drill',

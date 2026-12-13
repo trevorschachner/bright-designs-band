@@ -31,11 +31,12 @@ const REQUEST_TIMEOUT_MS = 8000;
 /** Deal stages that end a deal; anything else counts as open. */
 const CLOSED_STAGES = new Set(['Signed', 'Lost']);
 
-/** Form service ids → Attio deal "Services" options. Unlisted ids go in the note only. */
-const SERVICE_OPTIONS: Record<string, string> = {
+/** Form service ids → Attio deal "Services" options (one or several). Unlisted ids go in the note only. */
+const SERVICE_OPTIONS: Record<string, string | string[]> = {
   // The inquiry form's current ids (lib/content/contact.ts). The five options
   // named after a service were added to the workspace on 2026-12-12.
-  'custom-music': 'Custom music',
+  // Custom music also ticks the three books, so deals can still be filtered by caption.
+  'custom-music': ['Custom music', 'Winds', 'Percussion', 'Sound design'],
   'build-your-own': 'Build your own show',
   resale: 'Full show resale',
   aesthetic: 'Aesthetic design',
@@ -117,7 +118,7 @@ export function seasonFor(date: Date): string {
 }
 
 export function attioServices(services: string[] | undefined): string[] {
-  return [...new Set((services ?? []).map((s) => SERVICE_OPTIONS[s]).filter((s): s is string => Boolean(s)))];
+  return [...new Set((services ?? []).flatMap((s) => SERVICE_OPTIONS[s] ?? []))];
 }
 
 export async function syncSubmissionToAttio(
