@@ -1,6 +1,5 @@
 "use client"
 
-import { Quote } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import {
   Carousel,
@@ -14,21 +13,10 @@ import { testimonials } from "@/lib/data/testimonials"
 export default function Testimonials() {
   return (
     <section id="testimonials" className="plus-section bg-brand-midnight/95 text-white my-8 mx-2 md:mx-4 relative z-10 rounded-3xl overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full pointer-events-none opacity-10">
-        <div className="absolute top-[-50%] left-[-20%] w-[70%] h-[140%] rounded-full bg-brand-sky blur-[150px]" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[60%] h-[120%] rounded-full bg-brand-electric blur-[150px]" />
-      </div>
-
       <div className="plus-container relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="plus-h2 mb-4 !text-brand-sky">What Directors Say</h2>
-          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
-            Don&apos;t take our word for it—listen to directors who&apos;ve been in your shoes.
-          </p>
-        </div>
+        <h2 className="plus-h2 mb-12 text-center !text-brand-sky">What Directors Say</h2>
 
-        <div className="relative px-8 md:px-12 lg:px-16">
+        <div className="relative pb-16 md:pb-0 md:px-12 lg:px-16">
           <Carousel
             opts={{
               align: "start",
@@ -42,12 +30,11 @@ export default function Testimonials() {
                   key={index}
                   className="pl-2 md:pl-4 basis-full md:basis-1/2 lg:basis-1/3"
                 >
-                  <Card className="h-full border-none bg-white/10 backdrop-blur-sm text-white hover:bg-white/15 transition-colors duration-300">
+                  <Card className="h-full border-none bg-white/10 text-white">
                     <CardContent className="p-6 flex flex-col h-full">
                       <div className="flex-grow">
-                        <Quote className="w-8 h-8 text-brand-electric mb-4 opacity-80" />
-                        <blockquote className="text-sm leading-relaxed italic text-gray-200 mb-6">
-                          &quot;{testimonial.content}&quot;
+                        <blockquote className="text-base leading-relaxed text-white/90 mb-6">
+                          &ldquo;{testimonial.content}&rdquo;
                         </blockquote>
                       </div>
                       <div className="border-t border-white/10 pt-4">
@@ -57,7 +44,7 @@ export default function Testimonials() {
                         <div className="text-sm text-brand-electric">
                           {testimonial.title}
                         </div>
-                        <div className="text-sm text-gray-400">
+                        <div className="text-sm text-white/70">
                           {testimonial.school}
                         </div>
                       </div>
@@ -66,8 +53,8 @@ export default function Testimonials() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="left-0 md:-left-12 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white" />
-            <CarouselNext className="right-0 md:-right-12 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white" />
+            <CarouselPrevious className="left-[calc(50%-3rem)] md:-left-12 h-10 w-10 md:h-8 md:w-8 top-auto -bottom-14 translate-y-0 md:top-1/2 md:bottom-auto md:-translate-y-1/2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white focus-visible:ring-offset-brand-midnight" />
+            <CarouselNext className="right-[calc(50%-3rem)] md:-right-12 h-10 w-10 md:h-8 md:w-8 top-auto -bottom-14 translate-y-0 md:top-1/2 md:bottom-auto md:-translate-y-1/2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white focus-visible:ring-offset-brand-midnight" />
           </Carousel>
         </div>
       </div>

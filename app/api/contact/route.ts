@@ -140,7 +140,12 @@ export async function POST(request: NextRequest) {
         email,
         phone: rest.phone || null,
         service: type === 'resource_download' ? 'Visual Technique Guide Download' : isFreeShow ? FREE_SHOW_TITLE : ((rest.services?.length ? rest.services.join(', ') : (type || 'General Contact'))),
-        message: message || (type === 'resource_download' ? 'Resource Download Request' : ''),
+        // The inquiry form's only free-text box ("Notes or questions") posts
+        // as `instrumentation`; the email and Attio show it under that name,
+        // so only the stored row folds it into `message`.
+        message:
+          [message, rest.instrumentation].filter((part) => part?.trim()).join('\n\n') ||
+          (type === 'resource_download' ? 'Resource Download Request' : ''),
         source: submissionSource,
         status: 'new',
         ipAddress: ip,

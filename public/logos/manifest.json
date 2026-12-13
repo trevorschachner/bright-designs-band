@@ -1,11 +1,11 @@
 {
   "name": "Bright Designs Band",
   "short_name": "Bright Designs",
-  "description": "High-energy marching band show design and drill writing services",
+  "description": "Student-centered marching band show design, music and drill",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "theme_color": "#1A244D",
   "orientation": "portrait-primary",
   "categories": ["music", "education", "entertainment"],
   "icons": [

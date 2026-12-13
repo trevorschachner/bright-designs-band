@@ -22,8 +22,8 @@ export default async function ProfilePage() {
 
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
-      case 'owner': return 'bg-red-100 text-red-800 border-red-200'
-      case 'editor': return 'bg-blue-100 text-blue-800 border-blue-200'
+      case 'owner': return 'bg-destructive/10 text-destructive border-destructive/30'
+      case 'editor': return 'bg-secondary/10 text-brand-midnight border-secondary/30'
       default: return 'bg-muted text-foreground border-border'
     }
   }
@@ -39,14 +39,14 @@ export default async function ProfilePage() {
   return (
     <div className="container mx-auto py-8 px-4 max-w-4xl">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-foreground font-primary">Profile</h1>
+        <h1 className="text-4xl font-bold text-foreground font-heading">Profile</h1>
         <p className="text-muted-foreground mt-2">Manage your account information and settings</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {/* Profile Information */}
         <div className="md:col-span-2 space-y-6">
-          <Card className="frame-card">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Shield className="w-5 h-5" />
@@ -92,7 +92,7 @@ export default async function ProfilePage() {
           </Card>
 
           {/* Permissions */}
-          <Card className="frame-card">
+          <Card>
             <CardHeader>
               <CardTitle>Your Permissions</CardTitle>
               <CardDescription>
@@ -101,25 +101,25 @@ export default async function ProfilePage() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className={`p-4 rounded-lg border ${permissions.canAccessAdmin ? 'bg-green-50 border-green-200' : 'bg-muted/30 border-border'}`}>
+                <div className={`p-4 rounded-lg border ${permissions.canAccessAdmin ? 'bg-success/10 border-success/30' : 'bg-muted/30 border-border'}`}>
                   <div className="font-medium text-sm">Admin Access</div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {permissions.canAccessAdmin ? 'You can access the admin dashboard' : 'Standard user access only'}
                   </div>
                 </div>
-                <div className={`p-4 rounded-lg border ${permissions.canManageShows ? 'bg-green-50 border-green-200' : 'bg-muted/30 border-border'}`}>
+                <div className={`p-4 rounded-lg border ${permissions.canManageShows ? 'bg-success/10 border-success/30' : 'bg-muted/30 border-border'}`}>
                   <div className="font-medium text-sm">Manage Shows</div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {permissions.canManageShows ? 'You can create and edit shows' : 'View shows only'}
                   </div>
                 </div>
-                <div className={`p-4 rounded-lg border ${permissions.canManageTags ? 'bg-green-50 border-green-200' : 'bg-muted/30 border-border'}`}>
+                <div className={`p-4 rounded-lg border ${permissions.canManageTags ? 'bg-success/10 border-success/30' : 'bg-muted/30 border-border'}`}>
                   <div className="font-medium text-sm">Manage Tags</div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {permissions.canManageTags ? 'You can create and edit tags' : 'View tags only'}
                   </div>
                 </div>
-                <div className={`p-4 rounded-lg border ${permissions.canManageUsers ? 'bg-green-50 border-green-200' : 'bg-muted/30 border-border'}`}>
+                <div className={`p-4 rounded-lg border ${permissions.canManageUsers ? 'bg-success/10 border-success/30' : 'bg-muted/30 border-border'}`}>
                   <div className="font-medium text-sm">User Management</div>
                   <div className="text-xs text-muted-foreground mt-1">
                     {permissions.canManageUsers ? 'You can manage other users' : 'No user management access'}
@@ -132,7 +132,7 @@ export default async function ProfilePage() {
 
         {/* Quick Actions */}
         <div className="space-y-6">
-          <Card className="frame-card">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Settings className="w-5 h-5" />
@@ -157,20 +157,20 @@ export default async function ProfilePage() {
             </CardContent>
           </Card>
 
-          <Card className="frame-card">
+          <Card>
             <CardHeader>
               <CardTitle>Account Type Info</CardTitle>
             </CardHeader>
             <CardContent className="text-sm text-muted-foreground space-y-2">
               {userRole === 'editor' ? (
-                <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="font-medium text-blue-800">Editor</p>
-                  <p className="text-blue-700">You can manage shows, arrangements, tags, pieces and resources.</p>
+                <div className="p-3 bg-muted/30 border border-border rounded-lg">
+                  <p className="font-medium text-brand-midnight">Editor</p>
+                  <p className="text-brand-midnight">You can manage shows, arrangements, tags, pieces and resources.</p>
                 </div>
               ) : userRole === 'owner' ? (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <p className="font-medium text-red-800">Owner</p>
-                  <p className="text-red-700">You have full access, including who else has admin access.</p>
+                <div className="p-3 bg-destructive/10 border border-destructive/30 rounded-lg">
+                  <p className="font-medium text-destructive">Owner</p>
+                  <p className="text-destructive">You have full access, including who else has admin access.</p>
                 </div>
               ) : (
                 <div className="p-3 bg-muted/30 border border-border rounded-lg">

@@ -27,9 +27,9 @@ export default async function ArrangementsPage({ searchParams }: { searchParams:
   const filters = parseArrangementsQuery(await searchParams);
 
   return (
-    <div className="container mx-auto py-20">
+    <div className="container mx-auto px-4 py-10 sm:py-14">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-center mb-8">Arrangements</h1>
+        <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-brand-midnight mb-6">Arrangements</h1>
 
         <ResaleCallout kind="catalog" className="mb-8" />
 

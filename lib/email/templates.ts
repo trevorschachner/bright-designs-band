@@ -338,7 +338,7 @@ const CONFIRMATION_COPY: Record<ConfirmationKind, ConfirmationCopy> = {
     intro: "We've received your show inquiry, and we're looking forward to learning about your group!",
     stepsLabel: 'How it works from here',
     steps: [
-      'One of us replies within <strong>24 hours</strong> on business days.',
+      'One of us replies within <strong>24 hours</strong>.',
       'We set up a call about your group and your goals.',
       'We share concepts and drafts, then revise them with your feedback.',
     ],
@@ -347,13 +347,13 @@ const CONFIRMATION_COPY: Record<ConfirmationKind, ConfirmationCopy> = {
   },
   contact: {
     heading: name => (name ? `Thanks for the message, ${name}!` : 'Thanks for the message!'),
-    intro: "We've received your message, and one of us will reply within 24 hours on business days.",
+    intro: "We've received your message, and one of us will reply within 24 hours.",
     cta: { label: 'Browse our shows', href: `${SITE_URL}/shows` },
     closing: 'If you think of anything else, just reply to this email!',
   },
   resource_download: {
     heading: name => (name ? `Thanks, ${name}!` : 'Thanks!'),
-    intro: "We've received your guide request, and one of us will send it within 24 hours on business days.",
+    intro: "We've received your guide request, and one of us will send it within 24 hours.",
     cta: { label: 'Browse our shows', href: `${SITE_URL}/shows` },
     closing: 'If you have questions in the meantime, just reply to this email!',
   },

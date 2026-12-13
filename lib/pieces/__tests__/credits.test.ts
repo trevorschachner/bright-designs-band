@@ -36,6 +36,15 @@ describe('piecesToCredit', () => {
     expect(piecesToCredit(part, [libertango])).toEqual([libertango])
   })
 
+  it("drops a credited piece's composer when the part already shows it", () => {
+    const part = { title: 'Overture to Newsies (Opener)', composer: 'Alan Menken' }
+    const overture = { title: 'Newsies: Overture', composer: 'alan menken ' }
+    expect(piecesToCredit(part, [overture, libertango])).toEqual([
+      { title: 'Newsies: Overture', composer: null },
+      libertango,
+    ])
+  })
+
   it('returns nothing for a part with no pieces', () => {
     expect(piecesToCredit({ title: 'Part 1', composer: null }, [])).toEqual([])
   })

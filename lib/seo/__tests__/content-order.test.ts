@@ -21,6 +21,6 @@ describe('page content comes before the footer in the HTML', () => {
   it('the root layout does not wrap children in a Suspense fallback', () => {
     const layout = readFileSync(join(root, 'app/layout.tsx'), 'utf8')
     expect(layout).not.toMatch(/<Suspense/)
-    expect(layout).toMatch(/<main>\{children\}<\/main>/)
+    expect(layout).toMatch(/<main[^>]*>\{children\}<\/main>/)
   })
 })

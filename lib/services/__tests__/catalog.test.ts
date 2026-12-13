@@ -28,7 +28,11 @@ vi.mock('@/lib/database', () => {
     isDatabaseConfigured: () => true,
     db: {
       select: () => ({
-        from: () => Object.assign(countResult(), { where: countResult }),
+        from: () => {
+          // The count query awaits `.from()` or `.where()`; the tag-search subquery chains `.innerJoin().where()`.
+          const chain = Object.assign(countResult(), { where: countResult, innerJoin: () => chain })
+          return chain
+        },
       }),
       query: {
         shows: { findMany: showsFindMany },
@@ -169,11 +173,11 @@ describe('cache keys', () => {
     )
   })
 
-  it('queryShows makes one cached read, keyed shows-page-v6 plus the canonical params, under the list tags', async () => {
+  it('queryShows makes one cached read, keyed shows-page-v7 plus the canonical params, under the list tags', async () => {
     await queryShows(parseShowsQuery(q({ page: '2', limit: '12' })))
     expect(cacheCalls).toHaveLength(1)
     const [call] = cacheCalls
-    expect(call.key).toEqual(['shows-page-v6'])
+    expect(call.key).toEqual(['shows-page-v7'])
     expect(call.args).toEqual([{ conditions: [], sort: [], page: 2, limit: 12 }])
     expect(call.opts.tags).toEqual(expect.arrayContaining(['shows', 'arrangements', 'tags']))
     expect(call.opts.revalidate).toBe(3600)
@@ -191,6 +195,34 @@ describe('cache keys', () => {
     const opts = arrangementsFindMany.mock.calls[0][0] as { columns: Record<string, boolean>; with: Record<string, unknown> }
     expect(Object.keys(opts.columns).sort()).toEqual(['composer', 'durationSeconds', 'id', 'slug', 'title'])
     expect(opts.with).not.toHaveProperty('arrangementsToTags')
+  })
+})
+
+describe('duration sort', () => {
+  // shows.duration is text: ordering the column put "10:00" before "7:30".
+  it('orders Shortest / Longest by m:ss parsed to seconds, nulls last', async () => {
+    const { PgDialect } = await import('drizzle-orm/pg-core')
+    await queryShows(parseShowsQuery(q({ sort: '-duration' })))
+    const opts = showsFindMany.mock.calls[0][0] as { orderBy: unknown[] }
+    const rendered = new PgDialect().sqlToQuery(opts.orderBy[0] as never).sql
+    expect(rendered).toContain("split_part(trim(\"shows\".\"duration\"), ':', 1)::int * 60")
+    expect(rendered).toMatch(/desc nulls last$/)
+  })
+})
+
+describe('collection covers', () => {
+  it('reads three rows of art only: no tags, parts or audio', async () => {
+    const { getCollectionCovers } = await import('@/lib/services/shows')
+    showsFindMany.mockResolvedValueOnce([
+      { id: 1, graphicUrl: 'https://cdn.example/a.webp', thumbnailUrl: null, files: [] },
+      { id: 2, graphicUrl: null, thumbnailUrl: null, files: [] },
+    ])
+    const covers = await getCollectionCovers({ difficulty: 'Beginner' })
+    const opts = showsFindMany.mock.calls[0][0] as { limit: number; columns: Record<string, boolean>; with: Record<string, unknown> }
+    expect(opts.limit).toBe(3)
+    expect(Object.keys(opts.columns).sort()).toEqual(['graphicUrl', 'id', 'thumbnailUrl'])
+    expect(Object.keys(opts.with)).toEqual(['files'])
+    expect(covers).toEqual([{ id: 1, art: 'https://cdn.example/a.webp' }])
   })
 })
 

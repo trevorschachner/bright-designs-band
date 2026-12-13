@@ -28,7 +28,6 @@ export interface SiteConfig {
     groups: FooterGroup[]
     copyright?: string
   }
-  social?: NavigationItem[]
 }
 
 export const siteConfig: SiteConfig = {
@@ -47,14 +46,13 @@ export const siteConfig: SiteConfig = {
   //   { label: "API Docs", href: "/docs/api" },
   // ],
   ctas: {
-    secondary: { label: "Contact Us", href: "/contact" },
+    secondary: { label: "Contact us", href: "/contact" },
   },
   footer: {
     groups: [
       {
         title: "Company",
         links: [
-          { label: "Home", href: "/" },
           { label: "About", href: "/about" },
           { label: "FAQ", href: "/faqs" },
         ],
@@ -73,17 +71,11 @@ export const siteConfig: SiteConfig = {
           { label: "Free Guides", href: "/resources" },
           { label: "Design Guide", href: "/blog/how-to-choose-a-designer" },
           { label: "Success Stories", href: "/blog/case-studies" },
-          { label: "Contact Form", href: "/contact" },
         ],
       },
     ],
-    copyright: `© ${new Date().getFullYear()} Bright Designs LLC. All rights reserved.`,
+    copyright: `© ${new Date().getFullYear()} Bright Designs LLC`,
   },
-  social: [
-    { label: "Instagram", href: "https://instagram.com/brightdesignsband" },
-    { label: "Facebook", href: "https://facebook.com/brightdesignsband" },
-    // { label: "Twitter", href: "https://twitter.com/brightdesigns" },
-  ],
 }
 
 // Export individual properties for backward compatibility
@@ -92,6 +84,5 @@ export const navigation = siteConfig.navigation
 export const resources = siteConfig.resources
 export const ctas = siteConfig.ctas
 export const footer = siteConfig.footer
-export const social = siteConfig.social
 
 

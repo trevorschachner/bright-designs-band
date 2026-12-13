@@ -3,13 +3,22 @@
 import { Button } from '@/components/ui/button';
 import type { FilterField } from '@/lib/filters/types';
 import { useCatalogUrlState } from '@/lib/hooks/use-catalog-url-state';
+import { conditionLabel, sortLabel, SHOW_SORT_OPTIONS, type SortOption } from '@/lib/filters/labels';
 
 /**
  * The removable chips above the show grid (search, conditions, sort, clear
  * all). Each removal writes the URL at once; the server renders the new list.
  * Reads useSearchParams: render inside <Suspense>.
  */
-export function ActiveFilterChips({ filterFields, defaultLimit }: { filterFields: FilterField[]; defaultLimit?: number }) {
+export function ActiveFilterChips({
+  filterFields,
+  defaultLimit,
+  sortOptions = SHOW_SORT_OPTIONS,
+}: {
+  filterFields: FilterField[];
+  defaultLimit?: number;
+  sortOptions?: SortOption[];
+}) {
   const { filterState, setFilterState } = useCatalogUrlState({ filterFields, defaultLimit });
   const set = (next: typeof filterState) => setFilterState(next, { immediate: true });
 
@@ -30,9 +39,6 @@ export function ActiveFilterChips({ filterFields, defaultLimit }: { filterFields
       )}
 
       {filterState.conditions.map((condition, index) => {
-        const displayValue = Array.isArray(condition.values)
-          ? condition.values.join(', ')
-          : String(condition.value ?? '');
         return (
           <Button
             key={`${condition.field}-${index}`}
@@ -43,7 +49,7 @@ export function ActiveFilterChips({ filterFields, defaultLimit }: { filterFields
               set({ ...filterState, conditions: filterState.conditions.filter((_, i) => i !== index), page: 1 })
             }
           >
-            {condition.field}: {displayValue}
+            {conditionLabel(condition)}
             <span className="ml-2">×</span>
           </Button>
         );
@@ -57,7 +63,7 @@ export function ActiveFilterChips({ filterFields, defaultLimit }: { filterFields
           className="h-8"
           onClick={() => set({ ...filterState, sort: filterState.sort.filter((_, i) => i !== index), page: 1 })}
         >
-          {sort.field === 'popularity' ? 'Sort: Most popular' : `Sort: ${sort.field} (${sort.direction})`}
+          Sort: {sortLabel(sort, sortOptions)}
           <span className="ml-2">×</span>
         </Button>
       ))}

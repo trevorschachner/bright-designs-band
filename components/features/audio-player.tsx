@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Slider } from "@/components/ui/slider"
+import * as SliderPrimitive from "@radix-ui/react-slider"
 import { Play, Pause, Volume2, VolumeX, Download, SkipBack, SkipForward } from "lucide-react"
 import { Waveform } from "@/components/ui/waveform"
 import { playerTime } from '@/lib/display'
@@ -36,13 +36,38 @@ interface AudioPlayerComponentProps {
   showTitle?: string // Show these tracks belong to (shown in analytics/bar metadata)
 }
 
-const toPlayable = (track: AudioTrack, showTitle?: string): PlayableTrack => ({
+export const toPlayable = (track: AudioTrack, showTitle?: string): PlayableTrack => ({
   src: track.url,
   title: track.title,
   showTitle,
   arrangementId: track.id,
   imageUrl: track.imageUrl,
 })
+
+/**
+ * The ui Slider puts no name on its thumb (the element with role="slider"),
+ * so screen readers read "slider 0". This one names it and uses a 24 px thumb.
+ */
+function LabeledSlider({ label, valueText, className, ...props }: React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root> & {
+  label: string
+  valueText?: string
+}) {
+  return (
+    <SliderPrimitive.Root
+      className={`relative flex w-full h-6 touch-none select-none items-center ${className ?? ""}`}
+      {...props}
+    >
+      <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
+        <SliderPrimitive.Range className="absolute h-full bg-action" />
+      </SliderPrimitive.Track>
+      <SliderPrimitive.Thumb
+        aria-label={label}
+        aria-valuetext={valueText}
+        className="block h-6 w-6 rounded-full border-2 border-brand-midnight bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      />
+    </SliderPrimitive.Root>
+  )
+}
 
 function Progress({ currentTime, duration, compact, onSeek }: {
   currentTime: number
@@ -52,18 +77,52 @@ function Progress({ currentTime, duration, compact, onSeek }: {
 }) {
   return (
     <div className={compact ? "mb-2" : "mb-4"}>
-      <Slider
+      <LabeledSlider
+        label="Seek"
+        valueText={`${playerTime(currentTime)} of ${playerTime(duration)}`}
         value={[currentTime]}
         max={duration || 100}
         step={0.1}
         onValueChange={(value) => onSeek?.(value[0])}
-        className="w-full cursor-pointer"
+        className="cursor-pointer"
       />
       <div className="flex justify-between text-xs text-muted-foreground mt-1">
         <span>{playerTime(currentTime)}</span>
         <span>{playerTime(duration)}</span>
       </div>
     </div>
+  )
+}
+
+/**
+ * One button that plays a page's whole queue from the top (or pauses/resumes
+ * it once one of its tracks is loaded). For a page's first screen, where the
+ * full player sits further down.
+ */
+export function PlayQueueButton({ tracks, showTitle, label, className, variant = "default" }: {
+  tracks: AudioTrack[]
+  showTitle?: string
+  label: string
+  className?: string
+  variant?: "default" | "outline"
+}) {
+  const { play, toggle } = useAudioActions()
+  const { track, playing } = useAudioState()
+  const queue = useMemo(() => tracks.map((t) => toPlayable(t, showTitle)), [tracks, showTitle])
+  const isMine = track !== null && queue.some((q) => q.src === track.src)
+  const isPlaying = isMine && playing
+  if (queue.length === 0) return null
+  return (
+    <Button
+      type="button"
+      size="lg"
+      variant={variant}
+      className={className}
+      onClick={() => (isMine ? toggle() : play(queue[0], queue))}
+    >
+      {isPlaying ? <Pause className="w-4 h-4 mr-2 fill-current" aria-hidden="true" /> : <Play className="w-4 h-4 mr-2 fill-current" aria-hidden="true" />}
+      {isPlaying ? "Pause" : label}
+    </Button>
   )
 }
 
@@ -194,7 +253,7 @@ export function AudioPlayerComponent({
       {/* Track List - Simple and clean */}
       {tracks.length > 1 && !compact && (
         <div className="space-y-2">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+          <h4 className="text-sm font-semibold text-muted-foreground mb-2">
             Tracks
           </h4>
           <div className="space-y-1">
@@ -204,13 +263,13 @@ export function AudioPlayerComponent({
                 onClick={() => handleTrackChange(index)}
                 className={`w-full text-left flex items-center gap-3 p-3 rounded-lg transition-colors ${
                   currentTrack === index
-                    ? "bg-primary/10 border border-primary/20"
+                    ? "bg-action/10 border border-action/20"
                     : "hover:bg-muted/50 border border-transparent"
                 }`}
               >
                 <div className="w-8 h-8 flex items-center justify-center flex-shrink-0 rounded-full bg-muted">
                   {currentTrack === index && isPlaying ? (
-                    <Pause className="w-4 h-4 text-primary" />
+                    <Pause className="w-4 h-4 text-brand-midnight" />
                   ) : (
                     <Play className="w-4 h-4 text-muted-foreground" />
                   )}
@@ -239,8 +298,8 @@ export function AudioPlayerComponent({
       {/* Compact track list for compact mode */}
       {tracks.length > 1 && compact && (
         <div className="space-y-1">
-          <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-            {tracks.length} Tracks
+          <h4 className="text-sm font-semibold text-muted-foreground mb-2">
+            {tracks.length} tracks
           </h4>
           <div className="space-y-1">
             {tracks.map((track, index) => (
@@ -249,13 +308,13 @@ export function AudioPlayerComponent({
                 onClick={() => handleTrackChange(index, true)}
                 className={`w-full min-h-11 text-left flex items-center gap-3 px-2 py-1.5 rounded transition-colors text-sm ${
                   currentTrack === index
-                    ? "bg-primary/10 border border-primary/20"
+                    ? "bg-action/10 border border-action/20"
                     : "hover:bg-muted/50 border border-transparent"
                 }`}
               >
                 <div className="w-8 h-8 flex items-center justify-center flex-shrink-0 rounded-full bg-muted">
                   {currentTrack === index && isPlaying ? (
-                    <Pause className="w-4 h-4 text-primary" />
+                    <Pause className="w-4 h-4 text-brand-midnight" />
                   ) : (
                     <Play className="w-4 h-4 text-muted-foreground" />
                   )}
@@ -363,7 +422,9 @@ export function AudioPlayerComponent({
                 <Volume2 className={compact ? "w-3.5 h-3.5" : "w-4 h-4"} />
               )}
             </Button>
-            <Slider
+            <LabeledSlider
+              label="Volume"
+              valueText={`${Math.round((isMuted ? 0 : volume) * 100)}%`}
               value={[isMuted ? 0 : volume]}
               max={1}
               step={0.01}
@@ -400,7 +461,7 @@ export function AudioPlayerComponent({
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-lg">
             {isPlaying ? (
-              <Waveform isPlaying={true} className="text-primary" />
+              <Waveform isPlaying={true} className="text-brand-midnight" />
             ) : (
               <Volume2 className="w-5 h-5" />
             )}
@@ -419,7 +480,7 @@ export function AudioPlayerComponent({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           {isPlaying ? (
-            <Waveform isPlaying={true} className="text-primary" />
+            <Waveform isPlaying={true} className="text-brand-midnight" />
           ) : (
             <Volume2 className="w-5 h-5" />
           )}
@@ -433,4 +494,3 @@ export function AudioPlayerComponent({
   )
 }
 
-export const audioPlayerStyles = ``

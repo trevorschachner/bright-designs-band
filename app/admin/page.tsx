@@ -72,7 +72,7 @@ export default async function AdminPage() {
       </Breadcrumb>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-4xl font-bold text-foreground font-primary">Admin Dashboard</h1>
+          <h1 className="text-4xl font-bold text-foreground font-heading">Admin Dashboard</h1>
           <div className="flex items-center space-x-4 mt-2">
             <p className="text-muted-foreground">Welcome back, {user.email}</p>
             <Badge className={getRoleBadgeColor(userRole)}>
@@ -97,7 +97,7 @@ export default async function AdminPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {permissions.canManageShows && (
-          <Card className="frame-card cursor-pointer">
+          <Card className="cursor-pointer p-6">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Manage Shows</CardTitle>
               <Music className="h-4 w-4 text-muted-foreground" />
@@ -115,7 +115,7 @@ export default async function AdminPage() {
         )}
 
         {permissions.canManageTags && (
-          <Card className="frame-card cursor-pointer">
+          <Card className="cursor-pointer p-6">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Manage Tags</CardTitle>
               <Tags className="h-4 w-4 text-muted-foreground" />
@@ -133,7 +133,7 @@ export default async function AdminPage() {
         )}
 
         {permissions.canEditArrangements && (
-          <Card className="frame-card cursor-pointer">
+          <Card className="cursor-pointer p-6">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Manage Pieces</CardTitle>
               <ListMusic className="h-4 w-4 text-muted-foreground" />
@@ -151,7 +151,7 @@ export default async function AdminPage() {
         )}
 
         {permissions.canManageShows && (
-          <Card className="frame-card cursor-pointer">
+          <Card className="cursor-pointer p-6">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Manage Resources</CardTitle>
               <FileText className="h-4 w-4 text-muted-foreground" />
@@ -169,7 +169,7 @@ export default async function AdminPage() {
         )}
 
         {permissions.canViewAnalytics && (
-          <Card className="frame-card">
+          <Card className="p-6">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Web Analytics (PostHog)</CardTitle>
               <BarChart3 className="h-4 w-4 text-muted-foreground" />
@@ -201,7 +201,7 @@ export default async function AdminPage() {
         )}
 
         {permissions.canManageUsers && (
-          <Card className="frame-card cursor-pointer">
+          <Card className="cursor-pointer p-6">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">User Management</CardTitle>
               <Users className="h-4 w-4 text-muted-foreground" />

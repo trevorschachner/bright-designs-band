@@ -91,35 +91,35 @@ export function Pagination({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
-      {/* Results Info */}
-      <div className="text-sm text-muted-foreground">
-        Showing {startResult} to {endResult} of {total} results
+    <nav aria-label="Pagination" className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4">
+      <div className="text-sm text-muted-foreground tabular-nums">
+        Showing {startResult}–{endResult} of {total}
       </div>
 
-      {/* Pagination Controls */}
-      <div className="flex items-center gap-2">
-        {/* Items per page */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">Show:</span>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {/* Page size: desktop only. On a phone it pushed the row past 320 px. */}
+        <div className="hidden sm:flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Per page</span>
           {/* Reads useSearchParams: its own boundary keeps the page from bailing out. */}
           <Suspense fallback={null}>
             <LimitSelect limit={limit} options={limitOptions} defaultLimit={defaultLimit} />
           </Suspense>
         </div>
 
-        {/* Page Navigation */}
         <div className="flex items-center gap-1">
-          {/* Previous Button */}
           <PageLink href={hasPrev ? hrefForPage(page - 1) : undefined} label="Previous page">
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </PageLink>
 
-          {/* Page Numbers */}
+          {/* Phones: "Page 2 of 9" between the arrows instead of every number. */}
+          <span className="px-3 text-sm tabular-nums sm:hidden" aria-current="page">
+            Page {page} of {totalPages}
+          </span>
+
           {pageNumbers.map((pageNum, index) => {
             if (pageNum === 'ellipsis') {
               return (
-                <div key={`ellipsis-${index}`} className="px-2">
+                <div key={`ellipsis-${index}`} className="hidden px-2 sm:block">
                   <MoreHorizontal className="w-4 h-4 text-muted-foreground" />
                 </div>
               );
@@ -130,26 +130,22 @@ export function Pagination({
                 key={pageNum}
                 variant={pageNum === page ? 'default' : 'outline'}
                 size="sm"
-                className="min-w-[2.5rem]"
+                className="hidden min-w-[2.5rem] sm:inline-flex"
                 asChild
               >
-                <Link
-                  href={hrefForPage(pageNum)}
-                  aria-current={pageNum === page ? 'page' : undefined}
-                >
+                <Link href={hrefForPage(pageNum)} aria-current={pageNum === page ? 'page' : undefined}>
                   {pageNum}
                 </Link>
               </Button>
             );
           })}
 
-          {/* Next Button */}
           <PageLink href={hasNext ? hrefForPage(page + 1) : undefined} label="Next page">
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </PageLink>
         </div>
       </div>
-    </div>
+    </nav>
   );
 }
 
@@ -157,13 +153,13 @@ export function Pagination({
 function PageLink({ href, label, children }: { href?: string; label: string; children: ReactNode }) {
   if (!href) {
     return (
-      <Button variant="outline" size="sm" disabled aria-label={label}>
+      <Button variant="outline" size="sm" className="h-11 w-11 sm:h-9 sm:w-9" disabled aria-label={label}>
         {children}
       </Button>
     );
   }
   return (
-    <Button variant="outline" size="sm" asChild>
+    <Button variant="outline" size="sm" className="h-11 w-11 sm:h-9 sm:w-9" asChild>
       <Link href={href} aria-label={label}>
         {children}
       </Link>

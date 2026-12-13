@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Pagination } from '@/components/features/filters/pagination';
 import type { ShowCardItem } from '@/components/features/shows/ShowCard';
+import { SHOWS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
 import { CATALOG_LIMIT_OPTIONS, catalogHref } from '@/lib/filters/catalog-params';
 import { queryShows, SHOWS_DEFAULT_LIMIT, type CatalogFilters, type CatalogPage } from '@/lib/services/catalog';
 import type { ShowListItem } from '@/lib/services/shows';
@@ -24,6 +24,8 @@ function toCardItem(show: ShowListItem): ShowCardItem {
     imageUrl: show.imageUrl,
     showsToTags: show.showsToTags,
     arrangements: show.arrangements.map(({ id, slug, title, scene }) => ({ id, slug, title, scene })),
+    ensembleSize: show.ensembleSize,
+    preview: show.preview,
   };
 }
 
@@ -53,13 +55,10 @@ export async function ShowsList({ filters }: { filters: CatalogFilters }) {
 
       {items.length === 0 && (
         <div className="text-center py-20">
-          <div className="text-muted-foreground mb-4">
-            <Users className="w-16 h-16 mx-auto mb-4 opacity-50" />
-            <h3 className="text-xl font-semibold mb-2">No shows found</h3>
-            <p>Try adjusting your filters or search terms.</p>
-          </div>
+          <h2 className="text-xl font-semibold mb-2">No shows match these filters</h2>
+          <p className="text-muted-foreground mb-6">Try fewer filters or a different search.</p>
           <Button asChild>
-            <Link href={PATHS.shows}>Clear All Filters</Link>
+            <Link href={PATHS.shows}>Clear all filters</Link>
           </Button>
         </div>
       )}
@@ -67,7 +66,7 @@ export async function ShowsList({ filters }: { filters: CatalogFilters }) {
       {items.length > 0 && (
         <Pagination
           pagination={paginationFor(page)}
-          hrefForPage={(p) => catalogHref(PATHS.shows, { ...filters, page: p }, SHOWS_DEFAULT_LIMIT)}
+          hrefForPage={(p) => catalogHref(PATHS.shows, { ...filters, page: p }, SHOWS_DEFAULT_LIMIT, SHOWS_FILTER_FIELDS)}
           limitOptions={CATALOG_LIMIT_OPTIONS}
           defaultLimit={SHOWS_DEFAULT_LIMIT}
         />
@@ -76,8 +75,8 @@ export async function ShowsList({ filters }: { filters: CatalogFilters }) {
   );
 }
 
-/** "N results found", for the sidebar. Shares the list's read (React cache). */
+/** "N shows", for the sidebar and the mobile sheet's button. Shares the list's read (React cache). */
 export async function ShowsResultCount({ filters }: { filters: CatalogFilters }) {
   const { total } = await queryShows(filters);
-  return <>{`${total} result${total !== 1 ? 's' : ''} found`}</>;
+  return <>{`${total} show${total !== 1 ? 's' : ''}`}</>;
 }

@@ -80,4 +80,24 @@ describe('composition', () => {
     expect(plan.where).toBeUndefined()
     expect(plan.orderBy).toBe(fallback)
   })
+
+  it('ORs searchAlso predicates into the free-text search with the escaped pattern', () => {
+    const seen: string[] = []
+    const plan = buildTableQuery(shows, state([], [], 'small_band'), {
+      searchable: ['title'],
+      searchAlso: [(pattern) => { seen.push(pattern); return sql`tag ilike ${pattern}` }],
+    })
+    expect(seen).toEqual(['%small\\_band%'])
+    const rendered = new PgDialect().sqlToQuery(plan.where as SQL).sql
+    expect(rendered).toContain(' or ')
+  })
+
+  it('orders by a sort expression instead of the column when one is given, nulls last', () => {
+    const render = (o: unknown) => new PgDialect().sqlToQuery(o as SQL).sql
+    const seconds = sql`seconds_of(${shows.duration})`
+    const plan = buildTableQuery(shows, state([], [{ field: 'duration', direction: 'desc' }]), {
+      sortExpressions: { duration: seconds },
+    })
+    expect(render(plan.orderBy[0])).toBe('seconds_of("shows"."duration") desc nulls last')
+  })
 })

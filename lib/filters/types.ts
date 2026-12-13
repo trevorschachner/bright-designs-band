@@ -34,6 +34,8 @@ export interface FilterField {
   min?: number;
   max?: number;
   description?: string; // Human-readable definition/explanation of the field
+  /** The flat URL param for an enum field (`size` for ensembleSize). Defaults to the key. */
+  param?: string;
 }
 
 export interface FilterCondition {

@@ -132,6 +132,7 @@ Every variable is listed and described in `.env.example`. Server-side variables 
 
 ## Docs
 
+- `DESIGN.md`: the design system as checkable rules (colour roles with contrast, type, spacing, components, motion, copy).
 - `CONTEXT.md`: one-page orientation (data model, where things live, auth, caching, current program).
 - `docs/adr/`: architecture decision records. Start with `0001-overhaul-program.md`.
 - `docs/sheet-sync.md`: how the Google Sheets mirror the site (IMPORTDATA tabs, site-owned vs sheet-only columns).
