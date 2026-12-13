@@ -7,7 +7,7 @@
 import { db } from '@/lib/database';
 import { mediaProxyUrl } from '@/lib/media/public-url';
 import { arrangementPieces, arrangements, arrangementsToTags, files, showArrangements, shows } from '@/lib/database/schema';
-import { and, asc, eq, exists, inArray, sql, count } from 'drizzle-orm';
+import { and, asc, eq, exists, inArray, sql, count, type SQL } from 'drizzle-orm';
 import { buildTableQuery } from '@/lib/filters/table-query';
 import type { FilterState } from '@/lib/filters/types';
 import { TAGS } from '@/lib/cache-tags';
@@ -55,6 +55,12 @@ export type ArrangementListItem = {
 };
 
 /**
+ * The catalog's order when the visitor picks none. Titles repeat, so the
+ * primary key ends it: a paged read needs a unique last key (#129).
+ */
+export const ARRANGEMENTS_DEFAULT_ORDER: SQL[] = [asc(arrangements.title), asc(arrangements.id)];
+
+/**
  * One page of the arrangements catalog. Throws UnknownFilterFieldError for a
  * filter naming a field arrangements does not have (the route answers 400).
  */
@@ -83,7 +89,7 @@ async function fetchArrangementsPage(
             )
         ),
     },
-    defaultOrderBy: [arrangements.title],
+    defaultOrderBy: ARRANGEMENTS_DEFAULT_ORDER,
   });
 
   const countQuery = db.select({ count: count() }).from(arrangements);

@@ -109,3 +109,14 @@ describe('getArrangementBySlug', () => {
     await expect(getArrangementBySlug('pipeline')).rejects.toThrow('timeout')
   })
 })
+
+describe('ARRANGEMENTS_DEFAULT_ORDER', () => {
+  // Titles repeat, so title alone left page boundaries unstable (#129).
+  it('orders by title and ends in the primary key', async () => {
+    const { ARRANGEMENTS_DEFAULT_ORDER } = await import('@/lib/services/arrangements')
+    const { PgDialect } = await import('drizzle-orm/pg-core')
+    const { sql } = await import('drizzle-orm')
+    const { sql: text } = new PgDialect().sqlToQuery(sql.join(ARRANGEMENTS_DEFAULT_ORDER, sql`, `))
+    expect(text).toBe('"arrangements"."title" asc, "arrangements"."id" asc')
+  })
+})
