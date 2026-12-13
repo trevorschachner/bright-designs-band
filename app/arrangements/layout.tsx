@@ -14,8 +14,8 @@ export default function ArrangementsLayout({
   return (
     <>
       {children}
-      {/* Structured data for arrangements service */}
-      <JsonLd data={marchingBandSchemas.arrangementService} />
+      {/* Structured data: building a show from library movements */}
+      <JsonLd data={marchingBandSchemas.buildYourOwn} />
     </>
   );
 }

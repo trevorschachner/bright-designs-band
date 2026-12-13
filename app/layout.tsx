@@ -8,7 +8,7 @@ import { CTASection } from "@/components/layout/cta-section"
 import { brand, navigation, resources, ctas, footer } from "@/config/site"
 import { generateMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
 import { JsonLd } from "@/components/features/seo/JsonLd"
-import { organizationSchema, localBusinessSchema } from "@/lib/seo/structured-data"
+import { organizationSchema, localBusinessSchema, marchingBandSchemas } from "@/lib/seo/structured-data"
 import { GlobalAudioPlayerBar } from "@/components/features/global-audio-player-bar"
 import { PageTrailRecorder } from "@/components/layout/page-trail-recorder"
 import { AudioProvider } from "@/components/features/audio/AudioProvider"
@@ -56,8 +56,8 @@ export default function RootLayout({
         <link rel="manifest" href="/logos/manifest.json" />
       </head>
       <body suppressHydrationWarning className={`${poppins.variable} font-sans`}>
-        {/* Organization and Local Business structured data */}
-        <JsonLd data={[organizationSchema, localBusinessSchema]} />
+        {/* Organization, WebSite and business structured data */}
+        <JsonLd data={[organizationSchema, marchingBandSchemas.website, localBusinessSchema]} />
         
         <a
           href="#main"

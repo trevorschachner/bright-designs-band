@@ -28,7 +28,7 @@ describe('createFAQSchema', () => {
     const schema = createFAQSchema(FAQS) as { '@type': string; mainEntity: { name: string; acceptedAnswer: { text: string } }[] }
     expect(schema['@type']).toBe('FAQPage')
     expect(schema.mainEntity).toHaveLength(FAQ_SECTIONS.flatMap((s) => s.items).length)
-    expect(schema.mainEntity).toHaveLength(15)
+    expect(schema.mainEntity).toHaveLength(18)
     expect(schema.mainEntity[0]).toMatchObject({
       '@type': 'Question',
       name: FAQS[0].question,

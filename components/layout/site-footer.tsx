@@ -4,6 +4,7 @@ import { Mail, Youtube, Instagram, Facebook, Linkedin } from "lucide-react"
 import Image from "next/image"
 import type { FooterGroup } from "@/config/site"
 import { SOCIAL_PROFILES } from "@/lib/seo/social"
+import { brand } from "@/lib/content/brand"
 
 type SiteFooterProps = {
   footer?: { groups: FooterGroup[]; copyright?: string }
@@ -35,7 +36,7 @@ export function SiteFooter({ footer }: SiteFooterProps) {
 							className="h-10 w-auto mb-4"
 						/>
 						<p className="plus-body-sm text-muted-foreground mb-6 max-w-sm">
-							Student-centered marching band show design: music, drill and full shows. Based in South Carolina.
+							{brand.idea}. Custom music, drill and choreography, and complete shows for sale. Based in {brand.location}.
 						</p>
 						<Button asChild size="sm">
 							<Link href="/contact">

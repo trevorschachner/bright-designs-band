@@ -32,7 +32,7 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   brand: {
-    name: "Bright Designs Band",
+    name: "Bright Designs",
   },
   navigation: [
     { label: "Home", href: "/" },
@@ -61,7 +61,9 @@ export const siteConfig: SiteConfig = {
         title: "Explore",
         links: [
           { label: "Shows", href: "/shows" },
+          { label: "Shows by grade and theme", href: "/collections" },
           { label: "Arrangements", href: "/arrangements" },
+          { label: "Services", href: "/services" },
         ],
       },
       {

@@ -10,8 +10,8 @@ import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
 export const revalidate = 3600;
 
 export const metadata: Metadata = buildMetadata({
-  title: "Marching Band Show Collections - Curated Lists | Bright Designs",
-  description: "Explore curated collections of marching band shows by style, difficulty, and ensemble size. Find the perfect show for your band's unique needs.",
+  title: "Marching Band Shows by Grade, Band Size and Theme | Bright Designs",
+  description: "Our marching band shows grouped by grade level, band size and theme: easy and grade 3 shows, shows for small bands, competitive shows, indoor winds and more.",
   path: "/collections",
 });
 
@@ -45,7 +45,7 @@ export default async function CollectionsIndexPage() {
       <section className="py-12 sm:py-16 bg-background">
         <div className="container mx-auto px-4">
           <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed mb-12">
-            Collections are the quickest way into the catalog. Every show here is a complete marching band production we wrote for a real program, and every one is for sale as-is, as separate arrangements, or as the start of a partial custom show. Start with your band&apos;s grade level or size, or browse by theme if you already know the story you want to tell. Pricing is quoted per program; tell us which show you are looking at and we will send a quote within 24 hours.
+            Collections are the quickest way into the catalog. Every show here is a complete marching band production we wrote for a real program, and every one is for sale as a complete show or as movements for a show you build from our library. Start with your band&apos;s grade level or size, or browse by theme if you already know the story you want to tell. Pricing is quoted per program; tell us which show you are looking at and we will send a quote.
           </p>
           {SECTIONS.map(({ heading, match }) => {
             const items = published.filter(match);
