@@ -1,4 +1,4 @@
-import { and, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, getTableColumns, or, sql, type SQL } from 'drizzle-orm'
 import { likePattern } from './admin-search'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { QueryBuilder } from './query-builder'
@@ -33,7 +33,10 @@ export interface TableQueryOptions {
   relations?: Record<string, RelationHandler>
   /** Predicates the route adds itself, e.g. a `featured` flag. */
   extra?: SQL[]
-  /** Ordering to use when the caller asked for none. */
+  /**
+   * Ordering to use when the caller asked for none. End it in the primary key:
+   * a paged read needs a unique final key or pages can repeat and skip rows.
+   */
   defaultOrderBy?: OrderBy[]
   /**
    * What to order by for a sort field when the bare column is wrong, e.g.
@@ -99,7 +102,26 @@ export function buildTableQuery(
   return { where, orderBy }
 }
 
+/**
+ * The chosen sort, then the primary key. Postgres keeps no stable order among
+ * ties between LIMIT/OFFSET queries, and the catalog sorts tie a lot (most
+ * shows have popularity 0, many have no duration), so without a unique last
+ * key page 2 could repeat an item from page 1 and skip another (#129).
+ */
 function buildOrderBy(table: PgTable, sort: FilterState['sort'], expressions: Record<string, SQL>): OrderBy[] {
+  const chosen = sortTerms(table, sort, expressions)
+  const key = primaryKeyOf(table)
+  const last = sort[sort.length - 1]
+  const endsInKey = last && !(last.field in expressions) && table[last.field as keyof typeof table] === key
+  return !key || endsInKey ? chosen : [...chosen, asc(key)]
+}
+
+/** The table's single-column primary key, if it has one. */
+function primaryKeyOf(table: PgTable): PgColumn | undefined {
+  return Object.values(getTableColumns(table)).find((c) => c.primary)
+}
+
+function sortTerms(table: PgTable, sort: FilterState['sort'], expressions: Record<string, SQL>): OrderBy[] {
   return sort.map(entry => {
     const column = expressions[entry.field] ?? (table[entry.field as keyof typeof table] as PgColumn | undefined)
     if (!column) throw new UnknownFilterFieldError(entry.field)

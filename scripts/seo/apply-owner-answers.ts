@@ -56,7 +56,8 @@ const COMMISSIONED: Record<string, string> = {
   apex: 'New Bern High School',
 }
 
-const TAGS: Record<string, string[]> = {
+/** Tags linked to shows. Each must already exist. Exported for the collection tag tripwire (lib/__tests__/collections.test.ts). */
+export const TAGS: Record<string, string[]> = {
   'make-some-noise': ['Indoor Winds'],
   'gold-rush': ['Small Band'],
   'off-the-rails': ['Small Band'],
