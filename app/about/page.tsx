@@ -1,270 +1,233 @@
-
-import { ArrowLeft, Users, Award, Target, ExternalLink } from "lucide-react"
 import Image from "next/image"
-
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import PageHero from "@/components/layout/page-hero"
-import Testimonials from "@/components/features/testimonials"
-import ClientsMap from "@/components/features/clients-map"
-import { clients } from "@/lib/data/clients"
 import Link from "next/link"
 
-export default function AboutPage() {
+import { aboutContent as copy } from "@/lib/content/about"
+import { team, type TeamMember } from "@/lib/data/team"
+import { colleagues } from "@/lib/data/colleagues"
+import { clients } from "@/lib/data/clients"
+import { testimonials } from "@/lib/data/testimonials"
+import {
+  firstSentence,
+  initials,
+  parseEmphasis,
+  schoolPlace,
+  shortSchoolName,
+  splitRole,
+} from "@/lib/about-display"
+
+// Copy lives in lib/content/about.ts; metadata in app/about/layout.tsx.
+
+// Body text tones on Midnight (DESIGN.md "Inverse"): white/80 is 10:1, white/70 is 8:1.
+const TEXT_2 = "text-white/80"
+const TEXT_3 = "text-white/70"
+const LINE = "border-white/[.16]"
+const WRAP = "mx-auto max-w-[1240px] px-5 md:px-8"
+const FOCUS =
+  "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px]"
+const GRID_BG = (color: string, size: number) => ({
+  backgroundImage: `linear-gradient(${color} 1px, transparent 1px), linear-gradient(90deg, ${color} 1px, transparent 1px)`,
+  backgroundSize: `${size}px ${size}px`,
+})
+
+/** Renders **emphasis** markup from the content module. */
+function Rich({ text, emphasisClassName }: { text: string; emphasisClassName: string }) {
   return (
-    <div className="min-h-screen">
-      {/* Page Header */}
-      <PageHero
-        title={<span className="text-brand-midnight">About Bright Designs</span>}
-        subtitle="Serving the marching band community since 2017."
-      />
+    <>
+      {parseEmphasis(text).map((part, i) =>
+        part.emphasis ? (
+          <span key={i} className={emphasisClassName}>
+            {part.text}
+          </span>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
+  )
+}
 
-      {/* Mission & Values */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="frame-card border-t-4 border-t-brand-electric">
-              <CardHeader className="text-center">
-                <div className="w-16 h-16 bg-brand-electric/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Target className="w-8 h-8 text-brand-electric" />
-                </div>
-                <CardTitle className="font-heading">Our Mission</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-center">
-                  To elevate marching band programs through innovative design and arrangements that inspire both
-                  performers and audiences while fostering musical growth and creativity.
-                </p>
-              </CardContent>
-            </Card>
+function SectionHead({ id, heading, intro }: { id: string; heading: string; intro: string }) {
+  return (
+    <div
+      className={`mb-6 flex flex-col items-start gap-3 border-b-2 ${LINE} pb-7 md:flex-row md:items-end md:justify-between md:gap-8`}
+    >
+      <h2
+        id={id}
+        className="font-heading text-[clamp(36px,4.6vw,64px)] font-bold leading-[1.06] tracking-[-0.03em] text-white [text-wrap:balance]"
+      >
+        {heading}
+      </h2>
+      <p className={`max-w-[40ch] text-base ${TEXT_3} md:text-right`}>{intro}</p>
+    </div>
+  )
+}
 
-            <Card className="frame-card border-t-4 border-t-brand-sky">
-              <CardHeader className="text-center">
-                <div className="w-16 h-16 bg-brand-sky/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Users className="w-8 h-8 text-brand-sky" />
-                </div>
-                <CardTitle className="font-heading">Student-Centered</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-center">
-                  Every arrangement and show design is crafted with students in mind, ensuring appropriate difficulty
-                  levels while challenging performers to reach their full potential.
-                </p>
-              </CardContent>
-            </Card>
+/** Headshot, or an initials tile when the member has no photo yet. */
+function Portrait({ member }: { member: TeamMember }) {
+  // Square, like the photos themselves, so nothing is cropped.
+  const shape = "relative aspect-square w-full overflow-hidden rounded-[20px]"
+  if (member.headshot) {
+    return (
+      <div className={`${shape} bg-brand-midnight-raised`}>
+        <Image
+          src={member.headshot}
+          alt={member.name}
+          fill
+          sizes="(min-width: 1024px) 400px, (min-width: 768px) 40vw, 280px"
+          className="object-cover"
+        />
+      </div>
+    )
+  }
+  return (
+    <div
+      role="img"
+      aria-label={`${member.name} (no photo yet)`}
+      className={`${shape} flex flex-col justify-between bg-brand-sky p-5 text-brand-midnight md:p-7`}
+      style={GRID_BG("rgba(26,36,77,.12)", 32)}
+    >
+      <span
+        aria-hidden="true"
+        className="font-heading text-[clamp(96px,11vw,168px)] font-bold leading-[0.9] tracking-[-0.05em]"
+      >
+        {initials(member.name)}
+      </span>
+      <span aria-hidden="true" className="max-w-[22ch] font-heading text-[15px] font-semibold leading-[1.4]">
+        {member.name}
+        <br />
+        {member.role}
+      </span>
+    </div>
+  )
+}
 
-            <Card className="frame-card border-t-4 border-t-brand-turf">
-              <CardHeader className="text-center">
-                <div className="w-16 h-16 bg-brand-turf/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Award className="w-8 h-8 text-brand-turf" />
-                </div>
-                <CardTitle className="font-heading">Excellence</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground text-center">
-                  We maintain the highest standards in musical arrangement, drill design, and customer service, ensuring
-                  every project exceeds expectations.
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+function Member({ member }: { member: TeamMember }) {
+  const { title, crafts } = splitRole(member.role)
+  return (
+    <article
+      className={`grid grid-cols-1 gap-7 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-10 md:py-[72px] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 [&+&]:border-t [&+&]:border-white/[.16]`}
+    >
+      <div className="max-w-[280px] self-start md:sticky md:top-24 md:max-w-none">
+        <Portrait member={member} />
+      </div>
+      <div>
+        <h3 className="font-heading text-[clamp(38px,4.4vw,60px)] font-bold leading-[1.06] tracking-[-0.035em] text-white [text-wrap:balance]">
+          {member.name}
+        </h3>
+        <p className="mt-5 flex max-w-[520px] flex-col gap-1 border-t-2 border-dotted border-white/[.28] pt-4 font-heading text-[17px]">
+          <span className="font-semibold text-white">{title}</span>
+          {crafts.length > 0 && <span className="font-medium text-brand-sky">{crafts.join(" · ")}</span>}
+        </p>
+        <p className="my-6 max-w-[24ch] font-heading text-[clamp(24px,2.5vw,34px)] font-semibold italic leading-[1.25] tracking-[-0.02em] text-brand-electric md:mb-8 md:mt-9">
+          {member.tagline}
+        </p>
+        <div className={`max-w-[64ch] space-y-[18px] text-[17px] leading-[1.65] ${TEXT_2}`}>
+          {member.bio.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
         </div>
-      </section>
+      </div>
+    </article>
+  )
+}
 
-      {/* Our Story */}
-      <section className="py-16 relative overflow-hidden">
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-3xl font-bold mb-8 text-brand-midnight font-heading text-center">Our Story</h2>
-            <div className="prose prose-lg mx-auto text-muted-foreground">
-              <p className="mb-6">
-                Founded in 2017, Bright Designs began as a passion project between 3 friends. We fell in love with marching band during our days of performing and wanted to bring that same passion to the next generation of performers.
-                What started as a small endeavor has grown into a widely trusted name in the marching band community serving over 25 schools each year.
+export default function AboutPage() {
+  const quote = testimonials.find((t) => t.author === copy.pullQuote.author)
+  const quoteText = quote && (copy.pullQuote.firstSentenceOnly ? firstSentence(quote.content) : quote.content)
+
+  return (
+    <div className="bg-brand-midnight pb-2 text-white selection:bg-brand-electric selection:text-brand-midnight md:pb-4">
+      {/* Opening: headline, subtitle and the story in program columns */}
+      <section className="pb-14 pt-[72px] md:pb-28 md:pt-[120px]" style={GRID_BG("rgba(255,255,255,.045)", 48)}>
+        <div className={WRAP}>
+          <h1 className="max-w-[13ch] font-heading text-[clamp(46px,7.4vw,104px)] font-bold leading-none tracking-[-0.04em] [text-wrap:balance]">
+            <Rich text={copy.intro.headline} emphasisClassName="text-brand-sky" />
+          </h1>
+          <p className="mt-7 max-w-[36ch] font-heading text-[clamp(19px,1.8vw,24px)] font-medium leading-[1.4] tracking-[-0.01em] text-brand-electric">
+            {copy.intro.subtitle}
+          </p>
+          <div
+            className={`mt-12 grid grid-cols-1 gap-5 border-t-2 ${LINE} pt-8 md:mt-20 lg:grid-cols-3 lg:gap-10`}
+          >
+            {copy.intro.story.map((paragraph, i) => (
+              <p
+                key={i}
+                className={`text-[16.5px] leading-[1.65] md:text-[17px] ${TEXT_2} ${i === 0 ? "first-line:font-medium first-line:text-white" : ""}`}
+              >
+                <Rich text={paragraph} emphasisClassName="font-semibold text-white" />
               </p>
-              <p className="mb-6">
-                Our team has decades of experience in music education, performance, and composition. We understand
-                the unique challenges facing band directors and work closely with each program to create shows that are
-                both educationally valuable and competitively successful.
-              </p>
-              <p>
-                Today, we continue to push the boundaries of what&apos;s possible in marching band design. We are committed to providing the best possible service to our clients and to the marching band community. 
-                We can&apos;t wait to work with you and help your program live up to your vision.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Why Us / Beliefs
-      <section className="py-16 bg-muted/30 my-8 rounded-3xl container mx-auto px-4">
-        <div className="">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4 text-foreground font-heading">Why Bright Designs</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Your program deserves a design partner who actually cares. You&apos;ll get clear world-class design, realistic timelines, all that work for YOUR band.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            <Card className="bg-brand-midnight text-white border-none">
-              <CardHeader>
-                <CardTitle className="font-heading text-brand-electric text-2xl mb-2">Belief 1</CardTitle>
-                <CardDescription className="text-gray-300 text-lg">A show will never be perfect—great programs iterate, refine, and keep growing.</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card className="bg-brand-electric text-brand-midnight border-none">
-              <CardHeader>
-                <CardTitle className="font-heading text-brand-midnight text-2xl mb-2">Belief 2</CardTitle>
-                <CardDescription className="text-brand-midnight/80 text-lg font-medium">Design must serve students first—clarity, pacing, and achievable demand win seasons.</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card className="bg-brand-turf text-white border-none">
-                <CardHeader>
-                  <CardTitle className="font-heading text-white text-2xl mb-2">Belief 3</CardTitle>
-                <CardDescription className="text-gray-300 text-lg">Communication beats chaos—predictable timelines and drafts reduce rehearsal stress.</CardDescription>
-              </CardHeader>
-            </Card>
-            <Card className="bg-brand-sky text-brand-midnight border-none">
-              <CardHeader>
-                <CardTitle className="font-heading text-brand-midnight text-2xl mb-2">Belief 4</CardTitle>
-                <CardDescription className="text-brand-midnight/80 text-lg font-medium">Details create outcomes—sound, staging, and effect work together to score.</CardDescription>
-              </CardHeader>
-            </Card>
-          </div>
-          <div className="text-center mt-8">
-            <Button variant="outline" asChild>
-              <Link href="/services#process">See our design process</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
-      */}
-
-      {/* Team Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl font-bold mb-12 text-foreground font-heading text-center">Meet Our Team</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="frame-card text-center hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-brand-electric">
-              <CardContent className="p-6">
-                <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden border-4 border-brand-electric/20 shadow-lg relative">
-                  <Image src="/trevor-schachner-headshot.jpeg" alt="Trevor Schachner" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
-                </div>
-                <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">Trevor Schachner</h3>
-                <p className="text-brand-electric font-medium mb-4 uppercase tracking-wide text-sm">Owner, Educator, Music + Visual Designer</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Combines educational focus with championship-caliber design across music and visual, guiding programs with clarity and consistency.</p>
-              </CardContent>
-            </Card>
-            <Card className="frame-card text-center hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-brand-sky">
-              <CardContent className="p-6">
-                <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden border-4 border-brand-sky/20 shadow-lg relative">
-                  <Image src="/brighton-barrineau-headshot.jpg" alt="Brighton Barrineau" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
-                </div>
-                <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">Brighton Barrineau</h3>
-                <p className="text-brand-sky font-medium mb-4 uppercase tracking-wide text-sm">Owner, Educator, Music + Visual Designer</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Designs cohesive productions that put students first and align pacing and effect for competitive success.</p>
-              </CardContent>
-            </Card>
-            <Card className="frame-card text-center hover:-translate-y-1 transition-transform duration-300 border-t-4 border-t-brand-turf">
-              <CardContent className="p-6">
-                <div className="w-32 h-32 rounded-full mx-auto mb-6 overflow-hidden border-4 border-brand-turf/20 shadow-lg relative">
-                  <Image src="/ryan-wilhite-headshot.jpg" alt="Ryan Wilhite" fill className="object-cover" sizes="(max-width: 768px) 50vw, 300px" />
-                </div>
-                <h3 className="text-2xl font-bold mb-1 font-heading text-brand-midnight">Ryan Wilhite</h3>
-                <p className="text-brand-turf font-medium mb-4 uppercase tracking-wide text-sm">Owner, Educator, Program Coordinator</p>
-                <p className="text-muted-foreground text-sm leading-relaxed">Leads program coordination with clear timelines and communication, ensuring delivery and alignment across the season.</p>
-              </CardContent>
-            </Card>
-          </div>
+      {/* Team, as "Written by" credits */}
+      <section aria-labelledby="team-h" className="pb-16 pt-10">
+        <div className={WRAP}>
+          <SectionHead id="team-h" heading={copy.team.heading} intro={copy.team.intro} />
+          {team.map((member) => (
+            <Member key={member.name} member={member} />
+          ))}
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-muted/30 rounded-2xl container mx-auto px-4 my-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold mb-4 text-foreground font-heading">By the Numbers</h2>
-          <p className="text-xl text-muted-foreground">Our impact on marching band education</p>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          <div>
-            <div className="text-4xl font-heading font-bold text-brand-electric mb-2">10+</div>
-            <div className="text-muted-foreground">Years Experience</div>
+      {/* Pull quote */}
+      {quote && (
+        <figure className="mx-2 rounded-[20px] bg-brand-electric py-16 text-brand-midnight md:mx-4 md:rounded-3xl md:py-[104px]">
+          <div className={WRAP}>
+            <blockquote className="max-w-[30ch] font-heading text-[clamp(28px,3.4vw,48px)] font-semibold leading-[1.2] tracking-[-0.025em]">
+              &ldquo;{quoteText}&rdquo;
+            </blockquote>
+            <figcaption className="mt-8 text-base">
+              <span className="block font-heading text-[19px] font-semibold">{quote.author}</span>
+              {quote.title}, {quote.school}
+            </figcaption>
           </div>
-          <div>
-            <div className="text-4xl font-heading font-bold text-brand-sky mb-2">50+</div>
-            <div className="text-muted-foreground">Custom Shows</div>
-          </div>
-          <div>
-            <div className="text-4xl font-heading font-bold text-brand-turf mb-2">50+</div>
-            <div className="text-muted-foreground">Schools Served</div>
-          </div>
-          <div>
-            <div className="text-4xl font-heading font-bold text-brand-midnight mb-2">250+</div>
-            <div className="text-muted-foreground">Arrangements</div>
-          </div>
-        </div>
-      </section>
+        </figure>
+      )}
 
-      {/* Testimonials */}
-      <div className="py-8" /> {/* Spacer to separate sections visually if needed, but Testimonials has its own padding */}
-      <Testimonials />
-
-      {/* Our Collaborators Section */}
-      <section className="py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4 text-foreground font-heading">Our Colleagues</h2>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Talented professionals and partners we work with to create the best possible shows for your program.
-            </p>
-          </div>
-          
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[
-                { name: "Nicole Davis", role: "Visual Design, Choreography" },
-                { name: "Shane Barnes", role: "Visual Design, Choreography" },
-                { name: "Hunter Dugie", role: "Visual Design, Program Coordination" },
-                { name: "Richard Hinshaw", role: "Visual Design" },
-                { name: "Bradley Klemmensen", role: "Visual Design" },
-                { name: "Aaron Stickley", role: "Visual Design" },
-                { name: "Ben Stone", role: "Visual Design" },
-                { name: "Nathan Woods", role: "Visual Design" },
-                { name: "Eric Kruse", role: "Percussion, Sound Design" },
-                { name: "Brady Hartness", role: "Percussion, Sound Design" },
-                { name: "Omar Carmenates", role: "Percussion, Sound Design" },
-                { name: "Lindsay Vasko", role: "Percussion" },
-                { name: "Taylor Davis", role: "Percussion" },
-                { name: "Reed Kimmel", role: "Sound Design" },
-                { name: "Steven Simmermon", role: "Percussion, Sound Design" },
-                { name: "Jensen Thomassie", role: "Percussion, Sound Design" },
-                { name: "Johnathon Jadvani", role: "Percussion, Sound Design" },
-                { name: "Tom Padgett", role: "Color Guard, Choreography" },
-                { name: "Markell Allen", role: "Graphic Design, Color Guard, Visual Design" }
-              ].map((colleague: any, index) => (
-                <div 
-                  key={index}
-                  className="group relative overflow-hidden rounded-xl bg-white border border-border p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
-                >
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-bold text-lg group-hover:bg-brand-electric group-hover:text-brand-midnight transition-colors">
-                      {colleague.name.charAt(0)}
-                    </div>
-                    {colleague.link ? (
-                      <Link href={colleague.link} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </Link>
-                    ) : null}
-                  </div>
-                  <h3 className="font-bold text-lg text-foreground mb-2 group-hover:text-brand-midnight transition-colors">{colleague.name}</h3>
-                  <p className="text-sm text-muted-foreground">{colleague.role}</p>
-                  <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-brand-electric via-brand-sky to-brand-turf opacity-0 group-hover:opacity-100 transition-opacity" />
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* Colleagues roll */}
+      <section aria-labelledby="roll-h" className="pb-8 pt-[88px] md:pb-12 md:pt-32">
+        <div className={WRAP}>
+          <SectionHead id="roll-h" heading={copy.colleagues.heading} intro={copy.colleagues.intro} />
+          <ul className="columns-1 gap-5 pt-6 min-[361px]:columns-2 md:gap-12 lg:columns-3">
+            {colleagues.map((c) => (
+              <li key={c.name} className="break-inside-avoid py-3.5">
+                <span className="block font-heading text-lg font-semibold leading-[1.2] tracking-[-0.02em] md:text-[22px]">
+                  {c.link ? (
+                    <Link href={c.link} target="_blank" rel="noopener noreferrer" className={`${FOCUS} rounded focus-visible:outline-brand-sky underline-offset-4 hover:underline`}>
+                      {c.name}
+                    </Link>
+                  ) : (
+                    c.name
+                  )}
+                </span>
+                <span className="mt-1 block text-sm leading-[1.4] text-brand-sky md:text-[15px]">{c.role}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
+      {/* Schools */}
+      <section aria-labelledby="perf-h" className="pb-[88px] pt-16 md:pb-[120px] md:pt-24">
+        <div className={WRAP}>
+          <SectionHead id="perf-h" heading={copy.schools.heading} intro={copy.schools.intro} />
+          <ul className="columns-1 gap-12 pt-6 lg:columns-2">
+            {clients.map((school) => (
+              <li
+                key={school.name}
+                className={`flex break-inside-avoid justify-between gap-4 border-b ${LINE} py-3 font-heading text-base font-medium md:text-lg`}
+              >
+                {shortSchoolName(school.name)}
+                <span className={`whitespace-nowrap text-right text-[15px] font-light ${TEXT_3}`}>
+                  {schoolPlace(school.name, school.location)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   )
 }
