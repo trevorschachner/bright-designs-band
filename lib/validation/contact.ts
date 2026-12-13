@@ -108,6 +108,9 @@ export type ContactSubmission = z.infer<typeof contactSubmissionSchema>
  * genuine enquiry, and the templates render whatever survives.
  */
 const SERVICE_CATEGORIES = new Set<string>([
+  // The inquiry form's current options (lib/content/contact.ts); 'drill', 'choreography' and 'other' are below.
+  'custom-music', 'build-your-own', 'resale', 'aesthetic', 'coordination', 'judging',
+  // Ids from earlier versions of the forms, still accepted.
   'existing-show-purchase', 'custom-show-creation', 'music-arranging', 'music-licensing',
   'drill-design', 'choreography', 'visual-design', 'costume-consultation', 'wind-arranging',
   'program-coordination', 'drill', 'show-consultation', 'rehearsal-support', 'audio-production',

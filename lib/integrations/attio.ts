@@ -22,6 +22,7 @@
  * workspace set up on 2026-10-04 (_context/topics/sales-and-crm.md).
  */
 
+import { INQUIRY_SERVICES } from '@/lib/content/contact';
 import { campaignLabel, posthogPersonUrl, referrerDomain, webChannel, type FirstTouch } from '@/lib/attribution';
 
 const API = 'https://api.attio.com/v2';
@@ -32,6 +33,11 @@ const CLOSED_STAGES = new Set(['Signed', 'Lost']);
 
 /** Form service ids → Attio deal "Services" options. Unlisted ids go in the note only. */
 const SERVICE_OPTIONS: Record<string, string> = {
+  // The inquiry form's current ids. Custom music, build your own, full show
+  // resale, aesthetic design and judging have no option in the workspace yet,
+  // so they go in the note only.
+  coordination: 'Coordination',
+  // 'drill' and 'choreography' are unchanged; the rest are ids from earlier versions of the form.
   'wind-arranging': 'Winds',
   'music-arranging': 'Winds',
   percussion: 'Percussion',
@@ -42,6 +48,9 @@ const SERVICE_OPTIONS: Record<string, string> = {
   copyright: 'Copyright / licensing',
   'music-licensing': 'Copyright / licensing',
 };
+
+/** Names for the note, so it reads "Custom music" and not "custom-music". Older ids are shown as sent. */
+const SERVICE_NAMES: Record<string, string> = Object.fromEntries(INQUIRY_SERVICES.map((s) => [s.id, s.label]));
 
 export type AttioSubmission = {
   kind: 'inquiry' | 'resource_download';
@@ -270,7 +279,7 @@ function noteBody(s: AttioSubmission, companyMatches: number, dealNote: string):
     ['Band size', s.bandSize],
     ['Ability level', s.abilityLevel],
     ['Instrumentation / notes', s.instrumentation],
-    ['Services', s.services?.join(', ')],
+    ['Services', s.services?.map((id) => SERVICE_NAMES[id] ?? id).join(', ')],
     ['Phone', s.phone],
     ['Heard about us', s.referralSource],
     ['Referred by', s.referralBandDirector],
