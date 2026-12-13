@@ -75,7 +75,7 @@ export function WayPath({ way }: { way: Way }) {
           </div>
         )}
         {art.mix && (
-          <div role="group" aria-label={art.mix.label} className={`${art.main ? "mt-5" : ""} rounded-2xl bg-[#F3F4F8] p-[18px]`}>
+          <div role="group" aria-label={art.mix.label} className={`${art.main ? "mt-5" : ""} rounded-2xl bg-muted/30 p-[18px]`}>
             <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr] items-start gap-1.5 md:gap-2.5">
               {art.mix.items.map((item, i) => {
                 const show = showArt(item.show)

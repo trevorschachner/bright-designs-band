@@ -1,7 +1,7 @@
 import Link from "next/link"
 
 import type { ServicesContent } from "@/lib/content/services"
-import { FOCUS, LINE, MUTED, Rich, SKY_INK } from "./shared"
+import { FOCUS, LINE, MUTED, Rich } from "./shared"
 
 /** The six steps as a table on wide screens, stacked rows on phones. */
 export function ProcessSheet({ process }: { process: ServicesContent["process"] }) {
@@ -29,7 +29,7 @@ export function ProcessSheet({ process }: { process: ServicesContent["process"] 
                 scope="row"
                 className={`${cell} text-left font-heading text-[19px] font-semibold leading-[1.3] tracking-[-0.015em] max-md:block md:w-[26%]`}
               >
-                <span className={`inline-block min-w-8 font-bold ${SKY_INK}`}>{i + 1}</span>
+                <span className="inline-block min-w-8 font-bold text-brand-midnight">{i + 1}</span>
                 <span className="sr-only">. </span>
                 {step.name}
               </th>

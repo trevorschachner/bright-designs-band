@@ -59,13 +59,13 @@ export function InboxPacket({ packet }: { packet: ServicesContent["inbox"]["pack
         <div className={SIDE_TAG}>{packet.audio}</div>
       </div>
 
-      <div className={`${SHEET} left-[14%] top-14 -rotate-3 border border-[#E1DCC8] bg-[#FBF8EF] text-brand-midnight`}>
+      <div className={`${SHEET} left-[14%] top-14 -rotate-3 border border-border bg-white text-brand-midnight`}>
         <SheetTitle title={packet.parts.title} subtitle={packet.parts.subtitle} className="invisible min-[421px]:visible" />
         <div className="absolute inset-x-[22px] bottom-[70px] top-16 opacity-80" style={STAVES} />
         <div className={SIDE_TAG}>{packet.parts.tag}</div>
       </div>
 
-      <div className={`${SHEET} left-0 top-[84px] -rotate-[8deg] border border-[#E1E4EC] bg-white text-brand-midnight`}>
+      <div className={`${SHEET} left-0 top-[84px] -rotate-[8deg] border border-border bg-white text-brand-midnight`}>
         <SheetTitle title={packet.score.title} subtitle={packet.score.subtitle} />
         <div className="absolute inset-x-[22px] bottom-[70px] top-16" style={STAVES} />
         <div className="absolute bottom-[18px] left-4 font-heading text-[15px] font-semibold min-[421px]:left-[22px]">

@@ -20,11 +20,11 @@ import {
   LINE,
   MUTED,
   ON_DARK_MUTED,
+  ON_LAMPSHADE_MUTED,
   PANEL,
   Rich,
   SectionHead,
   SKY_DISPLAY,
-  SKY_INK,
   WRAP,
   showArt,
 } from "@/components/features/services/shared"
@@ -73,13 +73,13 @@ function ServiceRowItem({ row }: { row: ServiceRow }) {
     >
       <div className="md:col-start-1">
         <h3 className="font-heading text-[clamp(24px,2.4vw,32px)] font-bold leading-[1.08] tracking-[-0.03em]">{row.name}</h3>
-        <p className={`mt-2 font-heading text-[15px] font-medium ${SKY_INK}`}>{row.when}</p>
+        <p className="mt-2 font-heading text-[15px] font-medium text-brand-midnight">{row.when}</p>
       </div>
       <div className="md:col-start-1 min-[1100px]:col-start-auto">
         <RowLabel>{cols.writes}</RowLabel>
         <ul className="flex flex-wrap gap-2">
           {row.writes.map((item) => (
-            <li key={item} className="rounded-full bg-[#F3F4F8] px-3.5 py-1.5 font-heading text-sm font-medium">
+            <li key={item} className="rounded-full bg-muted/30 px-3.5 py-1.5 font-heading text-sm font-medium">
               {item}
             </li>
           ))}
@@ -143,7 +143,7 @@ function SinglePanel({ svc, light = false }: { svc: SingleService; light?: boole
           <h2 id={h} className={`${H2} max-w-[14ch]`}>
             {svc.heading}
           </h2>
-          <p className={`mt-5 max-w-[46ch] text-[17px] md:text-lg ${light ? MUTED : ON_DARK_MUTED}`}>{svc.intro}</p>
+          <p className={`mt-5 max-w-[46ch] text-[17px] md:text-lg ${light ? ON_LAMPSHADE_MUTED : ON_DARK_MUTED}`}>{svc.intro}</p>
           {svc.items && (
             <ul className="mt-7 max-w-[46ch]">
               {svc.items.map((item) => (
@@ -158,7 +158,7 @@ function SinglePanel({ svc, light = false }: { svc: SingleService; light?: boole
           </div>
         </div>
         <div className="max-w-[400px] min-[1100px]:justify-self-end">
-          <DrillTile diagram={svc.diagram} caption={svc.tileCaption} className={light ? "bg-brand-midnight" : "bg-[#243163]"} />
+          <DrillTile diagram={svc.diagram} caption={svc.tileCaption} className={light ? "bg-brand-midnight" : "bg-brand-midnight-raised"} />
         </div>
       </div>
     </section>
@@ -197,7 +197,7 @@ function ServiceMenu() {
                       href={`#${item.id}`}
                       className={`${FOCUS} group grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-2 py-3.5`}
                     >
-                      <span aria-hidden="true" className={`pt-px font-heading text-sm font-semibold tabular-nums ${SKY_INK}`}>
+                      <span aria-hidden="true" className="pt-px font-heading text-sm font-semibold tabular-nums text-brand-midnight">
                         {String(n).padStart(2, "0")}
                       </span>
                       <span>
@@ -326,7 +326,7 @@ export default function ServicesPage() {
             <h2 id="inbox-h" className={`${H2} max-w-[12ch]`}>
               {inbox.heading}
             </h2>
-            <p className={`mt-5 max-w-[48ch] text-[17px] md:text-[19px] ${MUTED}`}>{inbox.intro}</p>
+            <p className={`mt-5 max-w-[48ch] text-[17px] md:text-[19px] ${ON_LAMPSHADE_MUTED}`}>{inbox.intro}</p>
             <dl className="mt-10">
               {inbox.items.map((item) => (
                 <div
@@ -334,7 +334,7 @@ export default function ServicesPage() {
                   className="grid grid-cols-1 gap-0.5 border-t border-brand-midnight/15 py-4 md:grid-cols-[180px_minmax(0,1fr)] md:gap-6"
                 >
                   <dt className="font-heading text-[17px] font-semibold">{item.label}</dt>
-                  <dd className={`text-base ${MUTED}`}>{item.detail}</dd>
+                  <dd className={`text-base ${ON_LAMPSHADE_MUTED}`}>{item.detail}</dd>
                 </div>
               ))}
             </dl>

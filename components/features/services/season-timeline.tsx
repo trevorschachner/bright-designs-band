@@ -11,7 +11,7 @@ const BAR_TONES: Record<TimelineBar["tone"], string> = {
   lampshade: "bg-brand-lampshade text-brand-midnight",
   sky: "bg-brand-sky text-brand-midnight",
   white: "bg-white text-brand-midnight",
-  deep: "bg-[#2E3C74] text-white",
+  deep: "bg-brand-midnight-raised text-white",
 }
 
 /** Marker drawn on the line for each stop. */

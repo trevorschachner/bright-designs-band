@@ -97,7 +97,7 @@ export function DrillTile({
   return (
     <figure className={`rounded-2xl p-2.5 ${className}`}>
       <DrillDiagram diagram={diagram} />
-      <figcaption className="px-1 pb-0.5 pt-1.5 text-[13px] leading-[1.4] text-[#C9CEE0]">{caption}</figcaption>
+      <figcaption className="px-1 pb-0.5 pt-1.5 text-[13px] leading-[1.4] text-white/80">{caption}</figcaption>
     </figure>
   )
 }

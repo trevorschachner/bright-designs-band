@@ -17,7 +17,7 @@ export function PosterWall({ slugs }: { slugs: string[] }) {
           <li key={slug} className={`${offset} ${i >= 8 ? "max-md:hidden" : ""}`}>
             <Link
               href={art.href}
-              className={`${FOCUS_DARK} group relative block aspect-[16/9] overflow-hidden !rounded-[14px] bg-[#243163]`}
+              className={`${FOCUS_DARK} group relative block aspect-[16/9] overflow-hidden !rounded-[14px] bg-brand-midnight-raised`}
             >
               <Image src={art.image} alt={art.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className={`object-cover ${HOVER_ZOOM}`} />
               <span

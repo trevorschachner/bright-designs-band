@@ -17,9 +17,9 @@ import {
 
 // Copy lives in lib/content/about.ts; metadata in app/about/layout.tsx.
 
-// Body text tones on brand-midnight (#1A244D): #D3D7E6 is ~10:1, #AEB5CF ~7:1.
-const TEXT_2 = "text-[#D3D7E6]"
-const TEXT_3 = "text-[#AEB5CF]"
+// Body text tones on Midnight (DESIGN.md "Inverse"): white/80 is 10:1, white/70 is 8:1.
+const TEXT_2 = "text-white/80"
+const TEXT_3 = "text-white/70"
 const LINE = "border-white/[.16]"
 const WRAP = "mx-auto max-w-[1240px] px-5 md:px-8"
 const FOCUS =
@@ -67,7 +67,7 @@ function Portrait({ member }: { member: TeamMember }) {
   const shape = "relative aspect-[4/5] w-full overflow-hidden rounded-[20px]"
   if (member.headshot) {
     return (
-      <div className={`${shape} bg-[#2B3870]`}>
+      <div className={`${shape} bg-brand-midnight-raised`}>
         <Image
           src={member.headshot}
           alt={member.name}
