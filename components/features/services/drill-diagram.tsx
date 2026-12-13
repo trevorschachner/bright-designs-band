@@ -1,85 +1,112 @@
+import type { CSSProperties } from "react"
 import type { DrillDiagram as Diagram } from "@/lib/content/services"
 
-// Small drill charts drawn on a 300×170 field: yard lines, hash marks and
-// performer dots. Sky dots are winds, yellow dots are guard or a soloist.
+// Small drill animations on a 300x170 field: three yard lines and performer
+// dots that move the way drill plays back, on counts, with holds between
+// moves. Sky dots are winds, white dots are percussion, yellow dots are guard.
+//
+// Each dot is drawn where it ends up. A moving dot carries the offset back to
+// where it starts (--dx/--dy), and the CSS in app/globals.css ("Services drill
+// tiles") marches it between the two sets. With reduced motion the animation
+// is off and the tile shows the finished form.
 
 const SKY = "#45D4FF"
 const ELECTRIC = "#FFD230"
+const WHITE = "#FFFFFF"
 const MIDNIGHT = "#1A244D"
+const CENTER = { x: 150, y: 85 }
 
-type Dot = { x: number; y: number; color?: string; r?: number; ring?: boolean }
+type Dot = {
+  x: number
+  y: number
+  color?: string
+  /** Where the dot starts, when it moves between two sets. */
+  from?: { x: number; y: number }
+  /** A move in place: `ripple` swells on a delayed count, `toss` lifts and lands. */
+  inPlace?: "ripple" | "toss"
+  /** Counts to wait before an in-place move. */
+  delay?: number
+}
 
 const range = (n: number) => Array.from({ length: n }, (_, i) => i)
 const rad = (deg: number) => (deg * Math.PI) / 180
 
 function dotsFor(diagram: Diagram): Dot[] {
   switch (diagram) {
-    case "arc":
-      // Hornline arc: 12 performers from 130° to 53°.
-      return range(12).map((k) => {
-        const a = rad(130 - 7 * k)
-        return { x: 150 + 140 * Math.cos(a), y: 250 - 140 * Math.sin(a) }
-      })
-    case "diagonal":
+    case "front":
+      // A 4x3 block opens into a company front.
+      return range(12).map((k) => ({
+        x: 40 + 20 * k,
+        y: CENTER.y,
+        from: { x: 120 + 20 * (k % 4), y: 65 + 20 * Math.floor(k / 4) },
+      }))
+    case "ripple":
+      // The winds ripple through the block while the guard tosses around them.
       return [
-        ...range(8).map((k) => ({ x: 40 + 16 * k, y: 30 + 11 * k, ring: true })),
-        ...range(8).map((k) => ({ x: 38 + 32 * k, y: 138 })),
-      ]
-    case "choreo":
-      return [
-        ...range(15).map((i) => ({ x: 110 + 20 * (i % 5), y: 70 + 20 * Math.floor(i / 5) })),
-        ...[200, 170, 140, 40, 10, -20].map((deg) => ({
-          x: 150 + 95 * Math.cos(rad(deg)),
-          y: 95 - 62 * Math.sin(rad(deg)),
+        ...range(15).map((i) => ({
+          x: 110 + 20 * (i % 5),
+          y: 65 + 20 * Math.floor(i / 5),
+          inPlace: "ripple" as const,
+          delay: (i % 5) + Math.floor(i / 5),
+        })),
+        ...[200, 170, 140, 40, 10, -20].map((deg, k) => ({
+          x: CENTER.x + 95 * Math.cos(rad(deg)),
+          y: CENTER.y - 62 * Math.sin(rad(deg)),
           color: ELECTRIC,
+          inPlace: "toss" as const,
+          delay: k % 3,
         })),
       ]
-    case "leader":
+    case "together":
+      // Winds, percussion and guard start apart and arrive as one form.
       return [
-        ...range(14).map((i) => ({ x: 60 + 30 * (i % 7), y: 40 + 24 * Math.floor(i / 7) })),
-        { x: 150, y: 138, color: ELECTRIC, r: 8 },
+        ...range(7).map((k) => ({ x: 60 + 30 * k, y: 55, from: { x: 24 + 14 * (k % 4), y: 22 + 14 * Math.floor(k / 4) } })),
+        ...range(5).map((k) => ({
+          x: 90 + 30 * k,
+          y: 85,
+          color: WHITE,
+          from: { x: 236 + 14 * (k % 3), y: 128 + 14 * Math.floor(k / 3) },
+        })),
+        ...range(3).map((k) => ({ x: 120 + 30 * k, y: 115, color: ELECTRIC, from: { x: 248 + 14 * k, y: 24 } })),
       ]
-    case "judge":
-      return range(18).map((i) => ({ x: 105 + 18 * (i % 6), y: 60 + 18 * Math.floor(i / 6) }))
+    case "pinwheel":
+      // Two crossing lines turn a quarter around the 50. One colour, so the
+      // quarter turn lands on the same picture and the loop has no seam.
+      return [
+        ...range(7).map((k) => ({ x: CENTER.x + 18 * (k - 3), y: CENTER.y })),
+        ...range(7)
+          .filter((k) => k !== 3)
+          .map((k) => ({ x: CENTER.x, y: CENTER.y + 18 * (k - 3) })),
+      ]
   }
 }
 
-/** Hash marks every 20 units, skipping the yard lines at 50, 150 and 250. */
-const HASHES = range(15)
-  .map((k) => 10 + 20 * k)
-  .filter((x) => (x - 50) % 100 !== 0)
+function dotProps(d: Dot): { className?: string; style?: CSSProperties } {
+  if (d.from) {
+    return {
+      className: "drill-marcher",
+      style: { "--dx": `${d.from.x - d.x}px`, "--dy": `${d.from.y - d.y}px` } as CSSProperties,
+    }
+  }
+  if (d.inPlace) {
+    return { className: `drill-${d.inPlace}`, style: { "--delay": d.delay ?? 0 } as CSSProperties }
+  }
+  return {}
+}
 
 export function DrillDiagram({ diagram }: { diagram: Diagram }) {
   return (
-    <svg viewBox="0 0 300 170" aria-hidden="true" focusable="false" className="block h-auto w-full">
-      <g stroke="#fff" strokeOpacity=".3" strokeWidth="1.5">
+    <svg viewBox="0 0 300 170" aria-hidden="true" focusable="false" className="drill-tile block h-auto w-full">
+      <g stroke={WHITE} strokeOpacity=".16" strokeWidth="1.5">
         {[50, 150, 250].map((x) => (
           <line key={x} x1={x} y1="0" x2={x} y2="170" />
         ))}
       </g>
-      <g stroke="#fff" strokeOpacity=".25" strokeWidth="1.5">
-        {HASHES.map((x) => (
-          <g key={x}>
-            <line x1={x} y1="58" x2={x} y2="66" />
-            <line x1={x} y1="112" x2={x} y2="120" />
-          </g>
+      <g className={diagram === "pinwheel" ? "drill-pinwheel" : undefined}>
+        {dotsFor(diagram).map((d, i) => (
+          <circle key={i} cx={d.x} cy={d.y} r={5} fill={d.color ?? SKY} {...dotProps(d)} />
         ))}
       </g>
-      {dotsFor(diagram).map((d, i) =>
-        d.ring ? (
-          <circle key={i} cx={d.x} cy={d.y} r={6} fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.5" />
-        ) : (
-          <circle key={i} cx={d.x} cy={d.y} r={d.r ?? 6} fill={d.color ?? SKY} />
-        ),
-      )}
-      {diagram === "judge" && (
-        <>
-          {/* The press box, with a dashed sight line to the band. */}
-          <rect x="128" y="140" width="44" height="26" rx="4" fill={MIDNIGHT} stroke={ELECTRIC} strokeWidth="2" />
-          <circle cx="150" cy="153" r="5" fill={ELECTRIC} />
-          <path d="M150 138 L150 106" stroke={ELECTRIC} strokeWidth="1.5" strokeDasharray="3 4" />
-        </>
-      )}
     </svg>
   )
 }
