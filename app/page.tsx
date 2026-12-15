@@ -8,9 +8,8 @@ import { Metadata } from "next"
 import { generateMetadata as buildMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
 import { getFeaturedShows } from "@/lib/services/shows"
 import { BrowseByLinks } from "@/components/features/catalog/BrowseByLinks"
-import { serviceGroups } from "@/lib/content/brand"
+import { brand, serviceGroups } from "@/lib/content/brand"
 import { homeContent as copy } from "@/lib/content/home"
-import { parseEmphasis } from "@/lib/about-display"
 
 export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/" })
 
@@ -22,7 +21,7 @@ export const revalidate = 3600;
 export default async function HomePage() {
   // Fetch cached featured shows from the service layer
   const featuredShows = await getFeaturedShows();
-  const { hero, stats, featured, services } = copy
+  const { hero, featured, services } = copy
 
   // The same four groups, in the same order, as /services (lib/content/brand.ts).
   const homeServices = serviceGroups.map(({ id, name, summary }) => ({
@@ -36,49 +35,19 @@ export default async function HomePage() {
       {/* Hero */}
       <PageHero
         wide
-        title={parseEmphasis(hero.headline).map((part, i) =>
-          part.emphasis ? (
-            <span key={i} className="text-brand-sky-deep">
-              {part.text}
-            </span>
-          ) : (
-            part.text
-          ),
-        )}
+        title={brand.idea}
         subtitle={hero.body}
       >
-        <Button variant="outline" size="lg" className="w-full sm:w-auto" asChild>
+        <Button variant="outline" size="lg" className="flex-1 sm:flex-none" asChild>
           <Link href={hero.secondary.href}>{hero.secondary.label}</Link>
         </Button>
-        <Button size="lg" className="w-full sm:w-auto" asChild>
+        <Button size="lg" className="flex-1 sm:flex-none" asChild>
           <Link href={hero.primary.href}>{hero.primary.label}</Link>
         </Button>
       </PageHero>
 
-      {/* Stats */}
-      <section aria-label={stats.label} className="border-y border-border bg-muted/30 py-14 md:py-16">
-        <div className={`${WRAP} flex flex-col gap-8 min-[1100px]:flex-row min-[1100px]:items-end min-[1100px]:justify-between`}>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4 md:gap-x-14">
-            {stats.items.map((item) => (
-              <div key={item.label} className="flex flex-col-reverse">
-                <dt className="mt-2 text-[15px] font-medium text-muted-foreground">{item.label}</dt>
-                <dd className="font-heading text-[clamp(36px,4.2vw,56px)] font-bold leading-none tracking-[-0.03em]">
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <Button variant="outline" className="self-start min-[1100px]:self-auto" asChild>
-            <Link href={stats.cta.href}>{stats.cta.label}</Link>
-          </Button>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <Testimonials />
-
       {/* Featured shows */}
-      <section id="shows" aria-labelledby="shows-h" className="pb-16 pt-[88px] md:pb-24 md:pt-32">
+      <section id="shows" aria-labelledby="shows-h" className="pb-16 md:pb-24">
         <div className={WRAP}>
           <SectionHead id="shows-h" heading={featured.heading} rule>
             <p className={LEAD}>{featured.intro}</p>
@@ -105,8 +74,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Testimonials />
+
       {/* Services */}
-      <section id="services" aria-labelledby="services-h" className="bg-muted/30 pb-16 pt-[88px] md:pb-24 md:pt-32">
+      <section id="services" aria-labelledby="services-h" className="bg-muted/30 py-16 md:py-24">
         <div className={WRAP}>
           <SectionHead id="services-h" heading={services.heading}>
             <p className={LEAD}>{services.intro}</p>
