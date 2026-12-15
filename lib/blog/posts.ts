@@ -29,7 +29,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       'A guide for band directors on choosing a custom show designer: how to avoid ghosting, missed deadlines, and unplayable parts.',
     excerpt:
-      'Choosing a design team is one of the biggest decisions you make for your competitive season. Here is what to look for, and what to avoid.',
+      'What to ask before you sign, so you don’t end up with a late book, unplayable parts or a designer who stops answering.',
     author: 'Bright Designs',
     datePublished: '2024-11-01',
     dateModified: '2026-12-01',
@@ -66,7 +66,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'How strategic show design helped Travelers Rest High School become a consistent State Medalist and BOA Regional Finalist.',
     excerpt:
-      'Competing in South Carolina\'s AAA classification, the band was stuck around 14th place at Upper State — just missing finals.',
+      'The band kept finishing around 14th at Upper State, just outside of finals. Here’s what we changed in the writing.',
     author: 'Bright Designs',
     datePublished: '2024-10-01',
     dateModified: '2026-12-01',
@@ -84,7 +84,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'How Bright Designs helps Dorman High School maintain State Finalist status with large-scale, high-clarity production design.',
     excerpt:
-      'Dorman fields one of the largest ensembles in South Carolina. While size is an advantage for volume, it presents significant design hurdles.',
+      'Dorman has one of the largest bands in South Carolina. With that much low brass on the field, the hard part is hearing the woodwinds.',
     author: 'Bright Designs',
     datePublished: '2024-10-05',
     dateModified: '2026-12-01',
@@ -102,7 +102,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'Custom wind and percussion arrangements written for Alpharetta High School\'s section strengths and BOA competition.',
     excerpt:
-      'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country.',
+      'We found the soloists first and wrote for them, including a flute and clarinet duet and a trombone quartet.',
     author: 'Bright Designs',
     datePublished: '2024-10-10',
     dateModified: '2026-12-01',

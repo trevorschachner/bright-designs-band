@@ -1,30 +1,23 @@
-Rock and pop shows are the ones the stands sing along to. The shows here are built on songs by Queen, Metallica, Tears for Fears, the Beatles, Kenny Loggins and Olivia Rodrigo, arranged for marching band by designers who write competitive shows for a living, so the energy comes with a structure judges reward.
+Somebody’s parents will be singing along by the second phrase. These shows use songs people know, and a few they won’t see coming.
 
-Shows in this collection
+Classic rock
+Rock of Ages is Sweet Child O’ Mine, Carry On Wayward Son, Faithfully and Fall Out Boy’s Centuries. Turn It Up! has Queen, KISS and Metallica, and turns We Built This City into the ballad. Takeover is a fight for control that starts with Everybody Wants to Rule the World and passes through Eleanor Rigby.
 
-Turn It Up!, written for Ola High School in 2021, is an 8:30 advanced show that runs Bohemian Rhapsody, Rock and Roll All Nite, We Built This City and Master of Puppets. Takeover, for Jones County in 2025, pairs Everybody Wants to Rule the World with Eleanor Rigby and Nicholas Britell's Agape. Fast Lane, for Valley Center, is a race-day show: Samuel Hazo's Go!, Drivers License and Danger Zone in 6:38. Make Some Noise opens with Tank! and closes on Dope and Blow It Up. Ride the Wave is a beginner surf show on Misirlou and Pipeline, and In The Key of Cool is an indoor winds show with Cory Wong's Golden.
+At the beach and at the track
+Ride the Wave is surf rock, from Misirlou to Pipeline. Danger Zone is a NASCAR race where Olivia Rodrigo’s Drivers License gets the slow lap.
 
-How we arrange a pop song for the field
+For indoor winds
+In The Key of Cool closes with Cory Wong’s Golden. Make Some Noise opens with Tank! from Cowboy Bebop.
 
-The hook has to arrive in the first eight counts and come back at the end. Between those, the arrangement goes places the recording does not: a half-time feel, a key change, a wind chorale version of the chorus. The ballads in these shows, Drivers License and Agape, are written so a band can play them softly and still fill a stadium.
-
-Licensing pop music
-
-Every pop and rock song in these shows needs a licence through Tresona, and some publishers take longer than others to answer. We tell you which songs are quick and which are slow before you commit, and we suggest alternatives if a licence is refused. The school pays the licensing fee; we handle the paperwork.
-
-Buying a rock or pop show
-
-Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Taking one pop ballad into an otherwise classical show is one of the most common requests we get. Pricing is quoted per program.
+Check the licensing early
+Songs people know have publishers who need to say yes. Some answer quickly and some don’t, so tell us your first choice and your backup.
 
 ---faq---
-Q: How long does licensing take for pop songs?
-A: It depends on the publisher. We start the Tresona requests as soon as you choose a show and tell you which songs are likely to be slow.
+Q: Which rock show is the easiest?
+A: Ride the Wave. It’s grade 2 and runs 5:48.
 
-Q: Which rock or pop show is easiest?
-A: Ride the Wave, written at grade 2 and running 5:48. Fast Lane and Takeover are grade 3.
+Q: Can we put one pop song in a show that isn’t a pop show?
+A: Yes. Immortal puts Olivia Rodrigo right next to Mozart, and A Night At The Opera does it with Queen and Rossini.
 
-Q: Can we use one pop song in a custom show?
-A: Yes. Every arrangement is available on its own, and build-your-own shows often mix one licensed pop ballad with original or public-domain movements.
-
-Q: Will another band in our circuit perform the same show?
-A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+Q: Who handles the licensing?
+A: We can do it for you or help you do it. The school pays the licensing fee.

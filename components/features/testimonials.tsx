@@ -10,13 +10,26 @@ import {
 } from "@/components/ui/carousel"
 import { testimonials } from "@/lib/data/testimonials"
 
-export default function Testimonials() {
+/**
+ * The directors' quotes in a Midnight panel. `children` sits above them and
+ * becomes the panel's opening; without it the heading does that job.
+ */
+export default function Testimonials({
+  heading = "What directors say",
+  children,
+}: {
+  heading?: string
+  children?: React.ReactNode
+}) {
   return (
-    <section id="testimonials" className="plus-section bg-brand-midnight/95 text-white my-8 mx-2 md:mx-4 relative z-10 rounded-3xl overflow-hidden">
-      <div className="plus-container relative z-10">
-        <h2 className="plus-h2 mb-12 text-center !text-brand-sky">What Directors Say</h2>
+    <section id="testimonials" className="plus-section bg-brand-midnight text-white my-8 mx-2 md:mx-4 relative z-10 rounded-3xl overflow-hidden">
+      <div className="mx-auto max-w-[1240px] px-5 md:px-8 relative z-10">
+        {children ? <div className="mb-14 md:mb-20">{children}</div> : null}
+        <h2 className={children ? "mb-6 font-heading text-xl font-semibold text-white" : "plus-h2 mb-12 text-center !text-brand-sky"}>
+          {heading}
+        </h2>
 
-        <div className="relative pb-16 md:pb-0 md:px-12 lg:px-16">
+        <div className="relative pb-16 md:pb-0">
           <Carousel
             opts={{
               align: "start",
@@ -41,7 +54,7 @@ export default function Testimonials() {
                         <div className="font-semibold text-white">
                           {testimonial.author}
                         </div>
-                        <div className="text-sm text-brand-electric">
+                        <div className="text-sm text-brand-sky">
                           {testimonial.title}
                         </div>
                         <div className="text-sm text-white/70">
@@ -53,8 +66,8 @@ export default function Testimonials() {
                 </CarouselItem>
               ))}
             </CarouselContent>
-            <CarouselPrevious className="left-[calc(50%-3rem)] md:-left-12 h-10 w-10 md:h-8 md:w-8 top-auto -bottom-14 translate-y-0 md:top-1/2 md:bottom-auto md:-translate-y-1/2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white focus-visible:ring-offset-brand-midnight" />
-            <CarouselNext className="right-[calc(50%-3rem)] md:-right-12 h-10 w-10 md:h-8 md:w-8 top-auto -bottom-14 translate-y-0 md:top-1/2 md:bottom-auto md:-translate-y-1/2 border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white focus-visible:ring-offset-brand-midnight" />
+            <CarouselPrevious className="left-[calc(50%-3rem)] md:left-auto md:right-12 h-10 w-10 top-auto -bottom-14 translate-y-0 md:-top-[60px] md:bottom-auto border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white focus-visible:ring-offset-brand-midnight" />
+            <CarouselNext className="right-[calc(50%-3rem)] md:right-0 h-10 w-10 top-auto -bottom-14 translate-y-0 md:-top-[60px] md:bottom-auto border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white focus-visible:ring-white focus-visible:ring-offset-brand-midnight" />
           </Carousel>
         </div>
       </div>

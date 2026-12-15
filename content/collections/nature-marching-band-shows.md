@@ -1,30 +1,23 @@
-Nature shows run from a caterpillar becoming a butterfly to a wolf pack hunting under the moon. The shows here take their themes from seasons, animals, fire, water and the northern sky, and the range covers grade 2 to grade 5.
+Something is usually hunting, hatching or on fire. These shows go from the bottom of the ocean to the northern lights.
 
-Shows in this collection
+Animals
+The Caterpillar spends most of its time eating, with cartoon music to match, before it gets to fly. Apex is a wolf pack on the move to Hungry Like the Wolf and Moonlight Sonata. Feathered Flame waits for a phoenix to come back, with Ritual Fire Dance and My Body Is a Cage.
 
-Feathered Flame, written for West Oak High School in 2025, is a beginner phoenix show: Mahler's Primal Light, de Falla's Ritual Fire Dance, Arcade Fire's My Body Is a Cage and Rise from the Ashes. Apex is a wolf-pack show on Hungry Like the Wolf, Bartók and Moonlight Sonata. The Caterpillar, for Green County Tech, is an advanced show from crawling to flying. 4 Seasons of Kansas, for Valley Center, follows a year on the plains. Undercurrents, for Lexington, goes under the sea. True North, also for Lexington, goes to the aurora. Head in the Clouds, for Travelers Rest, is a daydream show on Kaval Sviri, Imagine and Here Comes the Sun. Ride the Wave is a beginner surf show.
+Water
+Undercurrents feels the weight of the ocean overhead. Ride the Wave stays on top of it, with Misirlou and Pipeline.
 
-Why nature themes travel well
+Weather and seasons
+4 Seasons of Kansas goes from Vivaldi’s Spring to a Ukrainian winter carol. True North skis downhill into the aurora. Head in the Clouds drifts from the Bulgarian folk song Kaval Sviri to John Lennon’s Imagine and Here Comes the Sun.
 
-They do not date and they do not need explaining. A judge reading "Feathered Flame" in the program knows the arc before the first note, so the show can spend its effect on music and drill instead of exposition. Colour guard and visual design have an obvious palette: fire, water, snow, the plain.
-
-Difficulty range
-
-Feathered Flame and Ride the Wave are grade 2. 4 Seasons of Kansas, Apex and Head in the Clouds are grade 3 to 4. The Caterpillar, True North and Undercurrents are advanced.
-
-Buying a nature show
-
-Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program; tell us the show and your instrumentation and we will send a quote.
+Two newer ones
+Rebirth of Spring and Snow Angels aren’t in the list above, but they belong here. One grows a garden on the field and the other fits inside a snow globe.
 
 ---faq---
-Q: Which nature show is right for a young band?
-A: Feathered Flame, written at grade 2 and running 7:13, or Ride the Wave at 5:48.
+Q: Which nature show is good for a young band?
+A: Feathered Flame and Ride the Wave are both grade 2. Ride the Wave is the shorter one, at 5:48.
 
-Q: Do these shows include drill?
-A: No. A show from our catalog is music only: the wind book, percussion book, sound design files and show graphic. Drill is always written new for your band, as a separate service.
+Q: Can we change the ending?
+A: Yes. We can bring in a closer from another show or write you a new one.
 
-Q: Can we change the ending of a show?
-A: Yes. Swapping a closer for one from another show, or having us write a new one, is how build your own show works, and it is one of the most common things we do.
-
-Q: Will another band in our circuit perform the same show?
-A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+Q: Do these shows come with drill?
+A: No. You get the winds, percussion and sound design. We write the drill separately, for the number of students you have.

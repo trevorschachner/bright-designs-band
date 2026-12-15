@@ -1,49 +1,54 @@
 /**
- * Process page copy (/process). This is the single place to edit Process copy.
+ * Process page copy (/process): how a custom show goes, step by step. The step
+ * names and their "You get" text come from the Services copy
+ * (lib/content/services.ts), so the two pages cannot disagree. This file adds
+ * what each step looks like up close.
  *
- * The six steps are the same six as "The design process" on /services, with
- * the same names in the same order. Each step's name, `what` and `get` come
- * from lib/content/services.ts (`process.steps`), so the two pages cannot
- * disagree; edit those there. This file adds `more`, the extra paragraph that
- * only this page shows, keyed by step name.
+ * The page ends with the site-wide call to action.
  *
- * The page ends with the site-wide call to action (components/layout/cta-section.tsx).
- *
- * Not here: the SEO title and description (the `metadata` export in
- * app/process/page.tsx).
- *
- * Markup, in `get` only: [words](/href) is a link. Nothing else is parsed.
+ * Words to keep: music before summer, drill before Labor Day. No reply times
+ * and no other dates.
  */
 
 import { servicesContent, type Cta } from './services';
 
-/** The extra paragraph for each step, by the step's name on /services. */
-const MORE: Record<string, string> = {
-  'First call':
-    'Send the inquiry form or email us to set one up. On the call, and through a few short intake forms, we learn your band size, instrumentation, what your students play well, your circuit, your timeline and any theme ideas you already have.',
-  Agreement:
-    'We put the services, what we deliver and the delivery dates in writing before any work starts. Music and drill are separate services, so you only sign up for what you need.',
-  'Concept and cut track':
-    'We bring show ideas built around your students: parts that show off what they do well and give them something to grow into.',
-  Drafts: 'Drafts arrive on the dates we agreed. You and your staff give feedback, and we revise.',
-  Delivery:
-    'You get the finished materials for what you ordered, such as scores, parts and audio, so rehearsals can start.',
-  'Rehearsal adjustments': 'If something isn’t working on the field, tell us and we’ll adjust it with you.',
+/** One string per paragraph, by the step's name on /services. */
+const DETAIL: Record<string, string[]> = {
+  'First call': [
+    'Use the contact form or send us an email to set one up. You don’t need a theme. Tell us how last season went, who’s graduating, and what your students already do well.',
+    'After the call we send a few short forms for the details, like instrumentation, guard numbers, your circuit and your rehearsal calendar.',
+  ],
+  Agreement: [
+    'We write down the services, what you’ll get and the date you’ll get it. Music and drill are separate, so if you already have a drill writer, drill isn’t in there.',
+  ],
+  'Concept and cut track': [
+    'We bring playlists to the design calls and listen through them with you.',
+    'When the music is picked, we splice recordings into one track at the length of the show. That’s the time to find out that the ballad is too long or the closer gets there too late, because nobody has written a note yet.',
+  ],
+  Drafts: [
+    'We send each part of the book as we finish it. Play it for your staff. If the trumpets are too high for too long, or your best clarinet player has nothing to do, tell us and we’ll rewrite it.',
+  ],
+  Delivery: [
+    'We send the wind book as a whole so the band can read it start to finish in one rehearsal. If something feels different with real students on the parts, we go back into the score.',
+  ],
+  'Rehearsal adjustments': [
+    'Send us a video of a run, or have us on a call while you watch one. A soloist might need more counts to get to their spot. A hit might need to wait for the guard. We can change the music, the drill or both.',
+  ],
 };
 
-export type ProcessPageStep = { name: string; what: string; more: string; get: string };
+export type ProcessPageStep = { name: string; detail: string[]; get: string };
 
-const steps: ProcessPageStep[] = servicesContent.process.steps.map((step) => {
-  const more = MORE[step.name];
-  if (!more) throw new Error(`lib/content/process.ts has no text for the step "${step.name}"`);
+const steps: ProcessPageStep[] = servicesContent.process.steps.map(({ name, get }) => {
+  const detail = DETAIL[name];
+  if (!detail) throw new Error(`lib/content/process.ts has no text for the step "${name}"`);
   // Links to a section of /services are written as #anchors there.
-  return { ...step, more, get: step.get.replace(/\]\(#/g, '](/services#') };
+  return { name, detail, get: get.replace(/\]\(#/g, '](/services#') };
 });
 
 export const processContent = {
   hero: {
     headline: 'How a show comes together',
-    body: 'This is the order we work in for a custom show, from the first call to the end of your season.',
+    body: 'Here’s what working with us on a custom show is like, from the first call to the end of your season.',
   },
   /** Screen-reader label for the list of steps. */
   stepsLabel: 'The design process, step by step',

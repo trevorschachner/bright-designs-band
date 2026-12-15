@@ -2,26 +2,23 @@
  * Services page copy (/services). This is the single place to edit Services
  * copy. Sections appear below in the order they appear on the page:
  *
- *   hero (with the menu of every service) → music → visual → coordination →
- *   judging →
- *   process → season → inbox → testimonials → posterWall
+ *   hero (with a menu of every service) → music → visual → coordination and
+ *   judging → process → files → testimonials
  *
  * The page ends with the site-wide call to action (components/layout/cta-section.tsx).
- *
- * followed by `shows`, the show art the page uses (title, slug, image).
+ * `shows` at the bottom is the show art the page uses (title, slug, image).
  *
  * Not here: testimonial text (lib/data/testimonials.ts; this file only picks
  * which ones to quote and which words to highlight) and the SEO title and
  * description (the `metadata` export in app/services/page.tsx).
  *
  * Markup, in strings marked "rich":
- *   **words**          emphasis (colored in headings, bold in lists)
+ *   **words**          emphasis
  *   [words](/href)     a link (site paths, or #anchors on this page)
- * Nothing else is parsed. Non-breaking spaces ( ) keep a phrase on one line.
+ * Nothing else is parsed.
  *
- * Show references (`show: '...'`) are slugs; each must exist in `shows` below.
- * Service ids (`service: '...'`) are the anchors of the services in `music`,
- * `visual`, `coordination` and `judging`. Each service also appears in the hero menu.
+ * Show references are slugs; each must exist in `shows` below. Service ids are
+ * the anchors of the services, e.g. /services#drill.
  */
 
 export type Cta = { label: string; href: string };
@@ -36,81 +33,35 @@ export type ServiceId =
   | 'coordination'
   | 'judging';
 
-/** One labeled row of a path's fact list. `value` is rich; an array renders as a bulleted list. */
-export type WayFact = { label: string; value: string | string[] };
-
-/** A show image with a caption underneath. `caption` is rich. */
-export type CaptionedShow = { show: string; caption: string };
-
+/** One of the three ways to get music. The three are shown side by side, row for row. */
 export type Way = {
-  /** Anchor id, e.g. /services#custom-music. */
   id: ServiceId;
   name: string;
-  /** One line under the name in the hero menu. */
+  /** One line, for lists of services elsewhere. */
   short: string;
-  /** How many of the six dots are filled: 6 all new music, 0 none. */
-  newMusicDots: number;
-  /** Screen-reader text for the dots graphic. */
-  dotsLabel: string;
   summary: string;
-  facts: WayFact[];
+  /** Answers to the questions in `music.questions`, in the same order. */
+  answers: string[];
   cta: Cta;
-  /** Primary button style (yellow) or outline. */
-  ctaStyle: 'primary' | 'outline';
-  art: {
-    main?: CaptionedShow;
-    /** Two smaller shows under the main one… */
-    row?: [CaptionedShow, CaptionedShow];
-    /** …or a "build your own" mix of three. */
-    mix?: { label: string; items: [CaptionedShow, CaptionedShow, CaptionedShow]; note: string };
-  };
+  /** One show's art, or several shown as slices of one picture. */
+  art: string[];
 };
-
-export type TimelineStop = {
-  id: string;
-  label: string;
-  /** Small line above a milestone, e.g. "Drill by". */
-  kicker?: string;
-  kind: 'stop' | 'milestone' | 'end';
-};
-
-export type TimelineBar = {
-  service: ServiceId;
-  label: string;
-  /** Small text at the right end of the bar (desktop only). */
-  note?: string;
-  /** Stop ids where the bar starts and ends (inclusive). */
-  from: string;
-  to: string;
-  tone: 'outline' | 'lampshade' | 'sky' | 'white' | 'deep';
-};
-
-/** The show whose art illustrates a service. */
-export type ServiceTile = { show: string };
 
 export type ServiceRow = {
   id: ServiceId;
   name: string;
-  /** One line under the name in the hero menu. */
   short: string;
-  when: string;
-  writes: string[];
-  /** Rich. */
   how: string;
-  tile: ServiceTile;
+  /** The show whose art sits beside the text. */
+  show: string;
 };
 
 /** A service that is its own group (coordination, judging). */
 export type SingleService = {
   id: ServiceId;
   heading: string;
-  /** One line under the name in the hero menu. */
   short: string;
   intro: string;
-  /** Optional list of what's included. */
-  items?: string[];
-  /** The show whose art sits beside the text. */
-  show: string;
   cta: Cta;
 };
 
@@ -130,27 +81,11 @@ export type QuoteChoice = {
 export type ShowArt = { title: string; image: string };
 
 export type ServicesContent = {
-  hero: {
-    /** Rich. The page's only h1. Emphasis is colored. */
-    headline: string;
-    body: string;
-    primary: Cta;
-    secondary: Cta;
-  };
-  /** Small label above the hero menu of every service. */
+  hero: { headline: string; body: string; primary: Cta; secondary: Cta };
+  /** Screen-reader label for the menu of every service. */
   menuLabel: string;
-  music: {
-    heading: string;
-    intro: string;
-    legend: { newMusic: string; existing: string };
-    paths: Way[];
-  };
-  visual: {
-    heading: string;
-    intro: string;
-    columns: { service: string; writes: string; how: string };
-    rows: ServiceRow[];
-  };
+  music: { heading: string; intro: string; questions: string[]; paths: Way[] };
+  visual: { heading: string; intro: string; rows: ServiceRow[] };
   coordination: SingleService;
   judging: SingleService;
   process: {
@@ -159,44 +94,16 @@ export type ServicesContent = {
     columns: { step: string; what: string; get: string };
     /** Label above the "You get" text on phones, where the table stacks. */
     getPrefix: string;
-    /** `get` is rich (it may link to #inbox). */
+    /** `get` is rich (it may link to #files). */
     steps: ProcessStep[];
     /** `label` sits before the links. */
     footer: { label: string; links: Cta[] };
   };
-  season: {
-    heading: string;
-    /** Rich. */
-    intro: string;
-    stops: TimelineStop[];
-    bars: TimelineBar[];
-    /** Phone layout: follows the linked name of any bar that spans the whole line. */
-    wholeLineNote: string;
-    /** Screen-reader label for the list of bars on wide screens. */
-    barsLabel: string;
-  };
-  inbox: {
-    heading: string;
-    intro: string;
-    items: { label: string; detail: string }[];
-    /** Labels drawn on the decorative stack of files (hidden from screen readers). */
-    packet: {
-      drill: string;
-      audio: string;
-      parts: { title: string; subtitle: string; tag: string };
-      score: { title: string; subtitle: string; kicker: string; tag: string };
-    };
-  };
+  files: { heading: string; intro: string; items: { label: string; detail: string }[] };
   testimonials: {
     /** Screen-reader label for the section (it has no visible heading). */
     label: string;
     quotes: QuoteChoice[];
-  };
-  posterWall: {
-    heading: string;
-    cta: Cta;
-    /** Show slugs, in order. Phones show the first eight. */
-    shows: string[];
   };
   /** Alt text for show art; {title} is replaced with the show title. */
   showAlt: string;
@@ -207,129 +114,85 @@ const ART = 'https://yibokqolsyxosftcupgz.supabase.co/storage/v1/object/public/B
 
 export const servicesContent: ServicesContent = {
   hero: {
-    headline: 'Marching band show design',
-    body: 'Music, visual design, program coordination and judging for competitive high school marching bands. We answer messages quickly and stick to the dates we agree on: music before summer, drill before Labor Day.',
+    headline: 'Marching band design services',
+    body: 'Some bands hire us for the whole show. Some already have a drill writer or a percussion writer and need us for the rest. Either way you get music before summer and drill before Labor Day.',
     primary: { label: 'Request a call', href: '/contact' },
     secondary: { label: 'Browse the catalog', href: '/shows' },
   },
 
-  menuLabel: 'What we offer',
+  menuLabel: 'All services',
 
   music: {
     heading: 'Music',
-    intro: 'Three separate ways to get a music book: written new for your band, built from movements in our library, or bought as an existing show.',
-    legend: { newMusic: 'New music', existing: 'Library music' },
+    intro: 'There are three ways to get a book from us. The difference is how much of it is new.',
+    questions: ['What you get', 'What we can change', 'Who else can play it'],
     paths: [
       {
         id: 'custom-music',
         name: 'Custom music',
-        short: 'Winds, percussion and sound design, or any one of them.',
-        newMusicDots: 6,
-        dotsLabel: 'Every piece is written for your band',
-        summary: 'We write new music for your band. That can be the whole book, or just the winds, just the percussion or just the sound design.',
-        facts: [
-          { label: 'What we write', value: ['Wind book', 'Percussion book', 'Sound design and electronics'] },
-          { label: 'Take one or all', value: 'Hire us for all three, or only the part your staff isn’t writing.' },
-          { label: 'Revisions', value: 'We keep editing until the music works for your band.' },
-          { label: 'Exclusivity', value: 'Only your program gets this music.' },
+        short: 'A new book written for your band.',
+        summary: 'We write a new book for the students you have this year.',
+        answers: [
+          'Winds, percussion and sound design, or just the part your staff isn’t writing.',
+          'Anything. You see drafts as we write, and we keep revising until it works for your band.',
+          'Nobody. The music is yours.',
         ],
         cta: { label: 'Ask about custom music', href: '/contact?interest=Custom%20music' },
-        ctaStyle: 'primary',
-        art: {
-          main: { show: 'the-night-circus', caption: '[The Night Circus](/shows/the-night-circus)' },
-          row: [
-            { show: 'gargoyle', caption: '[Gargoyle](/shows/gargoyle)' },
-            { show: 'worlds-apart', caption: '[Worlds Apart](/shows/worlds-apart)' },
-          ],
-        },
+        art: ['the-night-circus'],
       },
       {
         id: 'build-your-own',
         name: 'Build your own show',
         short: 'Pick movements from our library and we make them one show.',
-        newMusicDots: 2,
-        dotsLabel: 'Mostly library music, with a new movement or two if you want one',
-        summary: 'Pick movements from shows in our library. We work them into one custom show for your band, and can write a new movement or two if the show needs it.',
-        facts: [
-          {
-            label: 'How it works',
-            value: [
-              'You pick movements from different shows in our library',
-              'We rework them into one show for your band',
-              'We can add a new movement or two',
-            ],
-          },
+        summary: 'You like the opener from one show and the ballad from another. We make them one show for your band.',
+        answers: [
+          'The movements you picked, reworked so they belong together.',
+          'We can write a new movement or two if the show needs it.',
+          'Ask us about the movements you want. We’ll tell you who has played them.',
         ],
         cta: { label: 'Ask about building a show', href: '/contact?interest=Build%20your%20own%20show' },
-        ctaStyle: 'outline',
-        art: {
-          mix: {
-            label: 'Example of a show built from library movements',
-            items: [
-              { show: 'concrete-canvas', caption: 'A movement from [Concrete Canvas](/shows/concrete-canvas)' },
-              { show: 'snow-angels', caption: 'A movement from [Snow Angels](/shows/snow-angels)' },
-              { show: 'ignite', caption: 'A movement from [Ignite](/shows/ignite)' },
-            ],
-            note: 'Each movement comes from a different show.',
-          },
-        },
+        art: ['concrete-canvas', 'snow-angels', 'ignite'],
       },
       {
         id: 'resale',
         name: 'Full show resale',
-        short: 'An existing show with winds, percussion and sound design.',
-        newMusicDots: 0,
-        dotsLabel: 'An existing show from our library',
-        summary: 'Buy a complete show we’ve already written, with the winds, percussion and sound design.',
-        facts: [
-          { label: 'Included', value: ['Wind book', 'Percussion book', 'Sound design'] },
-          { label: 'You receive', value: 'Scores, parts, MP3s and XML files.' },
-          { label: 'Exclusivity', value: 'We reserve the show for your band in your circuit.' },
+        short: 'A finished show from our catalog, with winds, percussion and sound design.',
+        summary: 'The show is already written, so you can hear all of it before you decide.',
+        answers: [
+          'Wind book, percussion book and sound design, as scores, parts, MP3s and XML files.',
+          'Want a different ballad? That’s a build your own show. Tell us which one you’d swap.',
+          'No one else in your circuit that season.',
         ],
-        cta: { label: 'Browse the catalog', href: '/shows' },
-        ctaStyle: 'outline',
-        art: {
-          main: { show: 'fast-lane', caption: '[Fast Lane](/shows/fast-lane)' },
-          row: [
-            { show: 'hive-mind', caption: '[Hive Mind](/shows/hive-mind)' },
-            { show: 'mechanica', caption: '[Mechanica](/shows/mechanica)' },
-          ],
-        },
+        cta: { label: 'Listen to the catalog', href: '/shows' },
+        art: ['fast-lane'],
       },
     ],
   },
 
   visual: {
     heading: 'Visual design',
-    intro: 'Drill, choreography and the look of the show are separate services. Hire us for one, or for all of it.',
-    columns: { service: 'Service', writes: 'What you get', how: 'How we work' },
+    intro: 'Drill, choreography and the look of the show are separate services. Catalog shows don’t come with drill, because we write it for the number of students you have.',
     rows: [
       {
         id: 'drill',
         name: 'Custom drill',
-        short: 'Drill written for your music and your band.',
-        when: 'Sets and transitions',
-        writes: ['Drill', 'Staging'],
-        how: 'We go through the score letter by letter to work out what the audience should be looking at, and plan how each soloist gets out of the form before their entrance.',
-        tile: { show: 'mechanica' },
+        short: 'Drill and staging written for your music and your band.',
+        how: 'We go through the score letter by letter and decide who the audience should be looking at. If a soloist comes in at letter D, we start getting them out of the form at C.',
+        show: 'mechanica',
       },
       {
         id: 'choreography',
         name: 'Choreography',
-        short: 'For winds or color guard.',
-        when: 'Winds or color guard',
-        writes: ['Wind choreography', 'Color guard choreography'],
-        how: 'We write movement to the counts in the book, and check the drill to see how much room the winds and guard have in each set.',
-        tile: { show: 'bewitched' },
+        short: 'For winds, color guard or both.',
+        how: 'We write to the counts in the book, then check the drill to see how much room the winds and guard have in each set.',
+        show: 'bewitched',
       },
       {
         id: 'aesthetic',
         name: 'Aesthetic design',
-        short: 'Uniforms, flags, props, floors, or the full look.',
-        when: 'Uniforms to floors',
-        writes: ['Uniforms', 'Flags', 'Props', 'Floors', 'Full show aesthetic'],
-        how: 'We design the look around the show concept. That can be one piece, like a flag or a floor, or the full aesthetic so everything on the field belongs to the same show.',
-        tile: { show: 'art-shaped-box' },
+        short: 'Uniforms, flags, props and floors.',
+        how: 'You might only need a flag. You might want the uniforms, props and floor to match it. We start from the idea of the show and design as much of it as you need.',
+        show: 'art-shaped-box',
       },
     ],
   },
@@ -337,62 +200,58 @@ export const servicesContent: ServicesContent = {
   coordination: {
     id: 'coordination',
     heading: 'Program coordination',
-    short: 'One point of contact for the whole design team.',
-    intro: 'We keep the director and every designer on the same page from the first call to the last show, whether the designers are ours or yours.',
-    items: ['One point of contact', 'A schedule for the season', 'Design team calls every week or two while ideas come together'],
-    show: 'second-nature',
-    cta: { label: 'Ask about program coordination', href: '/contact?interest=Program%20coordination' },
+    short: 'One person keeping the whole design team on schedule.',
+    intro: 'We set the schedule, run a design call every week or two while the ideas come together, and stay the one person you have to call. Your designers can be ours, yours or a mix.',
+    cta: { label: 'Ask about coordination', href: '/contact?interest=Program%20coordination' },
   },
 
   judging: {
     id: 'judging',
     heading: 'Judging',
-    short: 'We adjudicate marching band competitions.',
-    intro: 'We’re available to adjudicate marching band competitions.',
-    show: 'gargoyle',
+    short: 'We judge marching band competitions.',
+    intro: 'Hosting a competition? Send us the date, the location and the captions you need to fill.',
     cta: { label: 'Ask about judging', href: '/contact?interest=Judging' },
   },
 
   process: {
-    heading: 'The design process',
-    intro:
-      'We talk through the music and staging with the director while there’s still time to change them. Sometimes that means taking a trumpet part down or giving a soloist more counts to get out of the form.',
+    heading: 'How a custom show goes',
+    intro: 'You talk to the people writing your show the whole way through.',
     columns: { step: 'Step', what: 'What happens', get: 'You get' },
     getPrefix: 'You get',
     steps: [
       {
         name: 'First call',
-        what: 'We talk about last season, who’s coming back and where you want to take the band.',
-        get: 'A starting point for the book, including instrumentation, difficulty and possible soloists.',
+        what: 'You tell us about last season, who’s coming back and what you’d like to try.',
+        get: 'A starting point: instrumentation, difficulty and who might get a solo.',
       },
       {
         name: 'Agreement',
-        what: 'We agree on what we’re writing and when you need it.',
-        get: 'A written agreement and delivery schedule.',
+        what: 'We settle what we’re writing and when you need it.',
+        get: 'The services and delivery dates in writing.',
       },
       {
         name: 'Concept and cut track',
-        what: 'We bring playlists to the design calls. Once we’ve picked the music, we splice it into a cut track and listen to the pacing before we start writing the book.',
-        get: 'A cut track to listen through and approve.',
+        what: 'We bring playlists to the design calls. When the music is picked, we splice it into one track so everyone can hear the pacing.',
+        get: 'A cut track to approve before we write the book.',
       },
       {
         name: 'Drafts',
-        what: 'We send drafts as we write them and talk through what needs another pass.',
-        get: 'Drafts you can hear and mark up as the book takes shape.',
+        what: 'We send the book as we write it. You tell us what needs another pass.',
+        get: 'Drafts you can listen to and mark up.',
       },
       {
         name: 'Delivery',
-        what: 'We send the whole wind book so the band can read it together. If something feels different with students playing it, we can go back into the score.',
-        get: '[Scores, parts, audio and drill files](#inbox-h) on your delivery schedule.',
+        what: 'The whole wind book comes together, so the band can read it in one rehearsal.',
+        get: '[Your files](#files): music before summer, drill before Labor Day.',
       },
       {
         name: 'Rehearsal adjustments',
-        what: 'Once the band is on the field, we can watch a run and talk about what needs to change.',
+        what: 'Once it’s on the field, we watch a run with you and talk about what to fix.',
         get: 'Edits to the music, pacing or staging.',
       },
     ],
     footer: {
-      label: 'More about the design process',
+      label: 'Want more detail?',
       links: [
         { label: 'Read the full process', href: '/process' },
         { label: 'Read the FAQ', href: '/faqs' },
@@ -400,91 +259,35 @@ export const servicesContent: ServicesContent = {
     },
   },
 
-  season: {
-    heading: 'Season schedule',
-    intro: 'We work backward from the first read-through and the first drill rehearsal when we set the schedule.',
-    stops: [
-      { id: 'first-call', label: 'First call', kind: 'stop' },
-      { id: 'contracts', label: 'Agreement', kind: 'stop' },
-      { id: 'concepts', label: 'Concepts', kind: 'stop' },
-      { id: 'drafts', label: 'Drafts', kind: 'stop' },
-      { id: 'music', label: 'Wind book', kind: 'stop' },
-      { id: 'drill', label: 'Drill files', kind: 'stop' },
-      { id: 'season', label: 'Rehearsals', kind: 'stop' },
-      { id: 'championships', label: 'Championships', kind: 'end' },
-    ],
-    bars: [
-      { service: 'coordination', label: 'Program coordination', note: 'First call to last show', from: 'first-call', to: 'championships', tone: 'outline' },
-      { service: 'custom-music', label: 'Music', from: 'concepts', to: 'music', tone: 'sky' },
-      { service: 'aesthetic', label: 'Aesthetic design', from: 'concepts', to: 'drill', tone: 'lampshade' },
-      { service: 'drill', label: 'Drill', from: 'music', to: 'drill', tone: 'white' },
-      { service: 'choreography', label: 'Choreography', from: 'music', to: 'drill', tone: 'deep' },
-      { service: 'judging', label: 'Judging', note: 'Competition season', from: 'season', to: 'championships', tone: 'deep' },
-    ],
-    wholeLineNote: 'runs from the first call to the last show.',
-    barsLabel: 'Services across the season',
-  },
-
-  inbox: {
-    heading: 'Scores, parts and drill',
-    intro: 'Included when we write both the music and drill for a full show.',
+  files: {
+    heading: 'What we send',
+    intro: 'For a full show with music and drill.',
     items: [
       { label: 'Scores', detail: 'Full wind and percussion scores.' },
-      { label: 'Individual parts', detail: 'Parts for each instrument in the book.' },
-      { label: 'Audio recordings', detail: 'Recordings your students can rehearse with.' },
+      { label: 'Parts', detail: 'One for each instrument in the book.' },
+      { label: 'Recordings', detail: 'Audio your students can practice with.' },
       { label: 'Drill files', detail: 'The full drill, set by set.' },
     ],
-    packet: {
-      drill: 'Drill files',
-      audio: 'Audio recordings',
-      parts: { title: 'Mellophone 1', subtitle: 'Individual part', tag: 'Individual parts' },
-      score: { title: 'Movement I', subtitle: 'Full score', kicker: 'Wind book', tag: 'Scores' },
-    },
   },
 
   testimonials: {
     label: 'Director testimonials',
     quotes: [
-      { author: 'Dr. Chris Lee', sentences: 1, highlight: 'timeliness and the ability to listen' },
-      { author: 'Tyler Vandermeer', sentences: 1, highlight: 'timely, professional and accomplished' },
-      { author: 'Dillon Watkins', from: 1, sentences: 1, highlight: 'professional and timely' },
+      { author: 'Tyler Vandermeer', sentences: 2, highlight: 'they work hard to write to the needs of your program' },
       { author: 'Kolman McMurphy', sentences: 1, highlight: 'achievable and engaging' },
-    ],
-  },
-
-  posterWall: {
-    heading: 'Show examples',
-    cta: { label: 'Browse the catalog', href: '/shows' },
-    shows: [
-      'fast-lane',
-      'concrete-canvas',
-      'the-night-circus',
-      'gargoyle',
-      'mechanica',
-      'worlds-apart',
-      'hive-mind',
-      'snow-angels',
-      'second-nature',
-      'ignite',
-      'bewitched',
-      'art-shaped-box',
     ],
   },
 
   showAlt: '{title} show art',
 
   shows: {
-    'art-shaped-box': { title: 'Art Shaped Box', image: `${ART}/79/image/e19f56a9-4829-4416-b729-f8af3aa2fa92.jpg` },
-    bewitched: { title: 'Bewitched', image: `${ART}/77/image/326ad8fd-11ac-4477-a0ba-2317c1b7c1cb.jpg` },
+    'art-shaped-box': { title: 'Art-Shaped Box', image: `${ART}/79/image/e19f56a9-4829-4416-b729-f8af3aa2fa92.jpg` },
+    bewitched: { title: 'beWITCHed', image: `${ART}/77/image/326ad8fd-11ac-4477-a0ba-2317c1b7c1cb.jpg` },
     'concrete-canvas': { title: 'Concrete Canvas', image: `${ART}/76/image/336b281a-dff8-4f7c-9bb2-0168db85767a.jpg` },
     'fast-lane': { title: 'Fast Lane', image: `${ART}/81/image/68d9ceaf-9fe9-4969-9a7c-0a5fe09307bc.jpg` },
-    gargoyle: { title: 'Gargoyle', image: `${ART}/29/image/1766462530938_d36gjgnpnfo.webp` },
-    'hive-mind': { title: 'Hive Mind', image: `${ART}/67/image/fcab7a5e-56ef-4c2c-8f0a-cc94671cc63f.jpg` },
     ignite: { title: 'Ignite', image: `${ART}/66/image/0bedb39e-9d6a-4e36-bb0c-f7d1fee79715.jpg` },
     mechanica: { title: 'Mechanica', image: `${ART}/70/image/69226c27-44e0-440b-a345-6f26393aa017.jpg` },
-    'second-nature': { title: 'Second Nature', image: `${ART}/78/image/ea305021-b470-4001-a0a4-19f44b80a40b.jpg` },
     'snow-angels': { title: 'Snow Angels', image: `${ART}/74/image/7c05c1a4-0339-42ac-a17a-a3c61acd6cbd.jpg` },
     'the-night-circus': { title: 'The Night Circus', image: `${ART}/73/image/9df5a7b3-1f37-4dc9-a083-048260e9946b.jpg` },
-    'worlds-apart': { title: 'Worlds Apart', image: `${ART}/34/image/1766420813161_fcp5ejr0mca.webp` },
   },
 };

@@ -10,8 +10,8 @@ export function ShowCatalogHero() {
       <div className="container mx-auto px-4 py-8 sm:py-10">
         <h1 className={H1_TITLE}>Show catalog</h1>
         <p className="mt-3 max-w-3xl text-base sm:text-lg text-muted-foreground">
-          Every show here is one we wrote for a real band, from grade 2 to grade 5. Each one is for sale with its wind
-          book, percussion book and sound design, or as movements for a show you build from our library.
+          We wrote every one of these for a real band. Press play to listen. A show comes with the wind book, percussion
+          book and sound design, and we write the drill separately for your band.
         </p>
         <BrowseByLinks className="mt-4" />
       </div>

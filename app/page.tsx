@@ -8,7 +8,7 @@ import { Metadata } from "next"
 import { generateMetadata as buildMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
 import { getFeaturedShows } from "@/lib/services/shows"
 import { BrowseByLinks } from "@/components/features/catalog/BrowseByLinks"
-import { serviceGroups } from "@/lib/content/brand"
+import { brand, serviceGroups } from "@/lib/content/brand"
 import { homeContent as copy } from "@/lib/content/home"
 import { parseEmphasis } from "@/lib/about-display"
 
@@ -16,20 +16,15 @@ export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/"
 
 // Copy lives in lib/content/home.ts.
 
+const LINK = "rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
 // Revalidate every hour - service layer also caches for 1 hour
 export const revalidate = 3600;
 
 export default async function HomePage() {
   // Fetch cached featured shows from the service layer
   const featuredShows = await getFeaturedShows();
-  const { hero, stats, featured, services } = copy
-
-  // The same four groups, in the same order, as /services (lib/content/brand.ts).
-  const homeServices = serviceGroups.map(({ id, name, summary }) => ({
-    title: name,
-    description: summary,
-    href: `/services#${id}`,
-  }))
+  const { hero, stats, featured, timing, services } = copy
 
   return (
     <div className="min-h-screen text-brand-midnight">
@@ -56,31 +51,23 @@ export default async function HomePage() {
       </PageHero>
 
       {/* Stats */}
-      <section aria-label={stats.label} className="border-y border-border bg-muted/30 py-14 md:py-16">
-        <div className={`${WRAP} flex flex-col gap-8 min-[1100px]:flex-row min-[1100px]:items-end min-[1100px]:justify-between`}>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-4 md:gap-x-14">
-            {stats.items.map((item) => (
-              <div key={item.label} className="flex flex-col-reverse">
-                <dt className="mt-2 text-[15px] font-medium text-muted-foreground">{item.label}</dt>
-                <dd className="font-heading text-[clamp(36px,4.2vw,56px)] font-bold leading-none tracking-[-0.03em]">
-                  {item.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <Button variant="outline" className="self-start min-[1100px]:self-auto" asChild>
-            <Link href={stats.cta.href}>{stats.cta.label}</Link>
-          </Button>
-        </div>
+      <section aria-label={stats.label} className="border-y border-border bg-muted/30 py-9 md:py-11">
+        <dl className={`${WRAP} grid grid-cols-2 gap-x-8 gap-y-7 md:grid-cols-4`}>
+          {stats.items.map((item) => (
+            <div key={item.label} className="flex flex-col-reverse">
+              <dt className="mt-1.5 text-[15px] font-medium text-muted-foreground">{item.label}</dt>
+              <dd className="font-heading text-[clamp(32px,3.4vw,44px)] font-bold leading-none tracking-[-0.03em]">
+                {item.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* Testimonials */}
-      <Testimonials />
-
       {/* Featured shows */}
-      <section id="shows" aria-labelledby="shows-h" className="pb-16 pt-[88px] md:pb-24 md:pt-32">
+      <section id="shows" aria-labelledby="shows-h" className="pb-16 pt-16 md:pb-20 md:pt-24">
         <div className={WRAP}>
-          <SectionHead id="shows-h" heading={featured.heading} rule>
+          <SectionHead id="shows-h" heading={featured.heading}>
             <p className={LEAD}>{featured.intro}</p>
           </SectionHead>
 
@@ -105,28 +92,58 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Timing: the reason directors come back, then directors saying so */}
+      <Testimonials heading={timing.quotesLabel}>
+        <div className="grid gap-x-16 gap-y-10 min-[1100px]:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] min-[1100px]:items-end">
+          <p className="max-w-[24ch] font-heading text-[clamp(28px,3.4vw,46px)] font-bold leading-[1.16] tracking-[-0.03em] text-white md:max-w-none">
+            {brand.timeliness}
+          </p>
+          <dl>
+            {timing.dates.map(({ what, when }) => (
+              <div key={what} className="flex items-baseline justify-between gap-6 border-t border-white/20 py-4 font-heading text-xl md:text-2xl">
+                <dt className="font-medium text-white/80">{what}</dt>
+                <dd className="text-right font-bold text-brand-sky">{when}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </Testimonials>
+
       {/* Services */}
-      <section id="services" aria-labelledby="services-h" className="bg-muted/30 pb-16 pt-[88px] md:pb-24 md:pt-32">
+      <section id="services" aria-labelledby="services-h" className="py-16 md:py-24">
         <div className={WRAP}>
           <SectionHead id="services-h" heading={services.heading}>
             <p className={LEAD}>{services.intro}</p>
           </SectionHead>
-          <dl className="grid gap-x-12 md:grid-cols-2">
-            {homeServices.map(({ title, description, href }) => (
-              <div key={title} className="border-t border-border py-7">
-                <dt className={H3}>
-                  <Link
-                    href={href}
-                    className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {title}
+          {/* The eight services in their four groups, as on /services (lib/content/brand.ts). */}
+          <div className="grid gap-x-10 gap-y-10 md:grid-cols-2 min-[1100px]:grid-cols-[3fr_3fr_2.4fr_2.4fr]">
+            {serviceGroups.map((group) => (
+              <div key={group.id} className="border-t-2 border-brand-midnight pt-5">
+                <h3 className={H3}>
+                  <Link href={`/services#${group.id}`} className={`${LINK} underline-offset-4 hover:underline`}>
+                    {group.name}
                   </Link>
-                </dt>
-                <dd className="mt-2 max-w-[52ch] text-base text-muted-foreground">{description}</dd>
+                </h3>
+                {group.services.length > 1 ? (
+                  <ul className="mt-4 space-y-3">
+                    {group.services.map((service) => (
+                      <li key={service.id}>
+                        <Link href={`/services#${service.id}`} className={`${LINK} group block`}>
+                          <span className="block font-heading text-[17px] font-semibold underline-offset-4 group-hover:underline">
+                            {service.name}
+                          </span>
+                          <span className="block text-[15px] leading-normal text-muted-foreground">{service.short}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-base text-muted-foreground">{group.summary}</p>
+                )}
               </div>
             ))}
-          </dl>
-          <Button size="lg" variant="outline" className="mt-6" asChild>
+          </div>
+          <Button size="lg" variant="outline" className="mt-10" asChild>
             <Link href={services.cta.href}>{services.cta.label}</Link>
           </Button>
         </div>

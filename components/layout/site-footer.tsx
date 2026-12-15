@@ -36,7 +36,7 @@ export function SiteFooter({ footer }: SiteFooterProps) {
 							className="h-10 w-auto mb-4"
 						/>
 						<p className="plus-body-sm text-muted-foreground mb-6 max-w-sm">
-							{brand.idea}. Custom music, drill and choreography, and complete shows for sale. Based in {brand.location}.
+							{brand.idea}. We write music, drill and choreography, and every show in our catalog is for sale. Based in {brand.location}.
 						</p>
 						<Button asChild size="sm">
 							<Link href="/contact">

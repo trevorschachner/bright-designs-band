@@ -67,7 +67,7 @@ ${teamLines}
 
 - [Show catalog](${siteUrl}/shows): every show, with audio for each movement
 - [Arrangements](${siteUrl}/arrangements): single movements and arrangements
-- [Services](${siteUrl}/services): every service, the design process and the season schedule
+- [Services](${siteUrl}/services): every service, how a custom show goes and what we send
 - [About](${siteUrl}/about): the team and the bands we work with
 - [Design process](${siteUrl}/process): the steps from first call to rehearsal adjustments
 - [FAQ](${siteUrl}/faqs): timelines, licensing, exclusivity and what is included
