@@ -22,20 +22,20 @@ export default function ProcessPage() {
             {copy.steps.map((step, i) => (
               <li
                 key={step.name}
-                className="grid grid-cols-1 gap-x-12 gap-y-4 border-t border-border py-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:py-10 min-[1100px]:grid-cols-[minmax(0,3fr)_minmax(0,5fr)_minmax(0,3fr)]"
+                className="grid grid-cols-1 gap-x-12 gap-y-4 border-t border-border py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:py-10"
               >
-                <div className="md:row-span-2 min-[1100px]:row-span-1">
-                  <span aria-hidden="true" className="block font-heading text-sm font-semibold tabular-nums">
+                <div className="flex items-baseline gap-4 md:row-span-2 md:block">
+                  <span aria-hidden="true" className="block font-heading text-xl font-semibold tabular-nums">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <h2 className={`${H3} mt-2`}>{step.name}</h2>
                 </div>
-                <div className="max-w-[60ch] space-y-3 text-[17px]">
+                <div className="max-w-[64ch] space-y-3 text-[17px] leading-relaxed">
                   <p>{step.what}</p>
                   <p className="text-muted-foreground">{step.more}</p>
                 </div>
-                <div className="text-base text-muted-foreground md:col-start-2 min-[1100px]:col-start-auto">
-                  <span className="mb-1 block font-heading text-sm font-semibold text-brand-midnight">{copy.getLabel}</span>
+                <div className="max-w-[68ch] rounded-lg bg-muted/30 px-5 py-4 text-base md:col-start-2">
+                  <span className="mr-3 font-heading font-semibold">{copy.getLabel}</span>
                   <Rich text={step.get} linkClassName="font-medium text-brand-midnight underline underline-offset-[3px]" />
                 </div>
               </li>

@@ -100,7 +100,7 @@ export const serviceGroups = [
 ] as const
 
 /** Every service, flat, in page order. */
-export const services = serviceGroups.flatMap((group) => group.services)
+export const services = serviceGroups.flatMap<(typeof serviceGroups)[number]["services"][number]>((group) => group.services)
 
 /**
  * The collection pages worth linking from the homepage, the catalog and the

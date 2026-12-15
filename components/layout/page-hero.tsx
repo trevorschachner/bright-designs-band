@@ -36,7 +36,6 @@ export function PageHero({ title, subtitle, size = "display", wide = false, abov
     <section
       id={id}
       className={`bg-white py-10 ${display ? "md:py-20" : "md:py-14"} ${className ?? ""}`}
-      style={HERO_GRID_STYLE}
     >
       <div className={WRAP}>
         {above ? <div className="mb-5">{above}</div> : null}
