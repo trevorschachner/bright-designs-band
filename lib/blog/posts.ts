@@ -29,7 +29,7 @@ export const BLOG_POSTS: BlogPost[] = [
     description:
       'A guide for band directors on choosing a custom show designer: how to avoid ghosting, missed deadlines, and unplayable parts.',
     excerpt:
-      'Choosing a design team is one of the biggest decisions you make for your competitive season. Here is what to look for, and what to avoid.',
+      'Before you sign, ask who will answer your emails, when the full score will arrive and what happens if a part needs a rewrite.',
     author: 'Bright Designs',
     datePublished: '2024-11-01',
     dateModified: '2026-12-01',
@@ -66,7 +66,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'How strategic show design helped Travelers Rest High School become a consistent State Medalist and BOA Regional Finalist.',
     excerpt:
-      'Competing in South Carolina\'s AAA classification, the band was stuck around 14th place at Upper State — just missing finals.',
+      'At Travelers Rest we brought the winds and guard closer together and kept the wind parts in ranges where the students could play with a full sound.',
     author: 'Bright Designs',
     datePublished: '2024-10-01',
     dateModified: '2026-12-01',
@@ -84,7 +84,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'How Bright Designs helps Dorman High School maintain State Finalist status with large-scale, high-clarity production design.',
     excerpt:
-      'Dorman fields one of the largest ensembles in South Carolina. While size is an advantage for volume, it presents significant design hurdles.',
+      'How do you keep the woodwind line clear when a large low brass section comes in? Here’s how we scored it at Dorman.',
     author: 'Bright Designs',
     datePublished: '2024-10-05',
     dateModified: '2026-12-01',
@@ -102,7 +102,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     description:
       'Custom wind and percussion arrangements written for Alpharetta High School\'s section strengths and BOA competition.',
     excerpt:
-      'Alpharetta competes in the Atlanta metro — one of the most competitive marching band regions in the country.',
+      'We started with the players Alpharetta wanted to feature. The book included a flute and clarinet duet and a trombone quartet.',
     author: 'Bright Designs',
     datePublished: '2024-10-10',
     dateModified: '2026-12-01',

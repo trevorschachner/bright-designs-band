@@ -47,7 +47,6 @@ const RULES: Rule[] = [
  */
 const YELLOW_ON_DARK: { file: string; snippet: string; why: string }[] = [
   { file: "components/forms/free-show-form.tsx", snippet: "bg-brand-midnight font-heading", why: "step number in a Midnight circle" },
-  { file: "app/blog/case-studies/page.tsx", snippet: '<Trophy className="w-3 h-3 text-brand-electric"', why: "trophy inside a secondary (Midnight) Badge" },
   { file: "app/blog/case-studies/[school]/page.tsx", snippet: '<Trophy className="w-3 h-3 text-brand-electric"', why: "trophy inside a secondary (Midnight) Badge" },
   { file: "app/indoor-winds-2027/page.tsx", snippet: 'relative inline-block text-brand-electric', why: "'free' in the Midnight hero headline" },
   { file: "app/indoor-winds-2027/page.tsx", snippet: "bg-brand-midnight font-heading text-2xl", why: "step number in a Midnight circle" },

@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import PageHero from '@/components/layout/page-hero'
-import { SectionRow, WRAP } from '@/components/layout/section-head'
+import { H3, WRAP } from '@/components/layout/section-head'
 import { blogContent as copy } from '@/lib/content/blog'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
@@ -14,8 +14,7 @@ import { absoluteUrl, createBreadcrumbSchema } from '@/lib/seo/structured-data'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Blog & Resources for Marching Band Directors | Bright Designs',
-  description:
-    'Guides, case studies, and expert insights for competitive marching band directors. Learn how to choose a designer, what to look for in a show package, and see real results from bands we\'ve worked with.',
+  description: copy.hero.body,
   keywords: [
     'marching band director blog',
     'marching band show design tips',
@@ -33,7 +32,7 @@ const blogListSchema = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
   name: 'Bright Designs Blog',
-  description: 'Expert insights, guides, and success stories for competitive marching band directors.',
+  description: copy.hero.body,
   url: absoluteUrl('/blog'),
   publisher: {
     '@type': 'Organization',
@@ -71,15 +70,15 @@ const articles = BLOG_POSTS.filter((p) => p.category !== 'case-study')
 
 function PostRow({ title, href, date, excerpt, meta }: { title: string; href: string; date?: string; excerpt: string; meta?: string }) {
   return (
-    <li className="py-5 first:pt-0 last:pb-0">
+    <li className="py-5 md:only:py-0">
       <Link href={href} className="group block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-        <h3 className="font-heading text-xl font-semibold leading-snug group-hover:underline underline-offset-4">
+        <h3 className="font-heading text-2xl font-semibold leading-snug group-hover:underline underline-offset-4">
           {title}
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-brand-midnight/80">
           {[meta, date && formatDate(date)].filter(Boolean).join(' · ')}
         </p>
-        <p className="mt-2 max-w-[68ch] text-base text-muted-foreground">{excerpt}</p>
+        <p className="mt-2 max-w-[68ch] text-base text-brand-midnight/80">{excerpt}</p>
       </Link>
     </li>
   )
@@ -94,7 +93,8 @@ export default function BlogIndexPage() {
       <PageHero title={copy.hero.headline} subtitle={copy.hero.body} />
 
       <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
-        <SectionRow id="articles-heading" heading={copy.articles.heading}>
+        <section aria-labelledby="articles-heading" className="rounded-lg bg-brand-lampshade p-6 md:grid md:grid-cols-[1fr_2fr] md:gap-12 md:p-10">
+          <h2 id="articles-heading" className={H3}>{copy.articles.heading}</h2>
           <ul className="divide-y divide-border">
             {articles.map((post) => (
               <PostRow
@@ -107,10 +107,11 @@ export default function BlogIndexPage() {
               />
             ))}
           </ul>
-        </SectionRow>
+        </section>
 
-        <SectionRow id="case-studies-heading" heading={copy.caseStudies.heading}>
-          <ul className="divide-y divide-border">
+        <section aria-labelledby="case-studies-heading" className="mt-14">
+          <h2 id="case-studies-heading" className={H3}>{copy.caseStudies.heading}</h2>
+          <ul className="mt-5 grid gap-x-10 divide-y border-t md:grid-cols-3 md:divide-y-0">
             {CASE_STUDIES.map((study) => (
               <PostRow
                 key={study.slug}
@@ -126,7 +127,7 @@ export default function BlogIndexPage() {
               {copy.caseStudies.all.label}
             </Link>
           </p>
-        </SectionRow>
+        </section>
       </div>
     </div>
   )
