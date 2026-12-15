@@ -93,6 +93,14 @@ function ContactPageContent({ interest }: { interest: string }) {
             </a>
             {copy.direct.after}
           </p>
+          <div className="mt-8 hidden max-w-[40ch] border-t border-border pt-6 min-[1100px]:block">
+            <h2 className="font-heading text-lg font-semibold">{copy.helps.heading}</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-base text-muted-foreground">
+              {copy.helps.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
         </div>
         <Card className="w-full max-w-3xl p-6 text-foreground sm:p-8">
           {submitted ? (

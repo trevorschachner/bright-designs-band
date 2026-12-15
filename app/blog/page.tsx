@@ -15,7 +15,7 @@ import { absoluteUrl, createBreadcrumbSchema } from '@/lib/seo/structured-data'
 export const metadata: Metadata = buildMetadata({
   title: 'Blog & Resources for Marching Band Directors | Bright Designs',
   description:
-    'Guides, case studies, and expert insights for competitive marching band directors. Learn how to choose a designer, what to look for in a show package, and see real results from bands we\'ve worked with.',
+    'How to choose a marching band show designer, and case studies of shows we wrote for Travelers Rest, Dorman and Alpharetta.',
   keywords: [
     'marching band director blog',
     'marching band show design tips',
@@ -33,7 +33,7 @@ const blogListSchema = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
   name: 'Bright Designs Blog',
-  description: 'Expert insights, guides, and success stories for competitive marching band directors.',
+  description: 'Guides and case studies for marching band directors.',
   url: absoluteUrl('/blog'),
   publisher: {
     '@type': 'Organization',

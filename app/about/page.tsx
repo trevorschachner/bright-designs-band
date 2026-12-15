@@ -49,7 +49,7 @@ function Rich({ text, emphasisClassName }: { text: string; emphasisClassName: st
 function SectionHead({ id, heading, intro }: { id: string; heading: string; intro: string }) {
   return (
     <div
-      className={`mb-6 flex flex-col items-start gap-3 border-b-2 ${LINE} pb-7 md:flex-row md:items-end md:justify-between md:gap-8`}
+      className={`flex flex-col items-start gap-3 pb-7 md:flex-row md:items-end md:justify-between md:gap-8`}
     >
       <h2
         id={id}
@@ -73,7 +73,7 @@ function Portrait({ member }: { member: TeamMember }) {
           src={member.headshot}
           alt={member.name}
           fill
-          sizes="(min-width: 1024px) 400px, (min-width: 768px) 40vw, 280px"
+          sizes="(min-width: 1024px) 280px, 240px"
           className="object-cover"
         />
       </div>
@@ -104,24 +104,17 @@ function Portrait({ member }: { member: TeamMember }) {
 function Member({ member }: { member: TeamMember }) {
   const { title, crafts } = splitRole(member.role)
   return (
-    <article
-      className={`grid grid-cols-1 gap-7 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:gap-10 md:py-[72px] lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16 [&+&]:border-t [&+&]:border-white/[.16]`}
-    >
-      <div className="max-w-[280px] self-start md:sticky md:top-24 md:max-w-none">
+    <article className={`grid grid-cols-1 gap-x-14 gap-y-6 border-t ${LINE} py-10 md:grid-cols-[240px_minmax(0,1fr)] md:py-14 lg:grid-cols-[280px_minmax(0,1fr)]`}>
+      <div className="max-w-[200px] md:max-w-none">
         <Portrait member={member} />
       </div>
       <div>
-        <h3 className="font-heading text-[clamp(38px,4.4vw,60px)] font-bold leading-[1.06] tracking-[-0.035em] text-white [text-wrap:balance]">
-          {member.name}
-        </h3>
-        <p className="mt-5 flex max-w-[520px] flex-col gap-1 border-t-2 border-dotted border-white/[.28] pt-4 font-heading text-[17px]">
+        <h3 className="font-heading text-[clamp(30px,3vw,42px)] font-bold leading-[1.08] tracking-[-0.03em] text-white">{member.name}</h3>
+        <p className="mt-2 font-heading text-[17px]">
           <span className="font-semibold text-white">{title}</span>
-          {crafts.length > 0 && <span className="font-medium text-brand-sky">{crafts.join(" · ")}</span>}
+          {crafts.length > 0 && <span className="font-medium text-brand-sky"> · {crafts.join(" · ")}</span>}
         </p>
-        <p className="my-6 max-w-[24ch] font-heading text-[clamp(24px,2.5vw,34px)] font-semibold italic leading-[1.25] tracking-[-0.02em] text-brand-electric md:mb-8 md:mt-9">
-          {member.tagline}
-        </p>
-        <div className={`max-w-[64ch] space-y-[18px] text-[17px] leading-[1.65] ${TEXT_2}`}>
+        <div className={`mt-6 max-w-[68ch] space-y-4 text-[17px] leading-[1.65] ${TEXT_2}`}>
           {member.bio.map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
@@ -161,7 +154,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Team, as "Written by" credits */}
+      {/* Team */}
       <section aria-labelledby="team-h" className="pb-16 pt-10">
         <div className={WRAP}>
           <SectionHead id="team-h" heading={copy.team.heading} intro={copy.team.intro} />
@@ -171,6 +164,25 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Schools */}
+      <section aria-labelledby="perf-h" className="pb-[88px] pt-16 md:pb-[120px] md:pt-24">
+        <div className={WRAP}>
+          <SectionHead id="perf-h" heading={copy.schools.heading} intro={copy.schools.intro} />
+          <ul className="columns-1 gap-12 lg:columns-2">
+            {clients.map((school) => (
+              <li
+                key={school.name}
+                className={`flex break-inside-avoid justify-between gap-4 border-b ${LINE} py-3 font-heading text-base font-medium md:text-lg`}
+              >
+                {shortSchoolName(school.name)}
+                <span className={`whitespace-nowrap text-right text-[15px] font-light ${TEXT_3}`}>
+                  {schoolPlace(school.name, school.location)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       {/* Pull quote */}
       {quote && (
         <figure className="mx-2 rounded-[20px] bg-brand-electric py-16 text-brand-midnight md:mx-4 md:rounded-3xl md:py-[104px]">
@@ -190,7 +202,7 @@ export default function AboutPage() {
       <section aria-labelledby="roll-h" className="pb-8 pt-[88px] md:pb-12 md:pt-32">
         <div className={WRAP}>
           <SectionHead id="roll-h" heading={copy.colleagues.heading} intro={copy.colleagues.intro} />
-          <ul className="columns-1 gap-5 pt-6 min-[361px]:columns-2 md:gap-12 lg:columns-3">
+          <ul className="columns-1 gap-5 min-[361px]:columns-2 md:gap-12 lg:columns-3">
             {colleagues.map((c) => (
               <li key={c.name} className="break-inside-avoid py-3.5">
                 <span className="block font-heading text-lg font-semibold leading-[1.2] tracking-[-0.02em] md:text-[22px]">
@@ -209,25 +221,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Schools */}
-      <section aria-labelledby="perf-h" className="pb-[88px] pt-16 md:pb-[120px] md:pt-24">
-        <div className={WRAP}>
-          <SectionHead id="perf-h" heading={copy.schools.heading} intro={copy.schools.intro} />
-          <ul className="columns-1 gap-12 pt-6 lg:columns-2">
-            {clients.map((school) => (
-              <li
-                key={school.name}
-                className={`flex break-inside-avoid justify-between gap-4 border-b ${LINE} py-3 font-heading text-base font-medium md:text-lg`}
-              >
-                {shortSchoolName(school.name)}
-                <span className={`whitespace-nowrap text-right text-[15px] font-light ${TEXT_3}`}>
-                  {schoolPlace(school.name, school.location)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </div>
   )
 }

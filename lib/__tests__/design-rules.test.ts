@@ -46,9 +46,6 @@ const RULES: Rule[] = [
  * better). Each entry: the file, a snippet unique to the allowed line, and why.
  */
 const YELLOW_ON_DARK: { file: string; snippet: string; why: string }[] = [
-  { file: "components/features/testimonials.tsx", snippet: 'text-sm text-brand-electric', why: "director title inside the Midnight testimonials band" },
-  { file: "components/features/services/season-timeline.tsx", snippet: "`text-brand-electric ${large", why: "milestone labels on the Midnight season timeline panel" },
-  { file: "app/about/page.tsx", snippet: "tracking-[-0.02em] text-brand-electric md:mb-8", why: "member tagline on the Midnight about page" },
   { file: "app/about/page.tsx", snippet: "tracking-[-0.01em] text-brand-electric", why: "intro subtitle on the Midnight about page" },
   { file: "components/forms/free-show-form.tsx", snippet: "bg-brand-midnight font-heading", why: "step number in a Midnight circle" },
   { file: "app/blog/case-studies/page.tsx", snippet: '<Trophy className="w-3 h-3 text-brand-electric"', why: "trophy inside a secondary (Midnight) Badge" },

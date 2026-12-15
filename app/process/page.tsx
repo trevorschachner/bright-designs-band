@@ -30,9 +30,10 @@ export default function ProcessPage() {
                   </span>
                   <h2 className={`${H3} mt-2`}>{step.name}</h2>
                 </div>
-                <div className="max-w-[60ch] space-y-3 text-[17px]">
-                  <p>{step.what}</p>
-                  <p className="text-muted-foreground">{step.more}</p>
+                <div className="max-w-[60ch] space-y-3 text-[17px] leading-[1.6]">
+                  {step.detail.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
                 </div>
                 <div className="text-base text-muted-foreground md:col-start-2 min-[1100px]:col-start-auto">
                   <span className="mb-1 block font-heading text-sm font-semibold text-brand-midnight">{copy.getLabel}</span>

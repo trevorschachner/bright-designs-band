@@ -105,7 +105,7 @@ describe('/process', () => {
       'Delivery',
       'Rehearsal adjustments',
     ])
-    for (const step of processContent.steps) expect(step.more.length).toBeGreaterThan(0)
+    for (const step of processContent.steps) expect(step.detail.length).toBeGreaterThan(0)
   })
 
   it('does not name who replies', () => {

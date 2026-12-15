@@ -41,16 +41,16 @@ export const brand = {
 
   /** One sentence. Meta descriptions and bios with a tight limit. */
   oneLine:
-    'Custom marching band music, drill and choreography for competitive high school bands, and complete shows for sale from our catalog.',
+    'Music, drill and choreography for high school marching bands, and a catalog of shows you can buy.',
 
   /** About 50 words. Directory listings and the Organization schema. */
   short:
-    'Bright Designs is a marching band show design company based in South Carolina. We write custom music, drill and choreography for competitive high school marching bands, coordinate design teams, and sell complete shows from our catalog. We deliver music before summer and drill before Labor Day.',
+    'Bright Designs writes music, drill and choreography for high school marching bands. We are based in South Carolina and work with competitive programs across the country. You can also buy any show in our catalog with its winds, percussion and sound design. We deliver music before summer and drill before Labor Day.',
 
   /** About 110 words. /llms.txt and longer profiles. */
   long: [
-    'Bright Designs is a marching band show design company based in South Carolina. Trevor Schachner, Brighton Barrineau and Ryan Wilhite started it in 2017 as three friends writing for bands they knew. All three marched drum corps. Today we write for competitive high school marching bands across the country.',
-    'Our work is student centered: we write each show around the students who will perform it, what they play and march well now and what will stretch them. Directors hire us for a full show or for one part of it, and every show in our catalog is for sale.',
+    'Bright Designs is a marching band design company based in South Carolina. Trevor Schachner, Brighton Barrineau and Ryan Wilhite started it in 2017 as three friends who had marched drum corps and were writing for bands they knew. Today we write for competitive high school marching bands across the country.',
+    'Our work is student centered. We write for the students a band has this year, with parts they can play well and a few that will stretch them. Directors hire us for a whole show or for the one part their staff is not writing. Every show in our catalog is for sale too.',
     'We pride ourselves on our timeliness and responsiveness. Music is delivered before summer and drill before Labor Day.',
   ],
 } as const
@@ -64,14 +64,13 @@ export const serviceGroups = [
   {
     id: 'music',
     name: servicesContent.music.heading,
-    summary:
-      'New music written for your band, a show built from movements in our library, or a complete show from the catalog.',
+    summary: 'A new book for your band, a show built from movements in our library, or a finished show from the catalog.',
     services: servicesContent.music.paths.map(({ id, name, short, summary }) => ({ id, name, short, description: summary })),
   },
   {
     id: 'visual',
     name: servicesContent.visual.heading,
-    summary: 'Custom drill, choreography for winds or color guard, and the look of the show.',
+    summary: 'Drill, choreography for winds and guard, and the look of the show.',
     services: servicesContent.visual.rows.map(({ id, name, short, how }) => ({ id, name, short, description: `${short} ${how}` })),
   },
   {

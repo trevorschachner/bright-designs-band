@@ -1,30 +1,23 @@
-Story shows have a plot: a worker eating lunch on a steel beam, a newsroom on deadline, a revolution, a marionette cutting its strings. The shows here carry a narrative the audience can follow from opener to closer, which is also what judges score under general effect.
+These shows have characters. You could explain most of them to a freshman in one sentence, and then they’d know why they’re running.
 
-Shows in this collection
+People at work
+Lunch Atop A Skyscraper is the ironworkers in the photo, clocking in to 9 to 5. The Times is a newsroom on deadline with The Typewriter keeping count. Gold Rush follows a rumor west. Danger Zone is a day at the races.
 
-Lunch Atop A Skyscraper, written for Columbine High School in 2025, follows an ironworker through a day above the city on Back to the Future, 9 to 5, Steve Reich's New York Counterpoint and New York, New York. The Times, for Houston County, is a newsroom show on the overture to Newsies, Leroy Anderson's The Typewriter and the Forrest Gump feather theme. Let Them Eat Cake, for Rock Canyon, is a revolution. No Strings Attached, for Alpharetta, is a marionette breaking free. Gold Rush, Off the Rails, Drawn to Life, Art of Rebellion, Excalibur, A Night At The Opera, That's Amore, Gargoyle, Feathered Flame, Head in the Clouds, Spices Perfumes & Toxins, Strings of Fate, Fast Lane and Aromatic are also here.
+Somebody breaks free
+No Strings Attached cuts a marionette loose. Let Them Eat Cake starts at a royal minuet and ends in a revolution. Art of Rebellion takes Banksy’s side.
 
-Why a story helps a band
+Legends
+Excalibur has the sword. Feathered Flame has the phoenix. Gargoyle has a statue with a few centuries of gossip. Strings of Fate has two people who’ve never met and can’t get away from each other.
 
-A story gives every design decision a reason. The ballad is where the character doubts; the closer is where they win. Students learn the show faster because they know what each part means, and directors have a ready answer when a parent asks what the show is about. Judges reward coherence, and a story is the simplest way to be coherent.
-
-Difficulty range
-
-Excalibur and Off the Rails are grade 2. Most of the collection is grade 3 to 4. No Strings Attached, Spices Perfumes & Toxins and Strings of Fate are advanced.
-
-Buying a story show
-
-Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Story shows adapt well to building your own: keep the plot and two of the movements, and have us write a new ballad for your soloist. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+A little stranger
+A Night At The Opera puts Queen in the same opera house as Rossini. Aromatic and Spices, Perfumes & Toxins are both set in a spice market, and only one of them is safe. Drawn to Life, That’s Amore, Off The Rails and Head in the Clouds are here too.
 
 ---faq---
-Q: Do story shows need narration or props?
-A: No. The stories are told through the music, the drill and the guard. A few original performances used a set piece; none depend on one.
+Q: Do we need props to tell the story?
+A: No. The music tells it. If you want props, we can design them as a separate service.
 
-Q: Which story show is easiest?
-A: Excalibur, at grade 2, or Off the Rails, also grade 2 and written for a small band.
+Q: Which story show is the easiest?
+A: Excalibur and Feathered Flame are both grade 2.
 
 Q: Can we change the story?
-A: Within reason. A new title and a new ballad can shift the plot; a full rewrite is custom music, and we start that in the winter so the music is delivered before summer.
-
-Q: Will another band in our circuit perform the same show?
-A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: Yes. Sometimes a new title and a new ballad are enough. If you want to go further than that, it’s a custom show, and we can write that too.

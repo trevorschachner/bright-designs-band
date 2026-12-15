@@ -4,7 +4,7 @@ import type { CollectionConfig } from "@/lib/collections";
 import { publishedCollections } from "@/lib/services/collections";
 import { getCollectionCounts, getCollectionCovers } from "@/lib/services/shows";
 import PageHero from "@/components/layout/page-hero";
-import { LEAD, SectionRow, WRAP } from "@/components/layout/section-head";
+import { SectionRow, WRAP } from "@/components/layout/section-head";
 import { collectionsIndexContent as copy } from "@/lib/content/collections-pages";
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
@@ -47,7 +47,6 @@ export default async function CollectionsIndexPage() {
       <PageHero title={copy.hero.headline} subtitle={copy.hero.body} />
 
       <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
-        <p className={`${LEAD} mb-10 max-w-[68ch] md:mb-14`}>{copy.intro}</p>
         {SECTIONS.map(({ id, heading, match }) => {
           const items = published.filter(match);
           if (items.length === 0) return null;

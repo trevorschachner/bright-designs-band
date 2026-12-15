@@ -1,30 +1,26 @@
-Art shows give a band a visual identity before the first note: a colour, a dot, a sketch, a stencil on a wall. The shows here take their themes from Yayoi Kusama, Banksy, the primary colours and a painter bringing a world to life, and each one was written for a specific high school program.
+Polka dots, spray paint, three primary colors and a pencil. Each of these starts with how something is made.
 
-Shows in this collection
+Dot by Dot
+Yayoi Kusama can make a room feel endless with one shape. Hindemith’s Symphonic Metamorphosis opens it and comes back at the end.
 
-Dot by Dot, written for Columbine High School in 2023, is a 6:00 intermediate show built on Kusama's infinite dots: Hindemith's Symphonic Metamorphosis, Grow Till Tall as the ballad, and Alfonso Muskedunder in the closer. Art of Rebellion, for Ola High School in 2022, is a street-art show inspired by Banksy: Bullet with Butterfly Wings, Rank & File, Everybody Wants to Rule the World and Revolution. Drawn to Life, for Travelers Rest in 2024, follows an artist sketching a world into being, with an original opener, Frank Ticheli's Blue Shades, Coldplay's Yellow and Lost It to Trying. In Living Color, for Lugoff-Elgin in 2025, is a beginner show for a small band built on True Colors, Rhapsody in Blue and Beethoven in Havana.
+Art of Rebellion
+Banksy’s side of the story. It has Bullet with Butterfly Wings, the Beatles’ Revolution, and a slowed-down Everybody Wants to Rule the World.
 
-Why art themes work on a field
+Drawn to Life
+An artist draws a world from scratch and starts to recognize the people in it. Listen for the colors in Frank Ticheli’s Blue Shades and Coldplay’s Yellow.
 
-The visual program writes itself: dots, stencils, primary colours, a canvas filling in. Judges score general effect on how well music and visual agree, and an art show makes that agreement obvious.
+In Living Color
+Red, yellow, blue, and Cyndi Lauper’s True Colors turning up in places you wouldn’t expect, including Beethoven in Havana.
 
-Difficulty range
-
-In Living Color is grade 2 to 3 for a small band. Dot by Dot and Drawn to Life are grade 3 to 4. Art of Rebellion reaches grade 5 in Rank & File and Revolution.
-
-Buying an art show
-
-Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. The show graphics are included, which for an art show matters: the poster, the flag design direction and the colour palette come with the music. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+Concrete Canvas
+A city block in every shade of gray. Compassion and John Mackey’s Turning are what make it warm.
 
 ---faq---
-Q: Do art shows need expensive props?
-A: No. The original performances used flags, a floor tarp or painted boards. The music and drill do not depend on any of them.
+Q: Which art show is the easiest?
+A: In Living Color. It’s grade 2, it was written for a small band, and it runs 6:30.
 
-Q: Which art show is easiest?
-A: In Living Color, written at grade 2 to 3 for a small band and running 6:30.
+Q: Do you design the flags and floor too?
+A: Yes, as a separate service. Send us the show you like and tell us what you already own.
 
-Q: Does the show come with a visual design?
-A: The show graphic and colour direction are included. Flag design, props and choreography are available on request.
-
-Q: Will another band in our circuit perform the same show?
-A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+Q: We have an artist in mind. Can you write that show?
+A: Yes. Bring a few pieces of their work to the first call and tell us what you like about them.

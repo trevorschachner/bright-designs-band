@@ -37,12 +37,12 @@ export const aboutContent: AboutContent = {
     story: [
       'We started Bright Designs in 2017 as three friends writing for bands we knew. All three of us had marched drum corps. We still write shows because it’s fun, and we want to be the best at it. We still remember the shows we marched. We want the students we write for to remember theirs, too.',
       'We like working with a band for several seasons. Once we’ve heard the students play and seen them rehearse, we have a better idea of what to put in the next book.',
-      'Mark Shelton joined us in 2026 to lead business development and write drill. You’ll talk with the people writing your show as we work through the score and see how the drill looks on the field.',
+      'Mark Shelton joined us in 2026 to lead business development and write drill. You’ll talk with the people writing your show.',
     ],
   },
   team: {
-    heading: 'The design team',
-    intro: 'We work out how the music, drill and choreography fit together before they go on the field.',
+    heading: 'Who writes your show',
+    intro: 'Four of us, and all four have marched drum corps.',
   },
   pullQuote: {
     author: 'Dr. Chris Lee',
@@ -50,7 +50,7 @@ export const aboutContent: AboutContent = {
   },
   colleagues: {
     heading: 'Colleagues',
-    intro: 'We work with these friends on percussion, sound design and guard choreography.',
+    intro: 'Friends we bring in for percussion, sound design, visual and guard.',
   },
   schools: {
     heading: 'Bands we work with',

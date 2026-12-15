@@ -35,11 +35,12 @@ export const siteConfig: SiteConfig = {
     name: "Bright Designs",
   },
   navigation: [
-    { label: "Home", href: "/" },
     { label: "Shows", href: "/shows" },
     { label: "Services", href: "/services" },
-    { label: "Blog", href: "/blog" },
+    { label: "Process", href: "/process" },
     { label: "About", href: "/about" },
+    { label: "Blog", href: "/blog" },
+    { label: "FAQ", href: "/faqs" },
   ],
   // resources: [
   //   { label: "Theme Guide", href: "/docs/features/theme-system" },
@@ -53,26 +54,27 @@ export const siteConfig: SiteConfig = {
       {
         title: "Company",
         links: [
+          { label: "Services", href: "/services" },
+          { label: "Process", href: "/process" },
           { label: "About", href: "/about" },
           { label: "FAQ", href: "/faqs" },
         ],
       },
       {
-        title: "Explore",
+        title: "Shows",
         links: [
-          { label: "Shows", href: "/shows" },
+          { label: "Show catalog", href: "/shows" },
           { label: "Shows by grade and theme", href: "/collections" },
           { label: "Arrangements", href: "/arrangements" },
-          { label: "Services", href: "/services" },
         ],
       },
       {
         title: "Resources",
         links: [
           { label: "Blog", href: "/blog" },
-          { label: "Free Guides", href: "/resources" },
-          { label: "Design Guide", href: "/blog/how-to-choose-a-designer" },
-          { label: "Success Stories", href: "/blog/case-studies" },
+          { label: "Guides and downloads", href: "/resources" },
+          { label: "Choosing a designer", href: "/blog/how-to-choose-a-designer" },
+          { label: "Case studies", href: "/blog/case-studies" },
         ],
       },
     ],

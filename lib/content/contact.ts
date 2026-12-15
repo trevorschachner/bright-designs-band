@@ -17,13 +17,22 @@
 export const contactContent = {
   hero: {
     headline: 'Contact us',
-    body: 'Tell us about your band. We read every inquiry and reply by email.',
+    body: 'Tell us about your band and what you need. We read every one of these and reply by email.',
+  },
+  /** A short list beside the form. */
+  helps: {
+    heading: 'Helpful to include',
+    items: [
+      'Your numbers by instrument, even rough ones',
+      'What your staff is already writing',
+      'The title and your circuit, if you have your eye on a catalog show',
+    ],
   },
   /** The line and address under the lead. */
   direct: { label: 'Or email us at', after: '.' },
   /** Shown in place of the form once an inquiry is sent. */
   sent: {
-    heading: 'Got it. Your inquiry is in.',
+    heading: 'Got it. Thanks for writing.',
     body: 'We’ll reply from {email}. If you don’t see it, check your spam folder, or write to us directly.',
     emailButton: 'Email {email}',
     browse: { label: 'Browse shows', href: '/shows' },
