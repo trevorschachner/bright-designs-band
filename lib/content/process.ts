@@ -19,16 +19,12 @@ import { servicesContent, type Cta } from './services';
 
 /** The extra paragraph for each step, by the step's name on /services. */
 const MORE: Record<string, string> = {
-  'First call':
-    'Send the inquiry form or email us to set one up. On the call, and through a few short intake forms, we learn your band size, instrumentation, what your students play well, your circuit, your timeline and any theme ideas you already have.',
-  Agreement:
-    'We put the services, what we deliver and the delivery dates in writing before any work starts. Music and drill are separate services, so you only sign up for what you need.',
-  'Concept and cut track':
-    'We bring show ideas built around your students: parts that show off what they do well and give them something to grow into.',
-  Drafts: 'Drafts arrive on the dates we agreed. You and your staff give feedback, and we revise.',
-  Delivery:
-    'You get the finished materials for what you ordered, such as scores, parts and audio, so rehearsals can start.',
-  'Rehearsal adjustments': 'If something isn’t working on the field, tell us and we’ll adjust it with you.',
+  'First call': 'A rough instrumentation list helps. Tell us if you’re graduating most of the low brass or have a clarinet player you’d like to feature.',
+  Agreement: 'If your staff is writing percussion, for example, we’ll work back from when they need the wind score.',
+  'Concept and cut track': 'Listen all the way through once. Does the opener take too long to get to the first hit? Would you give the ballad another phrase?',
+  Drafts: 'A measure number helps. If the lead trumpet part sits too high for too long, tell us where your students start to tire.',
+  Delivery: 'Let us know how the first read goes. A balance issue you hear with the whole band in the room can be hard to pick out on a recording.',
+  'Rehearsal adjustments': 'If a soloist is still moving when they need to breathe, we can look at the set before the entrance and give them more time.',
 };
 
 export type ProcessPageStep = { name: string; what: string; more: string; get: string };
@@ -43,7 +39,7 @@ const steps: ProcessPageStep[] = servicesContent.process.steps.map((step) => {
 export const processContent = {
   hero: {
     headline: 'How a show comes together',
-    body: 'This is the order we work in for a custom show, from the first call to the end of your season.',
+    body: 'You’ll talk directly with the people writing your show. We plan for music before summer and drill before Labor Day.',
   },
   /** Screen-reader label for the list of steps. */
   stepsLabel: 'The design process, step by step',
@@ -53,7 +49,7 @@ export const processContent = {
   footer: {
     label: 'More about working with us',
     links: [
-      { label: 'Read the FAQ', href: '/faqs' },
+      { label: 'Read the FAQs', href: '/faqs' },
       { label: 'See our services', href: '/services' },
     ] as Cta[],
   },

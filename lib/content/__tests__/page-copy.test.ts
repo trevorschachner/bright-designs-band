@@ -19,7 +19,7 @@ import type { ContactFormData } from '@/lib/email/types'
 const ROOT = path.resolve(__dirname, '../../..')
 const SCAN = ['app', 'components', 'lib/content', 'content']
 const SKIP = ['app/admin', 'components/features/admin', '__tests__']
-const BANNED = ['partial custom', 'partial-custom', 'within 24 hours']
+const BANNED = ['partial custom', 'partial-custom', 'pre-written', 'within 24 hours']
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {

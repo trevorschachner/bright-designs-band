@@ -13,7 +13,7 @@ import { FAQ_PAGE as copy, FAQ_SECTIONS, FAQS } from '@/lib/content/faqs'
 import PageHero from '@/components/layout/page-hero'
 import { SectionRow, WRAP } from '@/components/layout/section-head'
 
-export const metadata: Metadata = buildMetadata({ title: "Marching Band Design FAQs - Common Questions Answered | Bright Designs", description: "Answers to the most common questions about custom marching band show design, arrangements, timelines, pricing, and working with Bright Designs.", path: '/faqs' })
+export const metadata: Metadata = buildMetadata({ title: "Marching Band Design FAQs | Bright Designs", description: "When music and drill arrive, what a catalog show includes, how revisions work and how to check availability in your circuit.", path: '/faqs' })
 
 // Copy lives in lib/content/faqs.ts.
 // Built from the same array the page renders, so the schema never drifts from the copy.
@@ -45,7 +45,7 @@ export default function FaqsPage() {
           const id = sectionId(section.category)
           return (
             <SectionRow key={section.category} id={id} heading={section.category}>
-              <Accordion type="multiple" className="divide-y divide-border">
+              <Accordion type="multiple" defaultValue={section === FAQ_SECTIONS[0] ? [`${section.category}-0`] : []} className="divide-y divide-border">
                 {section.items.map((item, i) => (
                   <AccordionItem key={i} value={`${section.category}-${i}`} className="border-none">
                     <AccordionTrigger className="gap-4 py-4 text-left font-heading text-[17px] font-semibold hover:no-underline">

@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { Mail, Youtube, Instagram, Facebook, Linkedin } from "lucide-react"
 import Image from "next/image"
 import type { FooterGroup } from "@/config/site"
@@ -36,14 +35,8 @@ export function SiteFooter({ footer }: SiteFooterProps) {
 							className="h-10 w-auto mb-4"
 						/>
 						<p className="plus-body-sm text-muted-foreground mb-6 max-w-sm">
-							{brand.idea}. Custom music, drill and choreography, and complete shows for sale. Based in {brand.location}.
+							{brand.oneLine} Based in {brand.location}.
 						</p>
-						<Button asChild size="sm">
-							<Link href="/contact">
-								<Mail className="h-4 w-4" />
-								Contact us
-							</Link>
-						</Button>
 					</div>
 
 					{/* Footer links columns */}
@@ -66,9 +59,9 @@ export function SiteFooter({ footer }: SiteFooterProps) {
 				{/* Contact info row */}
 				<div className="mt-12 pt-6 border-t border-border flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
 					<div className="flex flex-wrap items-center gap-x-6">
-						<a href="mailto:hello@brightdesigns.band" className={`${linkClass} inline-flex items-center gap-2`}>
+						<a href={`mailto:${brand.email}`} className={`${linkClass} inline-flex items-center gap-2`}>
 							<Mail className="h-4 w-4" aria-hidden="true" />
-							hello@brightdesigns.band
+							{brand.email}
 						</a>
 						<nav aria-label="Legal" className="flex items-center gap-x-6">
 							<Link href="/privacy" className={linkClass}>Privacy Policy</Link>

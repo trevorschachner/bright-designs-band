@@ -31,9 +31,9 @@ export const team: TeamMember[] = [
     accent: 'electric',
     tagline: 'Four summers on mellophone with Carolina Crown.',
     bio: [
-      'Trevor Schachner is a music arranger, visual designer and educator, and the co-founder and CEO of Bright Designs. He writes winds and drill for high school programs across the country. Every show starts from the same place: music and drill that fit the students in front of him, built around a story an audience can follow from the stands.',
-      'Trevor’s background is in drum corps. He grew up in Spartanburg, South Carolina, and spent four summers in the Carolina Crown hornline playing mellophone. Since then he has taught visual and music for high school bands around the country.',
-      'Because Trevor writes both the music and the drill, the two are planned together from the first draft. Outside of band, he is a forward deployed engineer at CollegeVine. He lives in Arlington, Virginia.',
+      'Trevor writes wind parts and drill for high school bands. He plans the two together from the first draft.',
+      'He grew up in Spartanburg, South Carolina, and played mellophone for four summers with Carolina Crown. He’s taught music and visual at high schools across the country.',
+      'Trevor lives in Arlington, Virginia, and works as a forward deployed engineer at CollegeVine.',
     ],
   },
   {
@@ -43,9 +43,9 @@ export const team: TeamMember[] = [
     accent: 'sky',
     tagline: 'Marched Spirit of Atlanta, the Troopers and the Cadets.',
     bio: [
-      'Brighton Barrineau is a music and visual designer, educator and co-founder of Bright Designs. He writes music and drill for the programs Bright Designs serves, with one goal: a show the students can perform well and the audience remembers.',
-      'Brighton’s background spans drum corps as both a performer and an instructor. He marched with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019, and studied horn at the University of South Carolina. He has since taught at a long list of drum corps, including Spirit of Atlanta and the Crossmen.',
-      'Brighton also leads visual and music clinics for high school bands.',
+      'Brighton writes music and drill and leads visual and music clinics for high school bands.',
+      'He studied horn at the University of South Carolina and marched with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019.',
+      'He’s taught at several drum corps, including Spirit of Atlanta and the Crossmen.',
     ],
   },
   {
@@ -67,9 +67,9 @@ export const team: TeamMember[] = [
     accent: 'midnight',
     tagline: 'Marched Madison Scouts, the Cadets and Carolina Crown.',
     bio: [
-      'Mark Shelton leads business development at Bright Designs and writes drill for the team.',
-      'Mark’s background is in drum corps. He marched with the Madison Scouts, the Cadets and Carolina Crown.',
-      'Today Mark teaches at Carmel, Fishers and Rhythm X, and works with many other high school programs.',
+      'Mark leads business development and writes drill for Bright Designs.',
+      'He marched with the Madison Scouts, the Cadets and Carolina Crown.',
+      'He teaches at Carmel, Fishers and Rhythm X and works with other high school programs.',
     ],
   },
 ];

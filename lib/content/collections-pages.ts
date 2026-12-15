@@ -16,35 +16,28 @@
 export const collectionsIndexContent = {
   hero: {
     headline: 'Show collections',
-    body: 'Our shows grouped by grade, band size and theme.',
+    body: 'Start with the grade your winds play comfortably, or pick a theme and compare the music across grades.',
   },
-  intro:
-    'Every show here is one we wrote for a real program, and every one is for sale as a complete show or as movements for a show you build from our library. Start with your band’s grade level or size, or browse by theme if you already know the story you want to tell. Pricing is quoted per program; tell us which show you are looking at and we will send a quote.',
-  /** Section headings, in page order. */
   sections: {
     level: 'By difficulty',
-    size: 'By band size',
-    indoor: 'Indoor winds',
+    group: 'Small bands, indoor winds and recent shows',
     theme: 'By theme',
-    season: 'By season',
   },
   /** After the number of shows on each card. */
   count: { one: 'show', many: 'shows' },
 } as const;
 
 export const collectionPageContent = {
-  /** Under the lead of every collection. */
-  buying:
-    'Every show here is for sale as written, with its wind book, percussion book and sound design, or as movements for a show you build from our library. Drill is written new for your band, as a separate service. Pricing is quoted per program.',
+  buying: 'Each show includes the wind book, percussion book and sound design. We write drill separately for your band.',
   /** `{collection}` is the collection's name; it prefills the contact form. */
-  ask: { label: 'Ask about a show in this collection', interest: 'Collection: {collection}' },
+  ask: { label: 'Ask about availability', interest: 'Collection: {collection}' },
   allShows: { label: 'See all shows', href: '/shows' },
   empty: {
     heading: 'No shows in this collection yet',
-    body: 'The full catalog has every show we have for sale.',
+    body: 'You can still listen to music in the full catalog.',
   },
-  about: { heading: 'About these shows' },
-  faq: { heading: 'Questions directors ask' },
+  about: { heading: 'Listening notes' },
+  faq: { heading: 'Questions about the music' },
   related: { heading: 'Related collections' },
   readNext: { heading: 'Read next' },
 } as const;

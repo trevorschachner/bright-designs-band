@@ -29,9 +29,9 @@ export function SectionRow({
   return (
     <section
       aria-labelledby={id}
-      className="grid grid-cols-1 gap-x-12 gap-y-3 border-t border-border py-8 md:py-10 min-[1100px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+      className="grid grid-cols-1 gap-x-12 gap-y-3 border-t border-border py-8 md:py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
     >
-      <h2 id={id} className={H3}>
+      <h2 id={id} className={`${H3} scroll-mt-24 text-balance`}>
         {heading}
       </h2>
       <div>{children}</div>
@@ -55,9 +55,9 @@ export function SectionHead({
 }) {
   return (
     <div
-      className={`mb-9 grid grid-cols-1 items-end gap-5 md:mb-14 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1100px]:gap-12 ${rule ? "border-b border-border pb-7 md:pb-9" : ""} ${className}`}
+      className={`mb-7 grid grid-cols-1 items-end gap-3 md:mb-10 lg:grid-cols-2 lg:gap-12 ${rule ? "border-b border-border pb-7 md:pb-9" : ""} ${className}`}
     >
-      <h2 id={id} className={`${H2} max-w-[14ch]`}>
+      <h2 id={id} className={`${H2} max-w-[20ch]`}>
         {heading}
       </h2>
       {children ? <div>{children}</div> : null}

@@ -235,7 +235,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
             name="abilityLevel"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel>Music difficulty your band plays well</FormLabel>
+                <FormLabel>What grade of music fits your band?</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={field.onChange}
@@ -275,7 +275,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
               <div className="mb-6 pt-6 border-t">
                 <FormLabel className="text-lg">Services (optional)</FormLabel>
                 <FormDescription className="mt-2 text-muted-foreground">
-                  Pick any you might want. Not sure yet? Leave them blank.
+                  Check any that apply.
                 </FormDescription>
               </div>
               {serviceItems.map(item => (
@@ -324,7 +324,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
               <FormLabel>Notes or questions (optional)</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Share instrumentation context, logistics, timelines, or anything else we should know."
+                  placeholder="Which show are you considering? What would you like to ask us?"
                   className="resize-none"
                   {...field}
                 />
