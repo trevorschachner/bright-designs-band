@@ -4,7 +4,7 @@ import type { CollectionConfig } from "@/lib/collections";
 import { publishedCollections } from "@/lib/services/collections";
 import { getCollectionCounts, getCollectionCovers } from "@/lib/services/shows";
 import PageHero from "@/components/layout/page-hero";
-import { LEAD, SectionRow, WRAP } from "@/components/layout/section-head";
+import { H3, WRAP } from "@/components/layout/section-head";
 import { collectionsIndexContent as copy } from "@/lib/content/collections-pages";
 import { Metadata } from "next";
 import { generateMetadata as buildMetadata } from "@/lib/seo/metadata";
@@ -19,17 +19,10 @@ export const metadata: Metadata = buildMetadata({
 
 // Copy lives in lib/content/collections-pages.ts.
 
-/**
- * The index's sections. Indoor winds is an activity, not a band size, so it
- * gets its own section even though lib/collections.ts files it under `size`.
- */
-const INDOOR_WINDS = "indoor-winds-shows";
 const SECTIONS: { id: string; heading: string; match: (c: CollectionConfig) => boolean }[] = [
-  { id: "level", heading: copy.sections.level, match: (c) => c.group === "level" },
-  { id: "size", heading: copy.sections.size, match: (c) => c.group === "size" && c.slug !== INDOOR_WINDS },
-  { id: "indoor", heading: copy.sections.indoor, match: (c) => c.slug === INDOOR_WINDS },
-  { id: "theme", heading: copy.sections.theme, match: (c) => c.group === "theme" },
-  { id: "season", heading: copy.sections.season, match: (c) => c.group === "season" },
+  { id: "level", heading: copy.sections.level, match: c => c.group === "level" },
+  { id: "group", heading: copy.sections.group, match: c => c.group === "size" || c.group === "season" },
+  { id: "theme", heading: copy.sections.theme, match: c => c.group === "theme" },
 ];
 
 export default async function CollectionsIndexPage() {
@@ -47,13 +40,13 @@ export default async function CollectionsIndexPage() {
       <PageHero title={copy.hero.headline} subtitle={copy.hero.body} />
 
       <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
-        <p className={`${LEAD} mb-10 max-w-[68ch] md:mb-14`}>{copy.intro}</p>
         {SECTIONS.map(({ id, heading, match }) => {
           const items = published.filter(match);
           if (items.length === 0) return null;
           return (
-              <SectionRow key={id} id={`collections-${id}`} heading={heading}>
-                <ul className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <section key={id} aria-labelledby={`collections-${id}`} className="border-t pb-12 pt-7">
+                <h2 id={`collections-${id}`} className={`${H3} mb-6`}>{heading}</h2>
+                <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((collection) => {
                     const preview = previews.get(collection.slug);
                     return (
@@ -63,10 +56,10 @@ export default async function CollectionsIndexPage() {
                           className="group flex h-full flex-col overflow-hidden rounded-lg border bg-card shadow-sm transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           {preview && preview.art.length > 0 && (
-                            <div className="grid grid-cols-3 gap-px bg-border" aria-hidden="true">
+                            <div className="flex gap-px bg-border" aria-hidden="true">
                               {preview.art.map((a) => (
-                                <div key={a.id} className="relative aspect-[4/3] bg-muted">
-                                  <Image src={a.art} alt="" fill className="object-cover" sizes="(max-width: 768px) 33vw, 140px" />
+                                <div key={a.id} className="relative h-24 flex-1 bg-muted">
+                                  <Image src={a.art} alt="" fill className="object-cover" sizes="(max-width: 640px) 45vw, 190px" />
                                 </div>
                               ))}
                             </div>
@@ -87,7 +80,7 @@ export default async function CollectionsIndexPage() {
                     );
                   })}
                 </ul>
-              </SectionRow>
+              </section>
             );
           })}
       </div>

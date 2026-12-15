@@ -50,7 +50,7 @@ ${serviceLines(siteUrl)}
 - Drill is not part of a catalog show. We write drill new for the band that buys it, as a separate service.
 - We reserve a show for one band in its circuit for the season.
 - A director can also pick movements from different shows and we rework them into one show, with a new movement or two if the show needs it.
-- Pricing is quoted per program; contact us. Music licensing goes through the rights holder and is usually paid by the school.
+- Pricing is quoted per program through the contact form. Music licensing goes through the rights holder and is usually paid by the school.
 
 ## How we work
 
@@ -67,7 +67,7 @@ ${teamLines}
 
 - [Show catalog](${siteUrl}/shows): every show, with audio for each movement
 - [Arrangements](${siteUrl}/arrangements): single movements and arrangements
-- [Services](${siteUrl}/services): every service, the design process and the season schedule
+- [Services](${siteUrl}/services): music, visual design, program coordination, judging and delivery dates
 - [About](${siteUrl}/about): the team and the bands we work with
 - [Design process](${siteUrl}/process): the steps from first call to rehearsal adjustments
 - [FAQ](${siteUrl}/faqs): timelines, licensing, exclusivity and what is included
