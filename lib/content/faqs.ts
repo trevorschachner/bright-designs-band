@@ -59,6 +59,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
         answer: 'Yes. For example, your staff can write percussion while we write winds. We agree on who’s writing what and when each person needs the score.',
       },
       {
+        question: 'What will my staff get for rehearsal?',
+        answer: 'We send the full score, individual parts and recordings so your students can practice with the music. If we’re writing drill, we also send the drill files.',
+      },
+      {
         question: 'How do we hear the show before you write it?',
         answer: 'We put excerpts from recordings in show order. That’s the cut track. You can hear how the pieces fit and ask for changes before we start arranging.',
       },
@@ -74,6 +78,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         question: 'How do I request a quote?',
         answer: 'Use the contact form. Include your band size, the services you need and any show titles you’re considering. It’s fine to leave the service boxes blank if you’re still deciding.',
+      },
+      {
+        question: 'Can you coordinate the designers we already work with?',
+        answer: 'Yes. We can lead the calls with your writers, set a schedule and work through how the staging fits the score.',
       },
       {
         question: 'Who handles music licensing?',

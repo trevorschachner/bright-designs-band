@@ -25,8 +25,8 @@ Use role tokens, never Tailwind's palette (`gray-*`, `blue-*`, …) or hex in cl
 | Headings, alt | `text-brand-midnight` | headings, links in lists | 15.0:1 |
 | Action | `bg-action` + `text-action-foreground` | filled buttons, play buttons, selected chips, progress | 10.4:1 |
 | Inverse | `bg-brand-midnight` / `bg-secondary` | at most 2 panels a page | white 15.0:1, `white/80` 10.0:1, `white/70` 8.0:1 |
-| Raised on Midnight | `bg-brand-midnight-raised` | tiles, timeline bars and image placeholders inside a Midnight panel | white 11.0:1, `white/80` 7.7:1 |
-| Lampshade panel | `bg-brand-lampshade` with `text-brand-midnight`; secondary lines in `text-brand-midnight/80` | a full Lampshade panel (services). `text-muted-foreground` is 4.2:1 here, so don't use it | 12.4:1, 7.0:1 |
+| Raised on Midnight | `bg-brand-midnight-raised` | tiles and image placeholders inside a Midnight panel | white 11.0:1, `white/80` 7.7:1 |
+| Lampshade panel | `bg-brand-lampshade` with `text-brand-midnight`; secondary lines in `text-brand-midnight/80` | a full Lampshade panel (blog). `text-muted-foreground` is 4.2:1 here, so don't use it | 12.4:1, 7.0:1 |
 | Accent on Midnight | `text-brand-sky`, `text-brand-electric` | highlighted words, small labels on Midnight only | 8.6:1, 10.3:1 |
 | Accent on white | `text-brand-sky-deep` | the highlighted words in a heading ≥24px only | 4.2:1 (large text) |
 | Focus | `ring-ring` (Midnight), `ring-white` on Midnight | every focusable element | 15:1 |
@@ -90,4 +90,4 @@ Rules:
 
 - Delete the `primary` alias (move admin to `action`). Nothing on the public site uses it any more.
 
-Done with the about and services redesigns: `.frame-card` and `components/ui/spotlight-card.tsx` are deleted, `app/about` and `app/services` are scanned by `design-rules.test.ts`, and the redesigned pages use role tokens in place of hex. Their `text-brand-electric` uses sit on Midnight and are in the test's allowlist.
+Done with the about and services redesigns: `.frame-card` and `components/ui/spotlight-card.tsx` are deleted, `app/about` and `app/services` are scanned by `design-rules.test.ts`, and the redesigned pages use role tokens in place of hex. The team directory uses real portraits and expandable bios. Services compares the three music options with linked catalog art.

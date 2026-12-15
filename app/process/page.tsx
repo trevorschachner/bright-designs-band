@@ -1,13 +1,18 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
+import type { Metadata } from "next"
+import Link from "next/link"
 
-import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
-import { processContent as copy } from '@/lib/content/process'
-import PageHero from '@/components/layout/page-hero'
-import { H3, WRAP } from '@/components/layout/section-head'
-import { FOCUS, Rich } from '@/components/features/services/shared'
+import { generateMetadata as buildMetadata } from "@/lib/seo/metadata"
+import { processContent as copy } from "@/lib/content/process"
+import PageHero from "@/components/layout/page-hero"
+import { H3, WRAP } from "@/components/layout/section-head"
+import { FOCUS, Rich } from "@/components/features/services/shared"
 
-export const metadata: Metadata = buildMetadata({ title: "Our Design Process - How We Build Your Marching Band Show | Bright Designs", description: "How a custom Bright Designs show comes together, from the first call to adjustments during your season.", path: '/process' })
+export const metadata: Metadata = buildMetadata({
+  title: "Our Design Process - How We Build Your Marching Band Show | Bright Designs",
+  description:
+    "How a custom Bright Designs show comes together, from the first call to adjustments during your season.",
+  path: "/process",
+})
 
 // Copy lives in lib/content/process.ts. The six steps are the ones on /services.
 
@@ -26,7 +31,7 @@ export default function ProcessPage() {
               >
                 <div className="flex items-baseline gap-4 md:row-span-2 md:block">
                   <span aria-hidden="true" className="block font-heading text-xl font-semibold tabular-nums">
-                    {String(i + 1).padStart(2, '0')}
+                    {String(i + 1).padStart(2, "0")}
                   </span>
                   <h2 className={`${H3} mt-2`}>{step.name}</h2>
                 </div>
@@ -36,7 +41,10 @@ export default function ProcessPage() {
                 </div>
                 <div className="max-w-[68ch] rounded-lg bg-muted/30 px-5 py-4 text-base md:col-start-2">
                   <span className="mr-3 font-heading font-semibold">{copy.getLabel}</span>
-                  <Rich text={step.get} linkClassName="font-medium text-brand-midnight underline underline-offset-[3px]" />
+                  <Rich
+                    text={step.get}
+                    linkClassName="font-medium text-brand-midnight underline underline-offset-[3px]"
+                  />
                 </div>
               </li>
             ))}

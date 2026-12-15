@@ -6,15 +6,7 @@ import { team, type TeamMember } from "@/lib/data/team"
 import { colleagues } from "@/lib/data/colleagues"
 import { clients } from "@/lib/data/clients"
 import { testimonials } from "@/lib/data/testimonials"
-import {
-  firstSentence,
-  initials,
-  schoolPlace,
-  shortSchoolName,
-  splitRole,
-} from "@/lib/about-display"
-
-// Copy lives in lib/content/about.ts; metadata in app/about/layout.tsx.
+import { firstSentence, initials, schoolPlace, shortSchoolName, splitRole } from "@/lib/about-display"
 
 import PageHero from "@/components/layout/page-hero"
 import { SectionHead, WRAP } from "@/components/layout/section-head"
@@ -22,8 +14,8 @@ import { SectionHead, WRAP } from "@/components/layout/section-head"
 function Member({ member }: { member: TeamMember }) {
   const { title, crafts } = splitRole(member.role)
   return (
-    <article className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-5 border-t py-7 sm:grid-cols-[144px_minmax(0,1fr)] lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-x-10 lg:items-end">
-      <div className="aspect-square overflow-hidden lg:row-span-2 lg:self-start rounded-lg bg-brand-sky">
+    <article className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-5 border-t py-7 sm:grid-cols-[144px_minmax(0,1fr)] lg:gap-x-6 lg:items-end">
+      <div className="aspect-square overflow-hidden sm:row-span-2 sm:self-start rounded-lg bg-brand-sky">
         {member.headshot ? (
           <Image src={member.headshot} alt="" width={180} height={180} className="w-full" />
         ) : (
@@ -31,16 +23,19 @@ function Member({ member }: { member: TeamMember }) {
         )}
       </div>
       <div>
-        <h3 className="font-heading text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{member.name}</h3>
+        <h3 className="font-heading text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{member.name}</h3>
         <p className="mt-2 font-medium">{title}</p>
         {crafts.length > 0 && <p className="text-sm text-muted-foreground sm:text-base">{crafts.join(" · ")}</p>}
       </div>
-      <details className="col-span-full lg:self-start lg:col-start-2 lg:col-end-3">
+      <details className="col-span-full sm:self-start sm:col-start-2 sm:col-end-3">
         <summary className="w-fit cursor-pointer rounded-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">
-          {copy.team.bioLabel}<span className="sr-only"> for {member.name}</span>
+          {copy.team.bioLabel}
+          <span className="sr-only"> for {member.name}</span>
         </summary>
         <div className="mt-5 max-w-[68ch] space-y-4 leading-relaxed text-foreground">
-          {member.bio.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          {member.bio.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
         </div>
       </details>
     </article>
@@ -59,9 +54,11 @@ export default function AboutPage() {
           <SectionHead id="team-h" heading={copy.team.heading}>
             <p className="text-lg text-muted-foreground">{copy.team.intro}</p>
           </SectionHead>
-          {team.map((member) => (
-            <Member key={member.name} member={member} />
-          ))}
+          <div className="grid items-start gap-x-10 lg:grid-cols-2">
+            {team.map((member) => (
+              <Member key={member.name} member={member} />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -83,13 +80,20 @@ export default function AboutPage() {
       {/* Colleagues roll */}
       <section aria-labelledby="roll-h" className="pb-8 pt-[88px] md:pb-12 md:pt-32">
         <div className={WRAP}>
-          <SectionHead id="roll-h" heading={copy.colleagues.heading}><p className="text-lg text-muted-foreground">{copy.colleagues.intro}</p></SectionHead>
+          <SectionHead id="roll-h" heading={copy.colleagues.heading}>
+            <p className="text-lg text-muted-foreground">{copy.colleagues.intro}</p>
+          </SectionHead>
           <ul className="columns-1 gap-5 pt-6 min-[361px]:columns-2 md:gap-12 lg:columns-3">
             {colleagues.map((c) => (
               <li key={c.name} className="break-inside-avoid py-3.5">
                 <span className="block font-heading text-lg font-semibold leading-[1.2] tracking-[-0.02em] md:text-[22px]">
                   {c.link ? (
-                    <Link href={c.link} target="_blank" rel="noopener noreferrer" className={`rounded focus-visible:ring-2 focus-visible:ring-ring underline-offset-4 hover:underline`}>
+                    <Link
+                      href={c.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`rounded focus-visible:ring-2 focus-visible:ring-ring underline-offset-4 hover:underline`}
+                    >
                       {c.name}
                     </Link>
                   ) : (
@@ -106,7 +110,11 @@ export default function AboutPage() {
       {/* Schools */}
       <section aria-labelledby="perf-h" className="pb-[88px] pt-16 md:pb-[120px] md:pt-24">
         <div className={WRAP}>
-          <SectionHead id="perf-h" heading={copy.schools.heading}><Link href="/contact" className="text-lg underline underline-offset-4">{copy.schools.intro}</Link></SectionHead>
+          <SectionHead id="perf-h" heading={copy.schools.heading}>
+            <Link href="/contact" className="text-lg underline underline-offset-4">
+              {copy.schools.intro}
+            </Link>
+          </SectionHead>
           <ul className="columns-1 gap-12 pt-6 lg:columns-2">
             {clients.map((school) => (
               <li

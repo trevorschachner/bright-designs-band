@@ -18,7 +18,7 @@ export type AboutContent = {
 export const aboutContent: AboutContent = {
   intro: {
     headline: 'About Bright Designs',
-    subtitle: 'Trevor, Brighton and Ryan started Bright Designs in 2017. All three had marched drum corps and were writing for bands they knew. Mark joined us in 2026 to write drill and lead business development.',
+    subtitle: 'Bright Designs started in 2017 with three friends who’d marched drum corps and were writing for bands they knew. Mark joined Trevor, Brighton and Ryan in 2026 to write drill and lead business development.',
   },
   team: {
     heading: 'Our team',

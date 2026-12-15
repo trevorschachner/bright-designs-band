@@ -35,7 +35,7 @@ export default async function HomePage() {
       {/* Hero */}
       <PageHero
         wide
-        title={brand.idea}
+        title={<span className="block first-line:text-brand-sky-deep">{brand.idea}</span>}
         subtitle={hero.body}
       >
         <Button variant="outline" size="lg" className="flex-1 sm:flex-none" asChild>
@@ -49,7 +49,7 @@ export default async function HomePage() {
       {/* Featured shows */}
       <section id="shows" aria-labelledby="shows-h" className="pb-16 md:pb-24">
         <div className={WRAP}>
-          <SectionHead id="shows-h" heading={featured.heading} rule>
+          <SectionHead id="shows-h" heading={featured.heading}>
             <p className={LEAD}>{featured.intro}</p>
           </SectionHead>
 

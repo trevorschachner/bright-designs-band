@@ -2,7 +2,7 @@ export type Cta = { label: string; href: string };
 
 export const homeContent = {
   hero: {
-    body: 'We write music, drill and choreography for high school bands. We put your rehearsal dates on the calendar first and work back from there. Music before summer, drill before Labor Day.',
+    body: 'We write music, drill and choreography for high school bands. We put delivery dates in writing, with music before summer and drill before Labor Day.',
     /** The outline button, then the filled one. */
     secondary: { label: 'Contact us', href: '/contact' } as Cta,
     primary: { label: 'View our shows', href: '/shows' } as Cta,

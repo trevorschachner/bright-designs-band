@@ -1,19 +1,20 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
-import { servicesContent as copy } from '@/lib/content/services'
-import { serviceGroups } from '@/lib/content/brand'
-import { testimonials } from '@/lib/data/testimonials'
-import { quoteSentences, splitHighlight } from '@/lib/services-display'
-import PageHero from '@/components/layout/page-hero'
-import { H3, LEAD, SectionHead, SectionRow, WRAP } from '@/components/layout/section-head'
-import { Button } from '@/components/ui/button'
-import { ProcessSheet } from '@/components/features/services/process-sheet'
-import { FOCUS, ShowImage, showArt } from '@/components/features/services/shared'
+import type { Metadata } from "next"
+import Link from "next/link"
+import { generateMetadata as buildMetadata } from "@/lib/seo/metadata"
+import { servicesContent as copy } from "@/lib/content/services"
+import { serviceGroups } from "@/lib/content/brand"
+import { testimonials } from "@/lib/data/testimonials"
+import { quoteSentences, splitHighlight } from "@/lib/services-display"
+import PageHero from "@/components/layout/page-hero"
+import { H3, LEAD, SectionHead, SectionRow, WRAP } from "@/components/layout/section-head"
+import { Button } from "@/components/ui/button"
+import { ProcessSheet } from "@/components/features/services/process-sheet"
+import { FOCUS, ShowImage, showArt } from "@/components/features/services/shared"
 
 export const metadata: Metadata = buildMetadata({
   title: "Marching Band Music, Drill, Visual Design and Judging | Bright Designs",
-  description: "Custom music, catalog shows, drill, choreography, aesthetic design, program coordination and judging for high school marching bands.",
+  description:
+    "Custom music, catalog shows, drill, choreography, aesthetic design, program coordination and judging for high school marching bands.",
   path: "/services",
 })
 
@@ -29,11 +30,7 @@ function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }
         {parts ? (
           <>
             {parts.before}
-            <mark
-              className="bg-brand-lampshade text-inherit"
-            >
-              {parts.mark}
-            </mark>
+            <mark className="bg-brand-lampshade text-inherit">{parts.mark}</mark>
             {parts.after}
           </>
         ) : (
@@ -54,11 +51,13 @@ export default function ServicesPage() {
   return (
     <div className="text-brand-midnight">
       <PageHero title={hero.headline} subtitle={hero.body}>
-        <Button asChild><Link href={hero.primary.href}>{hero.primary.label}</Link></Button>
+        <Button asChild>
+          <Link href={hero.primary.href}>{hero.primary.label}</Link>
+        </Button>
       </PageHero>
       <div className={WRAP}>
         <nav aria-label={copy.menuLabel} className="flex flex-wrap gap-x-7 gap-y-3 border-y py-5">
-          {serviceGroups.map(group => (
+          {serviceGroups.map((group) => (
             <Link key={group.id} href={`#${group.id}`} className={`${FOCUS} font-medium underline underline-offset-4`}>
               {group.name}
             </Link>
@@ -69,15 +68,19 @@ export default function ServicesPage() {
             <p className={LEAD}>{music.intro}</p>
           </SectionHead>
           <div className="grid gap-10 lg:grid-cols-3 lg:gap-7">
-            {music.paths.map(path => (
+            {music.paths.map((path) => (
               <article key={path.id} id={path.id} className="flex scroll-mt-24 flex-col">
                 <ShowImage slug={path.show} sizes="(min-width: 1024px) 380px, 100vw" rounded="rounded-lg" />
                 <h3 className={`${H3} mt-6`}>{path.name}</h3>
                 <p className="mt-4 leading-relaxed">{path.summary}</p>
                 <p className="mb-6 mt-3 leading-relaxed text-muted-foreground">{path.detail}</p>
                 <div className="mt-auto flex flex-wrap items-center gap-4">
-                  <Button variant="outline" asChild><Link href={path.cta.href}>{path.cta.label}</Link></Button>
-                  <Link className={`${FOCUS} text-sm underline underline-offset-4`} href={showArt(path.show).href}>{showArt(path.show).title}</Link>
+                  <Button variant="outline" asChild>
+                    <Link href={path.cta.href}>{path.cta.label}</Link>
+                  </Button>
+                  <Link className={`${FOCUS} text-sm underline underline-offset-4`} href={showArt(path.show).href}>
+                    {showArt(path.show).title}
+                  </Link>
                 </div>
               </article>
             ))}
@@ -89,33 +92,50 @@ export default function ServicesPage() {
           <SectionHead id="visual-h" heading={visual.heading}>
             <p className={LEAD}>{visual.intro}</p>
           </SectionHead>
-          {visual.rows.map(row => (
-            <article id={row.id} key={row.id} className="grid scroll-mt-20 gap-3 border-t py-6 md:grid-cols-[1fr_2fr] md:gap-12">
+          {visual.rows.map((row) => (
+            <article
+              id={row.id}
+              key={row.id}
+              className="grid scroll-mt-20 gap-3 border-t py-6 md:grid-cols-[1fr_2fr] md:gap-12"
+            >
               <h3 className={H3}>{row.name}</h3>
-              <p className="max-w-[65ch] leading-relaxed">{row.short} {row.how}</p>
+              <p className="max-w-[65ch] leading-relaxed">
+                {row.short} {row.how}
+              </p>
             </article>
           ))}
         </div>
       </section>
       <div className={WRAP}>
         <div className="grid gap-12 py-16 md:grid-cols-2 md:py-24">
-          {[coordination, judging].map(service => (
+          {[coordination, judging].map((service) => (
             <section key={service.id} id={service.id} className="flex scroll-mt-24 flex-col items-start">
               <h2 className={H3}>{service.heading}</h2>
               <p className={`${LEAD} mb-6 mt-4 max-w-[50ch]`}>{service.intro}</p>
-              <Button variant="outline" className="mt-auto" asChild><Link href={service.cta.href}>{service.cta.label}</Link></Button>
+              <Button variant="outline" className="mt-auto" asChild>
+                <Link href={service.cta.href}>{service.cta.label}</Link>
+              </Button>
             </section>
           ))}
         </div>
         <section id="process" aria-labelledby="season-h" className="scroll-mt-24 pb-10">
-          <SectionHead id="season-h" heading={process.heading}><p className={LEAD}>{process.intro}</p></SectionHead>
+          <SectionHead id="season-h" heading={process.heading}>
+            <p className={LEAD}>{process.intro}</p>
+          </SectionHead>
           <ProcessSheet process={process} />
         </section>
         <div id="inbox" className="scroll-mt-24">
-          <SectionRow id="inbox-h" heading={inbox.heading}><p className={LEAD}>{inbox.intro}</p></SectionRow>
+          <SectionRow id="inbox-h" heading={inbox.heading}>
+            <p className={LEAD}>{inbox.intro}</p>
+          </SectionRow>
         </div>
-        <section aria-label={copy.testimonials.label} className="grid gap-10 border-t py-16 md:grid-cols-2 md:gap-16 md:py-24">
-          {copy.testimonials.quotes.map(choice => <Quote key={choice.author} choice={choice} />)}
+        <section
+          aria-label={copy.testimonials.label}
+          className="grid gap-10 border-t py-16 md:grid-cols-2 md:gap-16 md:py-24"
+        >
+          {copy.testimonials.quotes.map((choice) => (
+            <Quote key={choice.author} choice={choice} />
+          ))}
         </section>
       </div>
     </div>
