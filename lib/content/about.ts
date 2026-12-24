@@ -3,6 +3,8 @@ export type AboutContent = {
     /** The page's only h1. */
     headline: string;
     subtitle: string;
+    /** The story under the headline, one string per paragraph. */
+    story: string[];
   };
   team: { heading: string; intro: string; bioLabel: string };
   pullQuote: {
@@ -18,11 +20,17 @@ export type AboutContent = {
 export const aboutContent: AboutContent = {
   intro: {
     headline: 'About Bright Designs',
-    subtitle: 'Bright Designs started in 2017 with three friends who’d marched drum corps and were writing for bands they knew. Mark joined Trevor, Brighton and Ryan in 2026 to write drill and lead business development.',
+    subtitle: 'Brighton and Trevor started teaching together their freshman year of college and started writing music around the same time, mostly for fun.',
+    story: [
+      'A few small bands in South Carolina asked us for a show, and it kept going from there. Ryan marched drum corps with Trevor and coordinates our programs. Mark joined in 2026 to write drill and lead business development.',
+      'None of us does this full time. Trevor writes software and Brighton sells real estate. We write shows for the love of the game, and we want to be the best at what we do. It also means we’re careful about how much we take on. We don’t try to write for a million schools.',
+      'A student gets four marching band shows at most, and they remember every one. We can still tell you every show we marched in high school. That’s what student centered design means to us. We get one chance with those students, so it should be a show they’re proud to perform.',
+      'We write like an author and an editor. One of us writes the first draft, the other tears it apart, and we swap from piece to piece. Two of us have been through your score before you ever see it.',
+    ],
   },
   team: {
     heading: 'Our team',
-    intro: 'We like coming back to a band. Once we’ve heard your students play and watched them rehearse, we have a much better idea of what to write next year.',
+    intro: 'Most of the bands we write for have been with us four or five years. Once we’ve heard your students play and watched them rehearse, we have a much better idea of what to write next year.',
     bioLabel: 'Read bio',
   },
   pullQuote: {

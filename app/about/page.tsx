@@ -49,6 +49,15 @@ export default function AboutPage() {
   return (
     <div className="bg-white text-brand-midnight">
       <PageHero wide title={copy.intro.headline} subtitle={copy.intro.subtitle} />
+      <section aria-label="Our story" className="pb-16">
+        <div className={WRAP}>
+          <div className="max-w-[68ch] space-y-5 text-lg leading-relaxed">
+            {copy.intro.story.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
       <section aria-labelledby="team-h" className="pb-16">
         <div className={WRAP}>
           <SectionHead id="team-h" heading={copy.team.heading}>
