@@ -22,12 +22,12 @@ export const resourcesContent = {
     items: [
       {
         title: 'How to Choose a Marching Band Show Designer',
-        description: 'A guide for band directors: how to avoid ghosting, missed deadlines, and unplayable parts.',
+        description: 'Questions to ask about delivery dates, revisions and writing for your instrumentation.',
         href: '/blog/how-to-choose-a-designer',
       },
       {
-        title: 'Success Stories: Travelers Rest, Dorman, & Alpharetta',
-        description: 'Three bands we’ve written for, what we wrote, and how their seasons went.',
+        title: 'Travelers Rest, Dorman and Alpharetta',
+        description: 'How we wrote for three different wind sections.',
         href: '/blog/case-studies',
       },
     ],
@@ -41,8 +41,8 @@ export const resourcesContent = {
 
 export const blogContent = {
   hero: {
-    headline: 'The Blog',
-    body: 'What we’ve learned writing shows for band directors, and the bands we’ve written for.',
+    headline: 'Blog',
+    body: 'How to choose a designer and what went into the shows we wrote for Travelers Rest, Dorman and Alpharetta.',
   },
   articles: { heading: 'Articles', minutes: '{n} min read' },
   caseStudies: {
@@ -53,8 +53,8 @@ export const blogContent = {
 
 export const caseStudiesContent = {
   hero: {
-    headline: 'Success Stories',
-    body: 'Three bands we’ve written for in South Carolina and Georgia: what they asked for, what we wrote, and how their seasons went.',
+    headline: 'Case studies',
+    body: 'How we handled staging at Travelers Rest, balance at Dorman and solo features at Alpharetta.',
   },
   /** Screen-reader label for the list of case studies. */
   listLabel: 'Case studies',
@@ -65,5 +65,5 @@ export const caseStudiesContent = {
 export const articleContent = {
   minutes: '{n} min read',
   backToBlog: { label: 'Back to Blog', href: '/blog' },
-  allCaseStudies: { label: 'All Success Stories', href: '/blog/case-studies' },
+  allCaseStudies: { label: 'All case studies', href: '/blog/case-studies' },
 } as const;

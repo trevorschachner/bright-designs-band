@@ -39,19 +39,16 @@ export const brand = {
   /** What we are, in a few words. */
   category: 'Marching band show design',
 
-  /** One sentence. Meta descriptions and bios with a tight limit. */
   oneLine:
-    'Custom marching band music, drill and choreography for competitive high school bands, and complete shows for sale from our catalog.',
+    'We write music, drill and choreography for high school marching bands. Our catalog includes winds, percussion and sound design.',
 
-  /** About 50 words. Directory listings and the Organization schema. */
   short:
-    'Bright Designs is a marching band show design company based in South Carolina. We write custom music, drill and choreography for competitive high school marching bands, coordinate design teams, and sell complete shows from our catalog. We deliver music before summer and drill before Labor Day.',
+    'Bright Designs is a marching band design company in South Carolina. We write music, drill and choreography for high school bands. Our catalog shows include winds, percussion and sound design. We write drill separately for each band. We deliver music before summer and drill before Labor Day.',
 
-  /** About 110 words. /llms.txt and longer profiles. */
   long: [
-    'Bright Designs is a marching band show design company based in South Carolina. Trevor Schachner, Brighton Barrineau and Ryan Wilhite started it in 2017 as three friends writing for bands they knew. All three marched drum corps. Today we write for competitive high school marching bands across the country.',
-    'Our work is student centered: we write each show around the students who will perform it, what they play and march well now and what will stretch them. Directors hire us for a full show or for one part of it, and every show in our catalog is for sale.',
-    'We pride ourselves on our timeliness and responsiveness. Music is delivered before summer and drill before Labor Day.',
+    'Trevor Schachner, Brighton Barrineau and Ryan Wilhite started Bright Designs in South Carolina in 2017. We write for competitive high school marching bands across the country.',
+    'You can bring us a show idea, a piece of music or just your instrumentation. We write custom music, arrange movements from our library into a new show and sell complete music books from our catalog. We also write drill and choreography, design uniforms, flags, props and floors, coordinate design teams and judge competitions.',
+    'We put the schedule in writing before we start. Music is delivered before summer and drill before Labor Day.',
   ],
 } as const
 
@@ -65,13 +62,13 @@ export const serviceGroups = [
     id: 'music',
     name: servicesContent.music.heading,
     summary:
-      'New music written for your band, a show built from movements in our library, or a complete show from the catalog.',
+      'We can write your wind book, percussion book or sound design. You can also choose music from the catalog.',
     services: servicesContent.music.paths.map(({ id, name, short, summary }) => ({ id, name, short, description: summary })),
   },
   {
     id: 'visual',
     name: servicesContent.visual.heading,
-    summary: 'Custom drill, choreography for winds or color guard, and the look of the show.',
+    summary: 'We write drill and choreography and design uniforms, flags, props and floors.',
     services: servicesContent.visual.rows.map(({ id, name, short, how }) => ({ id, name, short, description: `${short} ${how}` })),
   },
   {
@@ -103,7 +100,7 @@ export const serviceGroups = [
 ] as const
 
 /** Every service, flat, in page order. */
-export const services = serviceGroups.flatMap((group) => group.services)
+export const services = serviceGroups.flatMap<(typeof serviceGroups)[number]["services"][number]>((group) => group.services)
 
 /**
  * The collection pages worth linking from the homepage, the catalog and the
@@ -112,9 +109,9 @@ export const services = serviceGroups.flatMap((group) => group.services)
  */
 export const browseBy = [
   { label: 'Small bands', slug: 'small-band-marching-band-shows' },
-  { label: 'Easy (grade 2)', slug: 'easy-marching-band-shows' },
+  { label: 'Grade 2', slug: 'easy-marching-band-shows' },
   { label: 'Grade 3', slug: 'grade-3-marching-band-shows' },
-  { label: 'Competitive (grade 4–5)', slug: 'competitive-marching-band-shows' },
+  { label: 'Grades 4–5', slug: 'competitive-marching-band-shows' },
   { label: 'New for 2027', slug: 'new-marching-band-shows-2027' },
   { label: 'Indoor winds', slug: 'indoor-winds-shows' },
 ] as const

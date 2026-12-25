@@ -15,9 +15,9 @@ import { CASE_STUDIES } from '@/lib/blog/posts'
 // Copy lives in lib/content/blog.ts; the case studies in lib/blog/posts.ts.
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Success Stories: Marching Band Case Studies | Bright Designs',
+  title: 'Marching Band Case Studies | Bright Designs',
   description:
-    'See how our custom designs helped programs like Travelers Rest, Dorman, and Alpharetta achieve State Medalist and BOA Finalist status.',
+    copy.hero.body,
   keywords: [
     'marching band case studies',
     'marching band success stories',
@@ -32,14 +32,14 @@ export const metadata: Metadata = buildMetadata({
 const breadcrumbSchema = createBreadcrumbSchema([
   { name: 'Home', url: '/' },
   { name: 'Blog', url: '/blog' },
-  { name: 'Success Stories', url: '/blog/case-studies' },
+  { name: 'Case studies', url: '/blog/case-studies' },
 ])
 
 const itemListSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
   name: 'Marching Band Case Studies',
-  description: 'Success stories from programs that partnered with Bright Designs',
+  description: copy.hero.body,
   url: absoluteUrl('/blog/case-studies'),
   numberOfItems: CASE_STUDIES.length,
   itemListElement: CASE_STUDIES.map((study, index) => ({
@@ -75,7 +75,7 @@ export default function CaseStudiesIndexPage() {
                 <Card className="h-full flex flex-col overflow-hidden hover:shadow-md transition-shadow">
                   <CardHeader>
                     <Badge variant="secondary" className="w-fit font-bold flex items-center gap-1 text-xs mb-2">
-                      <Trophy className="w-3 h-3 text-brand-electric" aria-hidden="true" />
+                      <Trophy className="w-3 h-3 text-brand-sky" aria-hidden="true" />
                       {study.badge}
                     </Badge>
                     <CardTitle className="leading-snug group-hover:underline underline-offset-4">

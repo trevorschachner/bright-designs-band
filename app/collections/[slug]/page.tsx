@@ -99,15 +99,14 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
             items={[
               { label: "Shows", href: "/shows" },
               { label: "Collections", href: "/collections" },
-              { label: collection.h1 },
             ]}
           />
         }
       >
-        <Button className="w-full sm:w-auto" asChild>
+        <Button className="flex-1 sm:flex-none" asChild>
           <Link href={contactHref(copy.ask.interest.replace("{collection}", collection.h1))}>{copy.ask.label}</Link>
         </Button>
-        <Button variant="outline" className="w-full sm:w-auto" asChild>
+        <Button variant="link" asChild>
           <Link href={copy.allShows.href}>{copy.allShows.label}</Link>
         </Button>
       </PageHero>
@@ -115,7 +114,6 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
       <div className={`${WRAP} pb-[88px] md:pb-[120px]`}>
         {/* Show list */}
         <section aria-label={collection.h1} className="border-t border-border pb-12 pt-8 md:pb-16">
-          <p className="mb-8 max-w-[76ch] text-[15px] text-muted-foreground">{copy.buying}</p>
           {shows.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
               {shows.map((show) => (
@@ -128,6 +126,7 @@ export default async function CollectionPage({ params }: { params: Promise<{ slu
               <p className="mt-2 text-base text-muted-foreground">{copy.empty.body}</p>
             </div>
           )}
+          <p className="mt-6 max-w-[68ch] text-base text-muted-foreground">{copy.buying}</p>
         </section>
 
         {rest.sections.length > 0 && (

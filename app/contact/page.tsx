@@ -11,7 +11,7 @@ import { Card } from '@/components/ui/card'
 import { CheckCircle, Mail } from 'lucide-react'
 import { CONTACT_INTEREST_PARAM, readContactInterest } from '@/lib/contact-link'
 import { postContact } from '@/lib/page-trail'
-import { H1_DISPLAY, HERO_GRID_CLASS, HERO_GRID_STYLE, HERO_LEAD } from '@/components/layout/page-hero'
+import { H1_DISPLAY, HERO_LEAD } from '@/components/layout/page-hero'
 import { WRAP } from '@/components/layout/section-head'
 
 // Copy lives in lib/content/contact.ts.
@@ -74,15 +74,14 @@ function ContactPageContent({ interest }: { interest: string }) {
 
   return (
     <section
-      className={`bg-white pb-16 pt-[72px] text-brand-midnight md:pb-24 md:pt-28 ${HERO_GRID_CLASS}`}
-      style={HERO_GRID_STYLE}
+      className="bg-muted/30 py-10 text-brand-midnight md:py-16"
     >
       <div
-        className={`${WRAP} grid grid-cols-1 items-start gap-10 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,600px)] min-[1100px]:gap-16`}
+        className={`${WRAP} grid grid-cols-1 items-start gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,600px)] min-[1100px]:gap-16`}
       >
         <div className="min-[1100px]:sticky min-[1100px]:top-28">
           <h1 className={H1_DISPLAY}>{copy.hero.headline}</h1>
-          <p className={`mt-8 max-w-[40ch] md:mt-10 ${HERO_LEAD}`}>{copy.hero.body}</p>
+          <p className={`mt-5 max-w-[40ch] ${HERO_LEAD}`}>{copy.hero.body}</p>
           <p className="mt-4 text-base text-muted-foreground">
             {copy.direct.label}{' '}
             <a
@@ -94,7 +93,7 @@ function ContactPageContent({ interest }: { interest: string }) {
             {copy.direct.after}
           </p>
         </div>
-        <Card className="w-full max-w-3xl p-6 text-foreground sm:p-8">
+        <Card className="w-full max-w-3xl p-4 text-foreground sm:p-8">
           {submitted ? (
             <div role="status">
               <div className="flex items-center gap-3 mb-4">

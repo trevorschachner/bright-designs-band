@@ -14,7 +14,7 @@ export default function Testimonials() {
   return (
     <section id="testimonials" className="plus-section bg-brand-midnight/95 text-white my-8 mx-2 md:mx-4 relative z-10 rounded-3xl overflow-hidden">
       <div className="plus-container relative z-10">
-        <h2 className="plus-h2 mb-12 text-center !text-brand-sky">What Directors Say</h2>
+        <h2 className="plus-h2 mb-12 text-center !text-brand-sky">What directors say</h2>
 
         <div className="relative pb-16 md:pb-0 md:px-12 lg:px-16">
           <Carousel
@@ -41,7 +41,7 @@ export default function Testimonials() {
                         <div className="font-semibold text-white">
                           {testimonial.author}
                         </div>
-                        <div className="text-sm text-brand-electric">
+                        <div className="text-sm text-brand-sky">
                           {testimonial.title}
                         </div>
                         <div className="text-sm text-white/70">

@@ -19,8 +19,7 @@ export async function BrowseByLinks({ className = "" }: { className?: string }) 
 
   return (
     <nav aria-label="Browse shows by type" className={className}>
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-base">
-        <li className="text-muted-foreground">Browse by:</li>
+      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm sm:text-base">
         {links.map((link) => (
           <li key={link.slug}>
             <Link href={`/collections/${link.slug}`} className={linkClass}>

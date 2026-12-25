@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  barColumns,
-  barsByStartStop,
   fillTemplate,
   firstSentences,
   quoteSentences,
   parseInline,
   splitHighlight,
-  spansWholeLine,
 } from '@/lib/services-display';
 import { servicesContent as copy } from '@/lib/content/services';
 import { testimonials } from '@/lib/data/testimonials';
@@ -45,33 +42,10 @@ describe('services display helpers', () => {
     expect(fillTemplate('{nope}', {})).toBe('{nope}');
   });
 
-  it('places timeline bars on grid columns and groups them by start stop', () => {
-    const stops = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
-    expect(barColumns(stops, { from: 'a', to: 'c' })).toEqual({ start: 1, end: 4 });
-    expect(barColumns(stops, { from: 'b', to: 'b' })).toEqual({ start: 2, end: 3 });
-    expect(() => barColumns(stops, { from: 'c', to: 'a' })).toThrow();
-    expect(() => barColumns(stops, { from: 'x', to: 'a' })).toThrow();
-    expect(spansWholeLine(stops, { from: 'a', to: 'c' })).toBe(true);
-    const whole = { from: 'a', to: 'c' };
-    const mid = { from: 'b', to: 'c' };
-    const grouped = barsByStartStop(stops, [whole, mid]);
-    expect(grouped.get('a')).toEqual([]);
-    expect(grouped.get('b')).toEqual([mid]);
-  });
 });
 
 describe('services content', () => {
-  const showRefs = [
-    ...copy.music.paths.flatMap((w) => [
-      ...(w.art.main ? [w.art.main.show] : []),
-      ...(w.art.row ?? []).map((r) => r.show),
-      ...(w.art.mix?.items ?? []).map((r) => r.show),
-    ]),
-    ...copy.visual.rows.map((r) => r.tile.show),
-    copy.coordination.show,
-    copy.judging.show,
-    ...copy.posterWall.shows,
-  ];
+  const showRefs = copy.music.paths.map(path => path.show);
 
   it('only references shows that are listed', () => {
     for (const slug of showRefs) expect(copy.shows[slug], slug).toBeDefined();
@@ -91,9 +65,8 @@ describe('services content', () => {
     expect(new Set(serviceIds).size).toBe(serviceIds.length);
   });
 
-  it('has a valid timeline whose bars point at services on the page', () => {
-    const { stops, bars } = copy.season;
-    for (const bar of bars) expect(() => barColumns(stops, bar)).not.toThrow();
-    for (const bar of bars) expect(serviceIds, bar.service).toContain(bar.service);
+  it('keeps the delivery milestones and separates catalog music from drill', () => {
+    expect(copy.hero.body).toContain('music before summer and drill before Labor Day');
+    expect(copy.music.paths.find(path => path.id === 'resale')?.summary).toContain('Drill is separate');
   });
 });
