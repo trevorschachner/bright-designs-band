@@ -19,6 +19,7 @@ export interface UserPermissions {
   canDeleteArrangements: boolean
   canUploadFiles: boolean
   canDeleteFiles: boolean
+  canManageRequests: boolean
 }
 
 export type Permission = keyof UserPermissions
@@ -35,6 +36,7 @@ const EDITOR: UserPermissions = {
   canDeleteArrangements: true,
   canUploadFiles: true,
   canDeleteFiles: true,
+  canManageRequests: true,
 }
 
 export const NO_PERMISSIONS: UserPermissions = Object.freeze(

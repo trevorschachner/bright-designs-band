@@ -23,13 +23,13 @@ beforeEach(() => {
 })
 
 describe('robots', () => {
-  it('keeps every crawler out of /api/ and /admin', () => {
+  it('keeps every crawler out of /api/, /admin and private build links', () => {
     const { rules } = robots()
     const list = Array.isArray(rules) ? rules : [rules]
     for (const rule of list.filter((r) => r.allow === '/')) {
-      expect(rule.disallow).toEqual(['/api/', '/admin'])
+      expect(rule.disallow).toEqual(['/api/', '/admin', '/my-show/'])
     }
-    expect(list.find((r) => r.userAgent === '*')?.disallow).toEqual(['/api/', '/admin'])
+    expect(list.find((r) => r.userAgent === '*')?.disallow).toEqual(['/api/', '/admin', '/my-show/'])
   })
 
   it('allows every AI crawler explicitly', () => {

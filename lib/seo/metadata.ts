@@ -50,6 +50,22 @@ export function catalogCanonical(basePath: string, filters: CatalogFilters, defa
   return canonicalFor(plain && filters.page > 1 ? `${basePath}?page=${filters.page}` : basePath)
 }
 
+/**
+ * Robots for a catalog URL (#83). The bare catalog and its plain later pages
+ * are indexable; a filtered, searched, sorted or resized view is a variant of
+ * them, so it is `noindex, follow`: its links are still crawled, the page
+ * itself is not listed. Collections are the indexable filtered entry points.
+ */
+export function catalogRobots(filters: CatalogFilters, defaultLimit: number): { index: boolean; follow: boolean } | undefined {
+  const plain =
+    !filters.search &&
+    !filters.featured &&
+    filters.conditions.length === 0 &&
+    filters.sort.length === 0 &&
+    filters.limit === defaultLimit
+  return plain ? undefined : { index: false, follow: true }
+}
+
 export function generateMetadata(seoConfig: Partial<SEOConfig> = {}): Metadata {
   const config = { ...defaultSEOConfig, ...seoConfig }
   

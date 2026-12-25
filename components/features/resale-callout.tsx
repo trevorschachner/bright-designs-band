@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { arrangementContactHref, contactHref, showContactHref } from '@/lib/contact-link'
+import { showContactHref } from '@/lib/contact-link'
 
 /**
  * Every show and every arrangement on the site is for sale, priced by
@@ -20,24 +20,20 @@ const copy = {
   },
   arrangement: {
     heading: 'Build your own show',
-    body: 'Every arrangement here is available on its own. Combine it with arrangements from other shows, or add it to a show where we write a few new pieces for your band.',
-    cta: 'Ask about this arrangement',
+    body: 'Every arrangement here is available on its own. Add it to your show, combine it with arrangements from other shows, and name any new music you want us to write.',
+    cta: 'Open the show builder',
   },
   catalog: {
     heading: 'Build your own show',
-    body: 'Every arrangement here is available. Combine arrangements from different shows, or add a few to a show where we write new pieces for your band.',
-    cta: 'Contact us',
+    body: 'Every arrangement here is available. Add the ones you like to your show, ask for changes to any of them, and name any new music you want us to write.',
+    cta: 'Open the show builder',
   },
 } as const
 
 export function ResaleCallout({ kind, title, className }: ResaleCalloutProps) {
   const text = copy[kind]
-  const href =
-    kind === 'show'
-      ? showContactHref(title)
-      : kind === 'arrangement'
-        ? arrangementContactHref(title)
-        : contactHref('Build your own show')
+  // Build-your-own starts in the builder (/build); a whole show still starts with a question.
+  const href = kind === 'show' ? showContactHref(title) : '/build'
 
   return (
     <div
@@ -49,8 +45,7 @@ export function ResaleCallout({ kind, title, className }: ResaleCalloutProps) {
       <div className="flex-1">
         <h2 className="text-xl font-heading font-bold text-foreground mb-1">{text.heading}</h2>
         <p className="text-sm text-muted-foreground">
-          {text.body} The price depends on how you buy, your band size and which services you need. Tell us
-          what you&apos;re looking at and we&apos;ll send a quote within 24 hours.
+          {text.body} The price depends on how you buy, your band size and which services you need. {kind === 'show' ? 'Tell us what you\u2019re looking at' : 'Send us your build'} and we&apos;ll send a quote within 24 hours.
         </p>
       </div>
       <Button asChild className="shrink-0">
