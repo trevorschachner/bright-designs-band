@@ -8,6 +8,7 @@
 import { getPublicSiteUrl } from '@/lib/env'
 import { socialProfileUrls } from './social'
 import type { Faq } from '@/lib/content/faqs'
+import { brand, serviceGroups, services } from '@/lib/content/brand'
 import type { PublicPiece } from '@/lib/pieces/credits'
 import { youTubeVideoId } from '@/lib/youtube'
 
@@ -24,8 +25,8 @@ export function absoluteUrl(pathOrUrl: string): string {
   return `${siteUrl()}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`
 }
 
-const ORGANIZATION_NAME = 'Bright Designs'
-const CONTACT_EMAIL = 'hello@brightdesigns.band'
+const ORGANIZATION_NAME = brand.name
+const CONTACT_EMAIL = brand.email
 
 /** Stable node id, so other schemas can point at the Organization. */
 export const organizationId = () => `${siteUrl()}/#organization`
@@ -44,13 +45,19 @@ export const FOUNDERS = [
   { name: 'Ryan Wilhite', jobTitle: 'Program Coordinator' },
 ] as const
 
+/** The states most of our bands are in (lib/data/clients.ts), then the country: we write for bands anywhere in it. */
 const AREA_SERVED: Schema[] = [
   { '@type': 'State', name: 'South Carolina' },
   { '@type': 'State', name: 'Georgia' },
   { '@type': 'State', name: 'North Carolina' },
-  { '@type': 'State', name: 'Florida' },
   { '@type': 'Country', name: 'United States' },
 ]
+
+/** Who the services are for. */
+const AUDIENCE: Schema = {
+  '@type': 'Audience',
+  audienceType: ['Band directors', 'High school marching bands', 'Competitive marching bands', 'Indoor winds ensembles'],
+}
 
 /**
  * The Organization. `sameAs` lists only the profiles filled in
@@ -63,12 +70,13 @@ export function createOrganizationSchema(profiles?: Record<string, string>): Sch
     '@type': 'Organization',
     '@id': organizationId(),
     name: ORGANIZATION_NAME,
-    legalName: ORGANIZATION_NAME,
-    alternateName: 'Bright Designs Band',
-    description: 'Marching band show design: music, drill, choreography and program coordination. Every show and arrangement in the catalog is for sale, with pricing quoted per program. Based in South Carolina, serving the Southeast (SC, GA, NC, FL) and bands nationally.',
+    legalName: brand.legalName,
+    alternateName: brand.alternateName,
+    slogan: brand.tagline,
+    description: brand.short,
     url: siteUrl(),
     logo: absoluteUrl('/logos/brightdesignslogo-main.png'),
-    foundingDate: '2017',
+    foundingDate: brand.founded,
     founder: FOUNDERS.map((f) => ({ '@type': 'Person', name: f.name, jobTitle: f.jobTitle })),
     email: CONTACT_EMAIL,
     address: { '@type': 'PostalAddress', addressRegion: 'SC', addressCountry: 'US' },
@@ -81,24 +89,43 @@ export function createOrganizationSchema(profiles?: Record<string, string>): Sch
     },
     ...(sameAs.length > 0 ? { sameAs } : {}),
     knowsAbout: [
-      'Marching Band',
-      'Marching Band Show Design',
-      'Music Arrangement',
-      'Drill Design',
-      'Performance Choreography',
-      'Competitive Marching Band',
-      'Music Education',
+      'Marching band show design',
+      'Marching band music arranging',
+      'Marching band drill design',
+      'Wind and color guard choreography',
+      'Program coordination',
+      'Marching band adjudication',
+      'Indoor winds',
     ],
+  }
+}
+
+/**
+ * The WebSite node. Google reads `name` and `alternateName` here for the site
+ * name it shows above results, so the company name is stated once, plainly.
+ */
+export function createWebSiteSchema(): Schema {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${siteUrl()}/#website`,
+    name: ORGANIZATION_NAME,
+    alternateName: brand.alternateName,
+    url: siteUrl(),
+    description: brand.oneLine,
+    inLanguage: 'en-US',
+    publisher: organizationRef(),
   }
 }
 
 export const organizationSchema = createOrganizationSchema()
 
-// Service Schema for main services
+/** One service, as /services describes it. `url` is its anchor on that page. */
 export function createServiceSchema(service: {
   name: string
   description: string
   serviceType: string
+  url?: string
 }): Schema {
   return {
     '@context': 'https://schema.org',
@@ -106,18 +133,10 @@ export function createServiceSchema(service: {
     name: service.name,
     description: service.description,
     serviceType: service.serviceType,
+    ...(service.url ? { url: absoluteUrl(service.url) } : {}),
     provider: organizationRef(),
     areaServed: AREA_SERVED,
-    audience: {
-      '@type': 'Audience',
-      audienceType: [
-        'High School Marching Bands',
-        'College Marching Bands',
-        'Competitive Marching Bands',
-        'Music Educators',
-        'Band Directors',
-      ],
-    },
+    audience: AUDIENCE,
   }
 }
 
@@ -305,14 +324,15 @@ export function showUploadDate(createdAt: string | null | undefined, year: numbe
   return year ? `${year}-01-01` : null
 }
 
-// Local business schema for regional SEO. No priceRange: pricing is quoted per program.
+// The business node. No priceRange: pricing is quoted per program.
 export const localBusinessSchema: Schema = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
   '@id': `${siteUrl()}/#business`,
   name: ORGANIZATION_NAME,
-  alternateName: 'Bright Designs Band',
-  description: 'Marching band show design for competitive programs across the Southeast and nationally: music, drill, choreography and program coordination.',
+  alternateName: brand.alternateName,
+  slogan: brand.tagline,
+  description: brand.short,
   url: siteUrl(),
   logo: absoluteUrl('/logos/brightdesignslogo-main.png'),
   image: absoluteUrl('/logos/brightdesignslogo-main.png'),
@@ -322,77 +342,51 @@ export const localBusinessSchema: Schema = {
   parentOrganization: organizationRef(),
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Marching Band Design Services',
-    itemListElement: [
-      {
+    name: 'Marching band design services',
+    itemListElement: serviceGroups.map((group) => ({
+      '@type': 'OfferCatalog',
+      name: group.name,
+      itemListElement: group.services.map((service) => ({
         '@type': 'Offer',
         itemOffered: {
           '@type': 'Service',
-          name: 'Custom Marching Band Show Design',
-          description: 'Complete custom show design: music arrangements, drill writing, visual design, wind choreography, and guard choreography.',
+          name: service.name,
+          description: service.description,
+          url: absoluteUrl(`/services#${service.id}`),
         },
-      },
-      {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: 'Professional Music Design & Arrangements',
-          description: 'Pre-written and custom wind, percussion, and sound design for groups of all skill levels.',
-        },
-      },
-      {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: 'Visual Design & Drill Writing',
-          description: 'Custom visual design, wind choreography, and guard choreography.',
-        },
-      },
-      {
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: 'Program Coordination',
-          description: 'One point of contact for all design needs from day one until the end of the season.',
-        },
-      },
-    ],
+      })),
+    })),
   },
   knowsAbout: [
-    'BOA Marching Band Competition',
-    'State Championship Preparation',
-    'Southeast Regional Circuits',
-    'Competitive Show Design',
-    'Music Education',
+    'Bands of America',
+    'State marching band championships',
+    'Competitive marching band show design',
+    'Indoor winds',
+    'Music education',
   ],
 }
 
-// Common schemas for the marching band industry
+/** Every service on /services as its own Service node, in page order. */
+export const serviceSchemas: Schema[] = services.map((service) =>
+  createServiceSchema({
+    name: service.name,
+    description: service.description,
+    serviceType: `Marching band ${service.name.toLowerCase()}`,
+    url: `/services#${service.id}`,
+  }),
+)
+
+const serviceSchemaFor = (id: (typeof services)[number]['id']): Schema =>
+  serviceSchemas[services.findIndex((service) => service.id === id)]
+
 export const marchingBandSchemas = {
   organization: organizationSchema,
   localBusiness: localBusinessSchema,
-
-  showDesignService: createServiceSchema({
-    name: 'Custom Marching Band Show Design',
-    description: 'Complete custom show design specifically crafted for BOA regional and national competition success. Includes music arrangements, drill writing, visual design, wind choreography, and guard choreography. Student-centered approach with comprehensive support from concept through finals week.',
-    serviceType: 'Creative Design Service',
-  }),
-
-  arrangementService: createServiceSchema({
-    name: 'Professional Music Design & Arrangements',
-    description: 'Pre-written and custom wind, percussion, and sound design for groups of all skill levels. Professional music arrangements delivered on time with clear communication and comprehensive support. Over 250 arrangements delivered with proven results.',
-    serviceType: 'Music Arrangement Service',
-  }),
-
-  drillService: createServiceSchema({
-    name: 'Visual Design & Drill Writing',
-    description: 'Custom visual design, wind choreography, and guard choreography that makes your band shine. Innovative drill writing optimized for BOA competitions and state championship performance with field designs that captivate audiences and judges.',
-    serviceType: 'Choreography Design Service',
-  }),
-
-  programCoordination: createServiceSchema({
-    name: 'Program Coordination',
-    description: 'Creative programming, comprehensive design elements, and professional project management. One point of contact for all your needs from day one until the end of the season. Clear communication and on-time delivery guaranteed.',
-    serviceType: 'Professional Service',
-  }),
+  website: createWebSiteSchema(),
+  /** All eight services (/services). */
+  services: serviceSchemas,
+  /** Buying a complete show from the catalog (/shows). */
+  resale: serviceSchemaFor('resale'),
+  /** Building a show from library movements (/arrangements). */
+  buildYourOwn: serviceSchemaFor('build-your-own'),
 }

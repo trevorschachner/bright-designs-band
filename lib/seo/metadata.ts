@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import { getOptionalPublicSiteUrl, sanitizePublicUrl } from '@/lib/env'
 import type { CatalogFilters } from '@/lib/filters/catalog-params'
+import { brand } from '@/lib/content/brand'
 
 export interface SEOConfig {
   title: string
@@ -16,7 +17,7 @@ export interface SEOConfig {
 
 export const defaultSEOConfig: SEOConfig = {
   title: "Marching Band Show Design: Custom Shows and Shows for Sale | Bright Designs",
-  description: "Custom marching band shows, pre-written shows for sale, arrangements, drill and program coordination from a South Carolina design team.",
+  description: `${brand.oneLine} Based in ${brand.location}.`,
   keywords: [
     "marching band shows",
     "marching band show design",

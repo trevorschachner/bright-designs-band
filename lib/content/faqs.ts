@@ -37,7 +37,15 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'Can we buy a show or arrangement from your site?',
-        answer: 'Yes. Every show and every arrangement on our site is for sale. There are three ways to buy: a full show, as it is on the site; build your own show by mixing arrangements from different shows; or partial custom, where we write a few new pieces for your band and pair them with existing arrangements. Talk to us and we\'ll help you pick.',
+        answer: 'Yes. Every show and every arrangement on our site is for sale. You can buy a full show as it is on the site, or build your own show: pick movements from different shows and we rework them into one show for your band, with a new movement or two if the show needs it. Talk to us and we\'ll help you pick.',
+      },
+      {
+        question: 'Do you sell box shows, or only custom shows?',
+        answer: 'Both. Directors call them box shows, stock shows or package shows; we call it full show resale. Every show in our catalog was written for a real band and is for sale with its wind book, percussion book and sound design. If you want music nobody else has, we write custom music for your band instead.',
+      },
+      {
+        question: 'Does a catalog show come with drill?',
+        answer: 'No. A catalog show is the music: the wind book, the percussion book and the sound design, delivered as scores, parts, MP3s and XML files. Drill depends on how many students you have and what they march well, so we write it new for each band. Custom drill is a separate service.',
       },
       {
         question: 'Can multiple bands perform the same catalog show?',
@@ -48,6 +56,10 @@ export const FAQ_SECTIONS: FaqSection[] = [
   {
     category: 'Process and revisions',
     items: [
+      {
+        question: 'When will we get our music and drill?',
+        answer: 'Music is delivered before summer and drill before Labor Day. We put the delivery dates in writing before any work starts. We pride ourselves on our timeliness and responsiveness. You don\'t have to worry about another designer ghosting you.',
+      },
       {
         question: 'What does the design process look like?',
         answer: 'We start with a consultation, then contracts, then concept development. From there we move into design drafts with regular delivery checkpoints. You give feedback at each checkpoint. We finish with final materials and stay available for support all season.',
@@ -84,7 +96,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
     items: [
       {
         question: 'How much does a show cost?',
-        answer: 'We don\'t list prices. It depends on how you buy (a full show, your own mix of arrangements, or partial custom with new pieces), your band size, and what services you need. Reach out and we\'ll put together a quote that fits your budget.',
+        answer: 'We don\'t list prices. It depends on how you buy (custom music, a show built from our library, or a complete show from the catalog), your band size, and what services you need. Reach out and we\'ll put together a quote that fits your budget.',
       },
       {
         question: 'What competitive circuits do you have experience with?',
