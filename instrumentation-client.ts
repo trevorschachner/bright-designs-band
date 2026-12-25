@@ -1,4 +1,5 @@
 import { getPosthogKey } from "@/lib/env"
+import { redactPrivateLinks } from "@/lib/observability/redact"
 
 // The site's only posthog-js init, kept off the critical path: posthog-js is
 // imported (its own chunk) and initialised when the browser is first idle,
@@ -35,6 +36,8 @@ function startPosthog(posthogKey: string) {
           session_recording: { maskAllInputs: true },
           disable_surveys: true,
           person_profiles: "always",
+          // A /my-show/<token> link is a secret: strip the token from every URL an event carries.
+          before_send: (event) => redactPrivateLinks(event),
         })
       })
       .catch((error) => {

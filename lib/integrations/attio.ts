@@ -17,6 +17,10 @@
  * - **Note:** every field of the submission, including the page it was sent
  *   from, on the deal (or on the person when there is no deal).
  *
+ * A show build sent from /build goes through `syncShowRequestToAttio` (at the
+ * end of this file) under the same rules, with a deal typed Build-your-own or
+ * Partial custom and a note listing every movement.
+ *
  * Never throws: the result says what happened, so the route can store it and
  * the form never fails because Attio did. Attribute and option names match the
  * workspace set up on 2026-10-04 (_context/topics/sales-and-crm.md).
@@ -145,7 +149,7 @@ export async function syncSubmissionToAttio(
   }
 }
 
-type Call = (method: 'GET' | 'POST', path: string, body?: unknown) => Promise<{ data: unknown }>;
+type Call = (method: 'GET' | 'POST' | 'PATCH', path: string, body?: unknown) => Promise<{ data: unknown }>;
 
 function client(apiKey: string, fetchImpl: typeof fetch): Call {
   return async (method, path, body) => {
@@ -173,7 +177,11 @@ async function findCompany(call: Call, school: string): Promise<{ id: string | n
   return { id: rows.length === 1 ? rows[0].id.record_id : null, matches: rows.length };
 }
 
-async function findOrCreatePerson(call: Call, s: AttioSubmission, companyId: string | null): Promise<AttioRecord> {
+async function findOrCreatePerson(
+  call: Call,
+  s: Pick<AttioSubmission, 'email' | 'firstName' | 'lastName'>,
+  companyId: string | null
+): Promise<AttioRecord> {
   const { data } = await call('POST', '/objects/people/records/query', {
     filter: { email_addresses: s.email },
     limit: 1,
@@ -239,7 +247,7 @@ async function createDeal(
  * The deal's web-attribution fields. Web channel is always set for a website
  * deal ("Direct" when nothing is known); the rest only when there is a value.
  */
-export function webAttribution(s: AttioSubmission): Record<string, string> {
+export function webAttribution(s: Pick<AttioSubmission, 'firstTouch' | 'posthogId'>): Record<string, string> {
   const touch = s.firstTouch ?? {};
   const values: Record<string, string> = { web_channel: webChannel(touch) };
   const domain = referrerDomain(touch.referrer);
@@ -291,5 +299,211 @@ function noteBody(s: AttioSubmission, companyMatches: number, dealNote: string):
   }
   if (dealNote) body.push(dealNote);
   if (s.siteUrl) body.push(`Admin: ${s.siteUrl}/admin/inquiries`);
+  return body.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Show builds (#85)
+// ---------------------------------------------------------------------------
+
+/** Builder service ids (lib/validation/show-requests.ts) → Attio deal "Services" options. */
+const BUILD_SERVICE_OPTIONS: Record<string, string> = {
+  winds: 'Winds',
+  percussion: 'Percussion',
+  'sound-design': 'Sound design',
+  drill: 'Drill',
+  choreography: 'Choreography',
+  coordination: 'Coordination',
+};
+
+export type AttioRequestLine = {
+  kind: 'arrangement' | 'new_custom';
+  title: string;
+  /** The show the part comes from, or the artist of a new custom piece. */
+  detail?: string | null;
+  role?: string | null;
+  /** `m:ss`, when known. */
+  length?: string | null;
+  link?: string | null;
+  notes?: string | null;
+  /** Change requests, already in words: "Cut it or extend it: about 1:30". */
+  changes: string[];
+};
+
+export type AttioShowRequest = {
+  requestId: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  school?: string | null;
+  role?: string | null;
+  /** The fall the show is for, as the director chose it. */
+  season?: string | null;
+  services: string[];
+  lines: AttioRequestLine[];
+  bandSize?: string | null;
+  level?: string | null;
+  targetRuntime?: string | null;
+  deadline?: string | null;
+  notes?: string | null;
+  pageUrl?: string;
+  referrerUrl?: string;
+  firstTouch?: FirstTouch & { landingUrl?: string };
+  posthogId?: string;
+  siteUrl?: string;
+};
+
+/** What an earlier attempt already made, so a retry never makes it twice. */
+export type AttioKnownRecords = { dealId?: string | null };
+
+export type AttioRequestResult =
+  | { status: 'synced'; personId: string; dealId: string; recordUrl: string | null }
+  | { status: 'skipped'; reason: string }
+  // The ids reached before the failure, so the next attempt continues from them.
+  | { status: 'failed'; error: string; personId?: string; dealId?: string; recordUrl?: string | null };
+
+export function buildDealType(lines: Pick<AttioRequestLine, 'kind'>[]): 'Partial custom' | 'Build-your-own' {
+  return lines.some((line) => line.kind === 'new_custom') ? 'Partial custom' : 'Build-your-own';
+}
+
+/**
+ * Puts a show build into Attio under the contact form's rules: one person
+ * per email (never edited), the school linked only on an exact single match,
+ * and one open deal per person.
+ *
+ * - A person with an open deal gets the build note on that deal, and the
+ *   deal's type set to Build-your-own / Partial custom.
+ * - Otherwise a new deal "<School>: <Season> build": stage Lead, source
+ *   "Website form", owned by `ownerEmail`, with season, services and the web
+ *   attribution.
+ * - **Idempotent:** pass the `dealId` stored from an earlier attempt and no
+ *   deal is looked up or created; only the note is posted again.
+ *
+ * Status changes in admin are never written here: Attio stays the sales record.
+ */
+export async function syncShowRequestToAttio(
+  request: AttioShowRequest,
+  deps: AttioDeps,
+  known: AttioKnownRecords = {}
+): Promise<AttioRequestResult> {
+  if (!deps.apiKey) return { status: 'skipped', reason: 'ATTIO_API_KEY is not set' };
+  const call = client(deps.apiKey, deps.fetch ?? fetch);
+  const reached: { personId?: string; dealId?: string; recordUrl?: string | null } = {};
+  if (known.dealId) reached.dealId = known.dealId;
+  try {
+    const company = request.school ? await findCompany(call, request.school) : { id: null, matches: 0 };
+    const person = await findOrCreatePerson(
+      call,
+      { email: request.email, firstName: request.firstName, lastName: request.lastName },
+      company.id
+    );
+    reached.personId = person.id.record_id;
+    const dealType = buildDealType(request.lines);
+
+    let dealNote = '';
+    if (!reached.dealId) {
+      const open = await findOpenDeal(call, person.id.record_id);
+      if (open) {
+        reached.dealId = open.id.record_id;
+        reached.recordUrl = open.web_url ?? null;
+        dealNote = 'Added to the open deal this person already had.';
+        if (await hasOption(call, 'deal_type', dealType)) {
+          await call('PATCH', `/objects/deals/records/${open.id.record_id}`, { data: { values: { deal_type: dealType } } });
+        }
+      } else {
+        const created = await createBuildDeal(call, request, person, company.id, deps.ownerEmail, dealType);
+        reached.dealId = created.id.record_id;
+        reached.recordUrl = created.web_url ?? null;
+      }
+    }
+
+    await call('POST', '/notes', {
+      data: {
+        parent_object: 'deals',
+        parent_record_id: reached.dealId,
+        title: `Website: show build (${dealType})`,
+        format: 'plaintext',
+        content: buildNoteBody(request, company.matches, dealNote, dealType),
+      },
+    });
+    return { status: 'synced', personId: reached.personId, dealId: reached.dealId, recordUrl: reached.recordUrl ?? null };
+  } catch (error) {
+    return { status: 'failed', error: error instanceof Error ? error.message : String(error), ...reached };
+  }
+}
+
+async function createBuildDeal(
+  call: Call,
+  r: AttioShowRequest,
+  person: AttioRecord,
+  companyId: string | null,
+  ownerEmail: string,
+  dealType: string
+): Promise<AttioRecord> {
+  const who = r.school || [r.firstName, r.lastName].filter(Boolean).join(' ') || r.email;
+  const values: Record<string, unknown> = {
+    name: `${who}: ${r.season ? `${r.season} ` : ''}build`,
+    stage: 'Lead',
+    owner: ownerEmail,
+    source: 'Website form',
+    associated_people: [{ target_object: 'people', target_record_id: person.id.record_id }],
+  };
+  // An option Attio does not have would reject the whole deal; the name and
+  // the note still carry the value.
+  if (r.season && (await hasOption(call, 'season', r.season))) values.season = r.season;
+  if (await hasOption(call, 'deal_type', dealType)) values.deal_type = dealType;
+  const services = [...new Set(r.services.map((s) => BUILD_SERVICE_OPTIONS[s]).filter((s): s is string => Boolean(s)))];
+  if (services.length) values.services = services;
+  if (companyId) values.associated_company = [{ target_object: 'companies', target_record_id: companyId }];
+  Object.assign(values, webAttribution(r));
+  const created = await call('POST', '/objects/deals/records', { data: { values } });
+  return created.data as AttioRecord;
+}
+
+function buildNoteBody(r: AttioShowRequest, companyMatches: number, dealNote: string, dealType: string): string {
+  const movements = r.lines.flatMap((line, index) => {
+    const facts = [line.detail, line.role, line.length].filter((v) => v && v.trim()).join(' · ');
+    const head = `${index + 1}. ${line.kind === 'new_custom' ? 'NEW: ' : ''}${line.title}${facts ? ` (${facts})` : ''}`;
+    return [
+      head,
+      ...(line.link ? [`   Link: ${line.link}`] : []),
+      ...(line.notes?.trim() ? [`   Notes: ${line.notes.trim()}`] : []),
+      ...line.changes.map((change) => `   Change: ${change}`),
+    ];
+  });
+  const fields: Array<[string, string | null | undefined]> = [
+    ['School', r.school],
+    ['Role', r.role],
+    ['Season', r.season],
+    ['Band', r.bandSize],
+    ['Level', r.level],
+    ['Services', r.services.map((s) => BUILD_SERVICE_OPTIONS[s] ?? s).join(', ')],
+    ['Target runtime', r.targetRuntime],
+    ['Deadline', r.deadline],
+    ['Notes', r.notes],
+    ['Sent from page', r.pageUrl],
+    ['Came from', r.referrerUrl],
+    ['First visit from', r.firstTouch ? `${webChannel(r.firstTouch)}${referrerDomain(r.firstTouch.referrer) ? ` (${referrerDomain(r.firstTouch.referrer)})` : ''}` : undefined],
+    ['First landing page', r.firstTouch?.landingUrl],
+    ['Campaign', r.firstTouch ? campaignLabel(r.firstTouch) : undefined],
+    ['PostHog visitor', posthogPersonUrl(r.posthogId)],
+  ];
+  const body = [
+    `Show build from the website: ${dealType}.`,
+    '',
+    'Movements:',
+    ...movements,
+    '',
+    ...fields.filter(([, v]) => v && v.trim()).map(([k, v]) => `${k}: ${v!.trim()}`),
+  ];
+  if (r.school && companyMatches !== 1) {
+    body.push(
+      companyMatches === 0
+        ? `No Attio company is named "${r.school}"; link one by hand.`
+        : `Several Attio companies are named "${r.school}"; link the right one by hand.`
+    );
+  }
+  if (dealNote) body.push(dealNote);
+  if (r.siteUrl) body.push(`Admin: ${r.siteUrl}/admin/requests/${r.requestId}`);
   return body.join('\n');
 }

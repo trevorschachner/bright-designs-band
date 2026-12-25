@@ -51,4 +51,15 @@ describe('root layout', () => {
     const source = readFileSync(join(process.cwd(), 'app/layout.tsx'), 'utf8')
     expect(source).not.toMatch(/<meta name="(robots|googlebot)"/)
   })
+
+  it('keeps filtered, searched and sorted views out of the index but lets their links be followed (#83)', async () => {
+    const { catalogRobots } = await import('@/lib/seo/metadata')
+    const noindex = { index: false, follow: true }
+    expect(catalogRobots(base, 24)).toBeUndefined()
+    expect(catalogRobots({ ...base, page: 3 }, 24)).toBeUndefined()
+    expect(catalogRobots({ ...base, search: 'tango' }, 24)).toEqual(noindex)
+    expect(catalogRobots({ ...base, conditions: [{ field: 'grade', operator: 'in', value: undefined, values: ['3_4'] }] }, 24)).toEqual(noindex)
+    expect(catalogRobots({ ...base, sort: [{ field: 'title', direction: 'asc' }] }, 24)).toEqual(noindex)
+    expect(catalogRobots({ ...base, limit: 12 }, 24)).toEqual(noindex)
+  })
 })

@@ -5,17 +5,18 @@ import { ResaleCallout } from '@/components/features/resale-callout';
 import { ArrangementsSkeleton } from '@/components/features/catalog/CatalogSkeleton';
 import { ArrangementsList, ArrangementsResultCount } from '@/components/features/catalog/ArrangementsList';
 import { ARRANGEMENTS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
-import { catalogCanonical } from '@/lib/seo/metadata';
+import { catalogCanonical, catalogRobots } from '@/lib/seo/metadata';
 import { ARRANGEMENTS_DEFAULT_LIMIT, parseArrangementsQuery } from '@/lib/services/catalog';
 
 // Dynamic (it reads searchParams); the data itself is tag-cached in lib/services/catalog.ts.
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** Title and description come from the layout; only the canonical depends on the query. */
+/** Title and description come from the layout; only the canonical and robots depend on the query. */
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const filters = parseArrangementsQuery(await searchParams);
-  return { alternates: { canonical: catalogCanonical('/arrangements', filters, ARRANGEMENTS_DEFAULT_LIMIT) } };
+  const robots = catalogRobots(filters, ARRANGEMENTS_DEFAULT_LIMIT);
+  return { alternates: { canonical: catalogCanonical('/arrangements', filters, ARRANGEMENTS_DEFAULT_LIMIT) }, ...(robots ? { robots } : {}) };
 }
 
 /**

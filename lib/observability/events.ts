@@ -15,6 +15,10 @@ export type ServerEvents = {
   'arrangement.saved': { arrangementId: number; showId: number | null };
   'upload.completed': { fileId: number; kind: string; isPublic: boolean; bucket: string };
   'contact.received': { type: string | null; source: string };
+  /** A build was sent to the team (lib/build/notify.ts). Counts and ids only. */
+  'show_request.submitted': { requestId: string; lines: number; newCustom: number; changes: number; fromDraft: boolean };
+  'show_request.draft_saved': { requestId: string; lines: number };
+  'show_request.updated': { requestId: string; field: 'status' | 'line' };
 };
 
 export async function trackServerEvent<N extends keyof ServerEvents>(

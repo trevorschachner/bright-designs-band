@@ -18,6 +18,15 @@ export type ClientEvents = {
   'contact.submitted': { type: string | null; source: string | null };
   'audio.played': AudioEventProperties;
   'audio.completed': AudioEventProperties;
+  /** Something went into the show builder's cart. `source` is where the button was. */
+  'build.line_added': { kind: 'arrangement' | 'show' | 'new_custom'; source: string; lines: number };
+  'build.submitted': { lines: number; newCustom: number; changes: number };
+  'build.draft_saved': { lines: number };
+  /** A site search that got an answer. `surface` is the header palette or the /search page. */
+  search: { query: string; results: number; fuzzy: boolean; surface: 'palette' | 'page' | 'catalog' };
+  /** A search nothing matched: the songs we should arrange next. */
+  zero_results: { query: string; surface: 'palette' | 'page' | 'catalog' };
+  filter_applied: { catalog: 'shows' | 'arrangements'; field: string; value: string };
 };
 
 export interface AudioEventProperties {

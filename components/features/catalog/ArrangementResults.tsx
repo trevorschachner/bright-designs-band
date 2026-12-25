@@ -15,6 +15,8 @@ import { arrangementContactHref } from "@/lib/contact-link";
 import type { ArrangementListItem } from "@/lib/services/arrangements";
 import { CatalogPlayButton } from "./CatalogPlayButton";
 import { durationLabel } from "@/lib/display";
+import { AddToShowButton } from "@/components/features/build/AddToShowButton";
+import type { BuildArrangement } from "@/lib/build/types";
 
 const toTrack = (arrangement: ArrangementListItem, src: string) => ({
   src,
@@ -22,6 +24,23 @@ const toTrack = (arrangement: ArrangementListItem, src: string) => ({
   showTitle: arrangement.showArrangements?.[0]?.show?.title,
   arrangementId: arrangement.id,
 });
+
+/** A catalog row as the show builder takes it. The role is filled in when /build refreshes its lines. */
+const toBuild = (arrangement: ArrangementListItem, audioUrl: string | undefined): BuildArrangement => {
+  const show = arrangement.showArrangements?.[0]?.show;
+  return {
+    id: arrangement.id,
+    slug: arrangement.slug,
+    title: arrangement.title || 'Arrangement',
+    scene: null,
+    durationSeconds: arrangement.durationSeconds,
+    composer: arrangement.composer,
+    audioUrl: audioUrl ?? null,
+    showId: show?.id ?? null,
+    showTitle: show?.title ?? null,
+    showSlug: show?.slug ?? null,
+  };
+};
 
 /**
  * One server-rendered page of arrangements: the table (sm and up) and the
@@ -35,12 +54,12 @@ export function ArrangementResults({ items }: { items: ArrangementListItem[] }) 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[30%]">Title</TableHead>
-              <TableHead className="w-[22%]">Show</TableHead>
-              <TableHead className="w-[18%]">Composer</TableHead>
-              <TableHead className="w-[8%]">Length</TableHead>
-              <TableHead className="w-[12%]">Audio</TableHead>
-              <TableHead className="w-[10%] text-right"><span className="sr-only">Ask</span></TableHead>
+              <TableHead className="w-[27%]">Title</TableHead>
+              <TableHead className="w-[19%]">Show</TableHead>
+              <TableHead className="w-[15%]">Composer</TableHead>
+              <TableHead className="w-[7%]">Length</TableHead>
+              <TableHead className="w-[11%]">Audio</TableHead>
+              <TableHead className="w-[21%] text-right"><span className="sr-only">Add to your show, or ask</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -80,12 +99,15 @@ export function ArrangementResults({ items }: { items: ArrangementListItem[] }) 
                     )}
                   </TableCell>
                   <TableCell className="text-right">
+                    <div className="flex items-center justify-end gap-1">
+                    <AddToShowButton arrangement={toBuild(arrangement, audio?.url)} source="catalog" />
                     <Button variant="ghost" size="sm" asChild className="h-9 w-9 p-0">
                       <Link href={arrangementContactHref(title)} title="Ask about this arrangement">
                         <MessageSquare className="w-4 h-4" aria-hidden="true" />
                         <span className="sr-only">Ask about {title}</span>
                       </Link>
                     </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               );
@@ -131,12 +153,8 @@ export function ArrangementResults({ items }: { items: ArrangementListItem[] }) 
                 {duration ? <> · <span className="tabular-nums">{durationLabel(duration)}</span></> : null}
               </p>
             </div>
-            <Button variant="ghost" size="sm" asChild className="h-11 w-11 shrink-0 p-0">
-              <Link href={arrangementContactHref(title)} title="Ask about this arrangement">
-                <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                <span className="sr-only">Ask about {title}</span>
-              </Link>
-            </Button>
+            {/* Phones: the row adds to the show; asking is one tap away on the arrangement's page. */}
+            <AddToShowButton arrangement={toBuild(arrangement, audio?.url)} source="catalog" variant="icon" />
           </li>
         );
       })}

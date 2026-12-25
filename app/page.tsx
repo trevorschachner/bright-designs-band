@@ -42,6 +42,23 @@ export default async function HomePage() {
     },
   ]
 
+  // The three things a director does in the show builder (/build).
+  const buildSteps = [
+    {
+      title: "Pick your movements",
+      description: "Add arrangements from any show in the catalog and put them in order.",
+    },
+    {
+      title: "Ask for changes",
+      description:
+        "Tell us what to rework for your students, and name a new piece if you still need an opener or a closer.",
+    },
+    {
+      title: "Send it to us",
+      description: "We look it over with you and send back a quote.",
+    },
+  ]
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -123,6 +140,40 @@ export default async function HomePage() {
             <Button variant="outline" size="lg" asChild>
               <Link href="/shows">View all shows</Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* Build your own show: the way into the builder (/build) */}
+      <section id="build" className="plus-section bg-brand-midnight text-white">
+        <div className="plus-container">
+          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <h2 className="plus-h2 mb-4 !text-white">Build your own show</h2>
+              <p className="text-lg leading-relaxed text-white/80 max-w-xl">
+                Pick the movements you like from our library and we&apos;ll make them one show for your band.
+                We don&apos;t call it a box show, because we still rework it for your students.
+              </p>
+              <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
+                <Button size="lg" className="bg-white text-brand-midnight hover:bg-white/90" asChild>
+                  <Link href="/build">Open the show builder</Link>
+                </Button>
+                <Link href="/arrangements" className="text-base font-medium text-white underline underline-offset-4 hover:text-white/80">
+                  Browse arrangements
+                </Link>
+              </div>
+            </div>
+            <ol className="space-y-0">
+              {buildSteps.map(({ title, description }, index) => (
+                <li key={title} className="flex gap-5 border-t border-white/20 py-6">
+                  <span className="font-heading text-2xl font-bold text-brand-sky" aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h3 className="font-heading text-lg font-bold text-white mb-1">{title}</h3>
+                    <p className="text-base leading-7 text-white/80">{description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>

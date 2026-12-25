@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { FilterField, FilterState } from '@/lib/filters/types';
 import { useCatalogUrlState } from '@/lib/hooks/use-catalog-url-state';
 import { normalizeSearch } from '@/lib/filters/catalog-params';
+import { trackClientEvent } from '@/lib/observability/track';
 import { optionLabel, SHOW_SORT_OPTIONS, sortValue, type SortOption } from '@/lib/filters/labels';
 
 interface FilterSidebarProps {
@@ -102,7 +103,10 @@ export function FilterSidebar({
   const toggleOption = (field: string, value: string) => {
     const current = new Set(selectedFor(filterState.conditions, field));
     if (current.has(value)) current.delete(value);
-    else current.add(value);
+    else {
+      current.add(value);
+      trackClientEvent('filter_applied', { catalog: 'shows', field, value });
+    }
     const others = filterState.conditions.filter((c) => c.field !== field);
     const next = current.size > 0 ? [...others, { field, operator: 'in' as const, value: undefined, values: [...current] }] : others;
     setFilterState({ ...filterState, conditions: next, page: 1 }, { immediate: true });

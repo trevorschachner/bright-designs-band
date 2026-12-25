@@ -6,17 +6,18 @@ import { ActiveFilterChips } from '@/components/features/catalog/ActiveFilterChi
 import { CatalogSkeleton } from '@/components/features/catalog/CatalogSkeleton';
 import { ShowsList, ShowsResultCount } from '@/components/features/catalog/ShowsList';
 import { SHOWS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
-import { catalogCanonical } from '@/lib/seo/metadata';
+import { catalogCanonical, catalogRobots } from '@/lib/seo/metadata';
 import { parseShowsQuery, SHOWS_DEFAULT_LIMIT } from '@/lib/services/catalog';
 
 // Dynamic (it reads searchParams); the data itself is tag-cached in lib/services/catalog.ts.
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** Title and description come from the layout; only the canonical depends on the query. */
+/** Title and description come from the layout; only the canonical and robots depend on the query. */
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const filters = parseShowsQuery(await searchParams);
-  return { alternates: { canonical: catalogCanonical('/shows', filters, SHOWS_DEFAULT_LIMIT) } };
+  const robots = catalogRobots(filters, SHOWS_DEFAULT_LIMIT);
+  return { alternates: { canonical: catalogCanonical('/shows', filters, SHOWS_DEFAULT_LIMIT) }, ...(robots ? { robots } : {}) };
 }
 
 /**

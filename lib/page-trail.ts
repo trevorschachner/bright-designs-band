@@ -143,6 +143,26 @@ function externalReferrer(): string | undefined {
 }
 
 /**
+ * Where this visitor came from, for a form that does not post to /api/contact
+ * (the show builder's Server Actions): the page trail, the first touch and the
+ * PostHog id, each only when known.
+ */
+export async function visitorAttribution(): Promise<{
+  pageUrl?: string;
+  referrerUrl?: string;
+  firstTouch?: StoredFirstTouch;
+  posthogId?: string;
+}> {
+  const touch = firstTouch();
+  const visitorId = await posthogId();
+  return {
+    ...pageTrail(),
+    ...(touch ? { firstTouch: touch } : {}),
+    ...(visitorId ? { posthogId: visitorId } : {}),
+  };
+}
+
+/**
  * POSTs a contact-form payload with the page trail, the visitor's first touch
  * and their PostHog id attached. Every form that posts to /api/contact goes
  * through here.

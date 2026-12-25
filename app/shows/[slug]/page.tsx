@@ -18,6 +18,8 @@ import { getShowBySlug, getShowArrangements, getPublicShowFiles, getAllShowSlugs
 import { getPublicPiecesByArrangementIds } from '@/lib/services/pieces'
 import { showArt } from '@/lib/media/show-art'
 import { ShowParts, type ShowPart } from './show-parts'
+import { UseWholeShowButton } from '@/components/features/build/UseWholeShowButton'
+import { ARRANGEMENT_SCENES, type ArrangementScene } from '@/lib/validation/enums'
 import { WhatIsIncluded } from '@/components/features/what-is-included'
 import { ResaleCallout } from '@/components/features/resale-callout'
 import { showContactHref } from '@/lib/contact-link'
@@ -35,6 +37,9 @@ import { normaliseSlug } from '@/lib/slug'
 import { cache } from 'react'
 import { getPublicSiteUrl } from '@/lib/env'
 import { displayTagName } from '@/lib/tags'
+
+const isScene = (value: string | null): value is ArrangementScene =>
+  value !== null && (ARRANGEMENT_SCENES as readonly string[]).includes(value)
 
 export const revalidate = 3600;
 
@@ -214,6 +219,18 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
       description: a.description || null,
       pieces: piecesByArrangement[a.id] ?? [],
       track,
+      build: {
+        id: a.id,
+        slug: a.slug,
+        title,
+        scene: isScene(a.scene) ? a.scene : null,
+        durationSeconds: a.durationSeconds,
+        composer: a.composer,
+        audioUrl: a.audioUrl,
+        showId: show.id,
+        showTitle: show.title,
+        showSlug: show.slug,
+      },
     }
   })
   const tracks = parts.flatMap((p) => (p.track ? [p.track] : []))
@@ -323,6 +340,12 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
                   className="w-full sm:w-auto"
                 />
               )}
+              <UseWholeShowButton
+                show={{ id: show.id, title: show.title }}
+                parts={parts.flatMap((part) => (part.build ? [part.build] : []))}
+                source="show-page"
+                className="h-11 w-full px-8 sm:w-auto"
+              />
               <CheckAvailabilityModal
                 showTitle={show.title}
                 triggerButton={
