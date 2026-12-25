@@ -10,7 +10,7 @@ Dated 2026-12-01. The homepage is the reference: when a page and this file disag
 
 ## Palette (brand file, do not change)
 
-Clear Sky #45D4FF · Midnight #1A244D · Electric Yellow #FFD230 · Turf #0C3825 · Lampshade #F2E9D0 · Metal #474747 · Charcoal #242323. There is one derived shade, `brand-sky-deep` #0784B5, which is sky for text on white.
+Clear Sky #45D4FF · Midnight #1A244D · Electric Yellow #FFD230 · Turf #0C3825 · Lampshade #F2E9D0 · Metal #474747 · Charcoal #242323. There are two derived shades: `brand-sky-deep` #0784B5, which is sky for text on white, and `brand-midnight-raised` #2B3870, which is a raised surface on Midnight.
 
 ## Colour roles
 
@@ -25,6 +25,8 @@ Use role tokens, never Tailwind's palette (`gray-*`, `blue-*`, …) or hex in cl
 | Headings, alt | `text-brand-midnight` | headings, links in lists | 15.0:1 |
 | Action | `bg-action` + `text-action-foreground` | filled buttons, play buttons, selected chips, progress | 10.4:1 |
 | Inverse | `bg-brand-midnight` / `bg-secondary` | at most 2 panels a page | white 15.0:1, `white/80` 10.0:1, `white/70` 8.0:1 |
+| Raised on Midnight | `bg-brand-midnight-raised` | tiles, timeline bars and image placeholders inside a Midnight panel | white 11.0:1, `white/80` 7.7:1 |
+| Lampshade panel | `bg-brand-lampshade` with `text-brand-midnight`; secondary lines in `text-brand-midnight/80` | a full Lampshade panel (services). `text-muted-foreground` is 4.2:1 here, so don't use it | 12.4:1, 7.0:1 |
 | Accent on Midnight | `text-brand-sky`, `text-brand-electric` | highlighted words, small labels on Midnight only | 8.6:1, 10.3:1 |
 | Accent on white | `text-brand-sky-deep` | the highlighted words in a heading ≥24px only | 4.2:1 (large text) |
 | Focus | `ring-ring` (Midnight), `ring-white` on Midnight | every focusable element | 15:1 |
@@ -33,7 +35,7 @@ Use role tokens, never Tailwind's palette (`gray-*`, `blue-*`, …) or hex in cl
 Rules:
 - **Yellow is a fill.** Never use `text-`, `ring-`, `fill-` or `stroke-` with `action`, `primary` or `brand-electric` on a light background (1.45:1). Clear Sky is the same on white (1.73:1).
 - One filled yellow button per screen. Every other action is `outline` or `link`.
-- `primary` is a deprecated alias of `action`, kept for app/about, app/services and admin. Don't use it in new code.
+- `primary` is a deprecated alias of `action`, kept for admin. Don't use it in new code.
 
 ## Type
 
@@ -60,7 +62,7 @@ Rules:
 ## Components (one of each)
 
 - `Button` (`components/ui/button`): `default` = yellow fill, `outline`, `ghost`, `secondary` = Midnight, `link` = Charcoal text with a yellow underline. Don't restyle the default's colours.
-- `Card` (`components/ui/card`). `frame-card` is a temporary alias for the current app/about page only.
+- `Card` (`components/ui/card`).
 - `PageHero` (`components/layout/page-hero`): every top-level page hero. The catalog keeps its compact `ShowCatalogHero` so the first row of shows starts on the first screen.
 - `ShowCard` (`components/features/shows/ShowCard`): use `featured` on the homepage and the default in the catalog. `ShowListView` is the list view.
 - `CTASection` (closing band) and `Testimonials` (the Midnight voice panel).
@@ -81,8 +83,8 @@ Rules:
 - Buttons say where they go ("View our shows", "Contact us", "Ask about this show"). An arrow appears only on the in-card "View show".
 - Banned: virtue words (crafted, passion, honest), slogans as headings, "Learn more"/"Explore"/"Discover", two-fragment headlines, and emoji as icons.
 
-## Pending (remove after feat/about-redesign and feat/services-redesign merge)
+## Pending
 
-- Delete `.frame-card` in `app/globals.css`, `components/ui/spotlight-card.tsx` and the `primary` alias (move admin to `action`).
-- Drop `app/about` and `app/services` from the skip list in `design-rules.test.ts`.
-- On feat/services-redesign, `components/features/services/shared.tsx` uses `border-[#D5D9E4]` (use `border-border`), and `testimonials.tsx` and `season-timeline.tsx` use `text-brand-electric`. The class test rejects these: fix them, or add allowlist entries with a reason where they sit on Midnight.
+- Delete the `primary` alias (move admin to `action`). Nothing on the public site uses it any more.
+
+Done with the about and services redesigns: `.frame-card` and `components/ui/spotlight-card.tsx` are deleted, `app/about` and `app/services` are scanned by `design-rules.test.ts`, and the redesigned pages use role tokens in place of hex. Their `text-brand-electric` uses sit on Midnight and are in the test's allowlist.
