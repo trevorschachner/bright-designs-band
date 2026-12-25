@@ -7,22 +7,22 @@ const ART = "https://yibokqolsyxosftcupgz.supabase.co/storage/v1/object/public/B
 export const servicesContent = {
   hero: {
     headline: "Design services",
-    body: "Tell us what your staff is writing and where you need a hand. We set the schedule around your rehearsals, with music before summer and drill before Labor Day.",
+    body: "Some directors want the whole show from us. Some already have a drill writer or a percussion writer and need the rest. Either works. You get music before summer and drill before Labor Day, and if there’s a piece we can’t do ourselves, we’ll find somebody who can.",
     primary: { label: "Request a call", href: "/contact" },
   },
   menuLabel: "Services on this page",
   music: {
     heading: "Music",
-    intro: "You can start with a piece you want to play, a movement you heard in our catalog or a whole show you like.",
+    intro: "Brighton and Trevor write like an author and an editor. One of us writes the first draft, the other tears it apart, and we swap from piece to piece.",
     paths: [
       {
         id: "custom-music",
         name: "Custom music",
         short: "A new book for your band.",
         summary:
-          "We write the wind book, percussion book and sound design for your band. If your staff writes percussion, we can take just the winds and sound design.",
+          "A new book for the students you have this year: winds, percussion and sound design, or just the winds if your staff writes percussion. Fall may be a long way off, but we’re ready to write today.",
         detail:
-          "We send drafts for you to read through and revise the parts with you. The music is exclusive to your program.",
+          "We’ll have opinions about what works, and we’re open to healthy debate. If a part is too much for your students, we’ll get on a call and go through the score with you. The music is exclusive to your program.",
         show: "the-night-circus",
         cta: { label: "Ask about custom music", href: "/contact?interest=Custom%20music" },
       },
@@ -31,8 +31,8 @@ export const servicesContent = {
         name: "Build your own show",
         short: "Movements from different shows.",
         summary:
-          "Say you like the opener from one show and the ballad from another. Send us both titles. We’ll work out how to get from one to the other.",
-        detail: "We can also write a new movement if you’re still looking for a closer.",
+          "Pick the movements you like from our library and we’ll make them one show for your band. We don’t call it a box show, because we still rework it for your students.",
+        detail: "It’s a good fit for a rebuilding year, or when you’re saving up for a full custom book. We can write a new movement too if you’re still looking for a closer.",
         show: "concrete-canvas",
         cta: { label: "Browse arrangements", href: "/arrangements" },
       },
@@ -41,7 +41,7 @@ export const servicesContent = {
         name: "Full show resale",
         short: "The music from a catalog show.",
         summary:
-          "A catalog show includes the wind book, percussion book and sound design. You get scores, parts, MP3s and XML files. Drill is separate and always written new for your band.",
+          "A finished show from our catalog, so you can hear all of it before you decide. You get the wind book, percussion book and sound design as scores, parts, MP3s and XML files. Drill is separate and always written new for your band.",
         detail: "Tell us your circuit so we can check whether the show is available for your season.",
         show: "fast-lane",
         cta: { label: "View the show catalog", href: "/shows" },
@@ -50,25 +50,25 @@ export const servicesContent = {
   },
   visual: {
     heading: "Visual design",
-    intro: "If your guard staff writes the work, we can write the drill and plan the staging with them.",
+    intro: "We teach visual too, so we know what a 14-year-old can do compared with a 17-year-old senior. One warning: nobody ever likes the color guard staging. It’s a running joke with every drill writer we know. We’ll get it as close as we can.",
     rows: [
       {
         id: "drill",
         name: "Custom drill",
         short: "We write drill for your instrumentation and guard numbers.",
-        how: "We go through the score letter by letter. If a mellophone has a solo at letter C, we plan where that player needs to be at B and how many counts they have to get there.",
+        how: "We try never to write a step bigger than a 6 to 5. If the winds have a hard passage, we keep them in one spot and let the guard carry the visual. Text us the morning of band camp with how many students showed up and we’ll work them in.",
       },
       {
         id: "choreography",
         name: "Choreography",
         short: "We write for winds, color guard or both.",
-        how: "We check the counts against the drill. Are the winds standing still for the whole phrase? How much room does the guard have between files?",
+        how: "For a big produced moment we’ll often point you to your own guard staff, because they’re the ones who’ll be there to teach it. We write the moments for the band.",
       },
       {
         id: "aesthetic",
         name: "Aesthetic design",
         short: "We design uniforms, flags, props and floors.",
-        how: "If you’re keeping your uniforms, for instance, we can design a set of flags around the colors you already have.",
+        how: "We like to settle the look while we’re still writing the music, so the props and uniforms have time to matter in the show. That’s why we’ll ask you about props in February.",
       },
     ],
   },
@@ -77,7 +77,7 @@ export const servicesContent = {
     heading: "Program coordination",
     short: "We schedule the work and lead calls with your designers.",
     intro:
-      "We bring your staff and designers together to decide how the music, drill and guard work fit. We set the schedule and run the design calls, whether you work with our writers or your own.",
+      "We’re your one point of contact for the whole show: the concept, the music, the props and the uniforms. Some directors bring us an idea, some want a few options to choose from, and some want us to just tell them the show. Any of those works.",
     cta: { label: "Ask about coordination", href: "/contact?interest=Program%20coordination" },
   },
   judging: {
