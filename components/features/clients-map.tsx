@@ -3,7 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useIsClient } from '@/lib/hooks/use-is-client';
 import Script from 'next/script';
-import { clients } from '@/lib/data/clients';
+import { clients as allClients } from '@/lib/data/clients';
+
+// Only clients we have a location for go on the map.
+const clients = allClients.filter(
+  (client): client is typeof client & { lat: number; lng: number } => client.lat !== undefined && client.lng !== undefined,
+);
 
 export default function ClientsMap() {
   const mapContainerRef = useRef<HTMLDivElement>(null);
