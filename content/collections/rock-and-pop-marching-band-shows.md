@@ -14,7 +14,7 @@ Every pop and rock song in these shows needs a licence through Tresona, and some
 
 Buying a rock or pop show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. Taking one pop ballad into an otherwise classical show is one of the most common requests we get. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Taking one pop ballad into an otherwise classical show is one of the most common requests we get. Pricing is quoted per program.
 
 ---faq---
 Q: How long does licensing take for pop songs?
@@ -24,7 +24,7 @@ Q: Which rock or pop show is easiest?
 A: Ride the Wave, written at grade 2 and running 5:48. Fast Lane and Takeover are grade 3.
 
 Q: Can we use one pop song in a custom show?
-A: Yes. Every arrangement is available on its own, and partial custom shows often mix one licensed pop ballad with original or public-domain movements.
+A: Yes. Every arrangement is available on its own, and build-your-own shows often mix one licensed pop ballad with original or public-domain movements.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.

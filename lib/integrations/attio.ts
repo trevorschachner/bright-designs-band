@@ -22,6 +22,7 @@
  * workspace set up on 2026-10-04 (_context/topics/sales-and-crm.md).
  */
 
+import { INQUIRY_SERVICES } from '@/lib/content/contact';
 import { campaignLabel, posthogPersonUrl, referrerDomain, webChannel, type FirstTouch } from '@/lib/attribution';
 
 const API = 'https://api.attio.com/v2';
@@ -30,8 +31,18 @@ const REQUEST_TIMEOUT_MS = 8000;
 /** Deal stages that end a deal; anything else counts as open. */
 const CLOSED_STAGES = new Set(['Signed', 'Lost']);
 
-/** Form service ids → Attio deal "Services" options. Unlisted ids go in the note only. */
-const SERVICE_OPTIONS: Record<string, string> = {
+/** Form service ids → Attio deal "Services" options (one or several). Unlisted ids go in the note only. */
+const SERVICE_OPTIONS: Record<string, string | string[]> = {
+  // The inquiry form's current ids (lib/content/contact.ts). The five options
+  // named after a service were added to the workspace on 2026-12-12.
+  // Custom music also ticks the three books, so deals can still be filtered by caption.
+  'custom-music': ['Custom music', 'Winds', 'Percussion', 'Sound design'],
+  'build-your-own': 'Build your own show',
+  resale: 'Full show resale',
+  aesthetic: 'Aesthetic design',
+  coordination: 'Coordination',
+  judging: 'Judging',
+  // 'drill' and 'choreography' are unchanged; the rest are ids from earlier versions of the form.
   'wind-arranging': 'Winds',
   'music-arranging': 'Winds',
   percussion: 'Percussion',
@@ -42,6 +53,9 @@ const SERVICE_OPTIONS: Record<string, string> = {
   copyright: 'Copyright / licensing',
   'music-licensing': 'Copyright / licensing',
 };
+
+/** Names for the note, so it reads "Custom music" and not "custom-music". Older ids are shown as sent. */
+const SERVICE_NAMES: Record<string, string> = Object.fromEntries(INQUIRY_SERVICES.map((s) => [s.id, s.label]));
 
 export type AttioSubmission = {
   kind: 'inquiry' | 'resource_download';
@@ -104,7 +118,7 @@ export function seasonFor(date: Date): string {
 }
 
 export function attioServices(services: string[] | undefined): string[] {
-  return [...new Set((services ?? []).map((s) => SERVICE_OPTIONS[s]).filter((s): s is string => Boolean(s)))];
+  return [...new Set((services ?? []).flatMap((s) => SERVICE_OPTIONS[s] ?? []))];
 }
 
 export async function syncSubmissionToAttio(
@@ -270,7 +284,7 @@ function noteBody(s: AttioSubmission, companyMatches: number, dealNote: string):
     ['Band size', s.bandSize],
     ['Ability level', s.abilityLevel],
     ['Instrumentation / notes', s.instrumentation],
-    ['Services', s.services?.join(', ')],
+    ['Services', s.services?.map((id) => SERVICE_NAMES[id] ?? id).join(', ')],
     ['Phone', s.phone],
     ['Heard about us', s.referralSource],
     ['Referred by', s.referralBandDirector],

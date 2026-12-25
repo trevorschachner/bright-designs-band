@@ -1,5 +1,18 @@
-// Updated service categories with better organization
+/**
+ * Every service id a form has ever posted. The inquiry form now posts the
+ * first group (the eight services of /services, lib/content/contact.ts). The
+ * rest are ids from earlier versions of the forms: they stay valid so stored
+ * submissions, old links and the guide-download form keep working.
+ */
 export type ServiceCategory = 
+  // The services, as named on /services ('drill' and 'choreography' are below)
+  | 'custom-music'
+  | 'build-your-own'
+  | 'resale'
+  | 'aesthetic'
+  | 'coordination'
+  | 'judging'
+
   // Shows & Music
   | 'existing-show-purchase'
   | 'custom-show-creation'

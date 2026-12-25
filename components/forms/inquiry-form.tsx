@@ -23,6 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Turnstile, type TurnstileHandle } from "@/components/forms/turnstile"
+import { INQUIRY_SERVICES } from "@/lib/content/contact"
 
 const inquiryFormSchema = z.object({
   name: z.string().trim().min(1, "Enter your name."),
@@ -57,16 +58,8 @@ interface InquiryFormProps {
   submitError?: string | null
 }
 
-const serviceItems = [
-  { id: "wind-arranging", label: "Custom Wind Arranging" },
-  { id: "program-coordination", label: "Full Program Coordination" },
-  { id: "drill", label: "Drill and Visual Design" },
-  { id: "choreography", label: "Choreography" },
-  { id: "copyright", label: "Copyright Acquisition" },
-  { id: "percussion", label: "Percussion Writing/Right-Sizing" },
-  { id: "solos", label: "Solo Adjustments" },
-  { id: "other", label: "Other (tell us in the notes)" },
-]
+// The eight services as named on /services, plus "Other" (lib/content/contact.ts).
+const serviceItems = INQUIRY_SERVICES
 
 // Shown when the spam check never produced a token (blocked by a privacy
 // browser, an ad blocker or a school network) or the server rejected it.

@@ -4,6 +4,9 @@ import Link from "next/link"
 import { servicesContent as copy, type Cta } from "@/lib/content/services"
 import { fillTemplate, parseInline } from "@/lib/services-display"
 
+// The wrap and the section heading are shared with every other public page.
+export { H2, SectionHead, WRAP } from "@/components/layout/section-head"
+
 // Role tokens from DESIGN.md; the contrast of each is checked in lib/__tests__/token-contrast.test.ts.
 /** Secondary text on white or the band (`bg-muted/30`). Too light for a full Lampshade panel. */
 export const MUTED = "text-muted-foreground"
@@ -13,7 +16,6 @@ export const ON_DARK_MUTED = "text-white/80"
 /** Sky for the highlighted words of a heading (24px or larger) on white. */
 export const SKY_DISPLAY = "text-brand-sky-deep"
 export const LINE = "border-border"
-export const WRAP = "mx-auto max-w-[1240px] px-5 md:px-8"
 export const PANEL = "mx-2 rounded-[20px] bg-brand-midnight text-white md:mx-4 md:rounded-3xl"
 export const FOCUS =
   "rounded-[8px] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-brand-midnight"
@@ -22,8 +24,6 @@ export const FOCUS_DARK =
 /** Zoom on hover for pointer devices only; still under reduced motion. */
 export const HOVER_ZOOM =
   "transition-transform duration-300 [transition-timing-function:cubic-bezier(.23,1,.32,1)] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
-export const H2 =
-  "font-heading text-[clamp(34px,4.2vw,56px)] font-bold leading-[1.08] tracking-[-0.03em] [text-wrap:balance]"
 
 /** Renders **emphasis** and [links](href) from the content module. */
 export function Rich({
@@ -107,29 +107,5 @@ export function ShowImage({
     >
       <Image src={art.image} alt={decorative ? "" : art.alt} fill sizes={sizes} className={`object-cover ${HOVER_ZOOM}`} />
     </Link>
-  )
-}
-
-/** Section heading with its intro to the right on wide screens. */
-export function SectionHead({
-  id,
-  heading,
-  children,
-  className = "",
-}: {
-  id: string
-  heading: string
-  children: React.ReactNode
-  className?: string
-}) {
-  return (
-    <div
-      className={`mb-9 grid grid-cols-1 items-end gap-5 md:mb-14 min-[1100px]:grid-cols-[minmax(0,1fr)_minmax(0,440px)] min-[1100px]:gap-12 ${className}`}
-    >
-      <h2 id={id} className={`${H2} max-w-[14ch]`}>
-        {heading}
-      </h2>
-      <div>{children}</div>
-    </div>
   )
 }

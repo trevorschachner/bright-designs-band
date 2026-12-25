@@ -14,7 +14,7 @@ Excalibur and Off the Rails are grade 2. Most of the collection is grade 3 to 4.
 
 Buying a story show
 
-Each show is for sale as written, as separate arrangements, or as the start of a partial custom show. Story shows adapt well to partial custom: keep the plot and two of the movements, and have us write a new ballad for your soloist. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
+Each show is for sale as written, or as movements for a show you build from our library, with a new movement or two written if the show needs it. Story shows adapt well to building your own: keep the plot and two of the movements, and have us write a new ballad for your soloist. Licensing goes through Tresona and is paid by the school. Pricing is quoted per program.
 
 ---faq---
 Q: Do story shows need narration or props?
@@ -24,7 +24,7 @@ Q: Which story show is easiest?
 A: Excalibur, at grade 2, or Off the Rails, also grade 2 and written for a small band.
 
 Q: Can we change the story?
-A: Within reason. A new title and a new ballad can shift the plot; a full rewrite is a custom show, and we start those in the winter for music by May 1.
+A: Within reason. A new title and a new ballad can shift the plot; a full rewrite is custom music, and we start that in the winter so the music is delivered before summer.
 
 Q: Will another band in our circuit perform the same show?
-A: No. When you buy a pre-written show, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
+A: No. When you buy a show from our catalog, we keep it exclusive to you in your circuit for that season. Custom shows are always exclusive to your program.
