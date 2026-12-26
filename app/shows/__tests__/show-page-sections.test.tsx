@@ -74,11 +74,11 @@ describe('show page', () => {
   it('credits the show\'s filled roles, with no row for a blank one', async () => {
     Object.assign(current.show, { programCoordinator: 'Ryan Wilhite', windArranger: 'Brighton Barrineau, Trevor Schachner', percussionArranger: 'Brady Hartness', soundDesigner: '   ', drillWriter: null })
     const html = await renderPage()
-    expect(html).toMatch(/<dt[^>]*>Program Coordinator:<\/dt>\s*<dd[^>]*>Ryan Wilhite<\/dd>/)
-    expect(html).toMatch(/<dt[^>]*>Winds Arranger:<\/dt>\s*<dd[^>]*>Brighton Barrineau, Trevor Schachner<\/dd>/)
-    expect(html).toMatch(/<dt[^>]*>Percussion Arranger:<\/dt>\s*<dd[^>]*>Brady Hartness<\/dd>/)
-    expect(html).not.toContain('Sound Designer')
-    expect(html).not.toContain('Drill Writer')
+    expect(html).toMatch(/<dt[^>]*>Program coordinator:<\/dt>\s*<dd[^>]*>Ryan Wilhite<\/dd>/)
+    expect(html).toMatch(/<dt[^>]*>Winds arranger:<\/dt>\s*<dd[^>]*>Brighton Barrineau, Trevor Schachner<\/dd>/)
+    expect(html).toMatch(/<dt[^>]*>Percussion arranger:<\/dt>\s*<dd[^>]*>Brady Hartness<\/dd>/)
+    expect(html).not.toContain('Sound designer')
+    expect(html).not.toContain('Drill writer')
   })
   it('renders no credits list for a show with none on file', async () => {
     const html = await renderPage()

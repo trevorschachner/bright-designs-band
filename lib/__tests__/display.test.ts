@@ -55,15 +55,15 @@ describe('showCredits', () => {
       soundDesigner: 'Trevor Schachner',
       drillWriter: 'Brighton Barrineau',
     })).toEqual([
-      { label: 'Program Coordinator', value: 'Ryan Wilhite' },
-      { label: 'Winds Arranger', value: 'Brighton Barrineau, Trevor Schachner' },
-      { label: 'Percussion Arranger', value: 'Brady Hartness' },
-      { label: 'Sound Designer', value: 'Trevor Schachner' },
-      { label: 'Drill Writer', value: 'Brighton Barrineau' },
+      { label: 'Program coordinator', value: 'Ryan Wilhite' },
+      { label: 'Winds arranger', value: 'Brighton Barrineau, Trevor Schachner' },
+      { label: 'Percussion arranger', value: 'Brady Hartness' },
+      { label: 'Sound designer', value: 'Trevor Schachner' },
+      { label: 'Drill writer', value: 'Brighton Barrineau' },
     ])
   })
   it('leaves out unset, empty and whitespace-only credits, and trims the rest', () => {
     expect(showCredits({ programCoordinator: null, windArranger: '', percussionArranger: '  \n ', drillWriter: ' Ryan Wilhite ' }))
-      .toEqual([{ label: 'Drill Writer', value: 'Ryan Wilhite' }])
+      .toEqual([{ label: 'Drill writer', value: 'Ryan Wilhite' }])
   })
 })
