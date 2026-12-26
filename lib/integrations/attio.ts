@@ -17,6 +17,10 @@
  * - **Note:** every field of the submission, including the page it was sent
  *   from, on the deal (or on the person when there is no deal).
  *
+ * A perusal score request (#102) is treated like an inquiry, with source
+ * "Score request". What the person then opens goes through
+ * `syncPerusalScoresToAttio` (at the end of this file), onto the person.
+ *
  * A show build sent from /build goes through `syncShowRequestToAttio` (at the
  * end of this file) under the same rules, with a deal typed Build-your-own or
  * Partial custom and a note listing every movement.
@@ -48,7 +52,7 @@ const SERVICE_OPTIONS: Record<string, string> = {
 };
 
 export type AttioSubmission = {
-  kind: 'inquiry' | 'resource_download';
+  kind: 'inquiry' | 'resource_download' | 'score_request';
   email: string;
   firstName: string;
   lastName: string;
@@ -95,7 +99,14 @@ type AttioRecord = {
   values: Record<string, Array<Record<string, unknown>>>;
 };
 
-class AttioError extends Error {}
+class AttioError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+  }
+}
 
 /**
  * The marching season an inquiry is most likely for. Shows are written over
@@ -124,7 +135,7 @@ export async function syncSubmissionToAttio(
 
     let parent: { object: 'deals' | 'people'; record: AttioRecord } = { object: 'people', record: person };
     let dealNote = '';
-    if (submission.kind === 'inquiry') {
+    if (submission.kind !== 'resource_download') {
       const open = await findOpenDeal(call, person.id.record_id);
       if (open) {
         parent = { object: 'deals', record: open };
@@ -162,7 +173,7 @@ function client(apiKey: string, fetchImpl: typeof fetch): Call {
     if (!response.ok) {
       // Attio's error body names the attribute or option it rejected.
       const detail = await response.text().catch(() => '');
-      throw new AttioError(`Attio ${method} ${path.split('?')[0]} → ${response.status}: ${detail.slice(0, 300)}`);
+      throw new AttioError(`Attio ${method} ${path.split('?')[0]} → ${response.status}: ${detail.slice(0, 300)}`, response.status);
     }
     return (await response.json()) as { data: unknown };
   };
@@ -182,11 +193,7 @@ async function findOrCreatePerson(
   s: Pick<AttioSubmission, 'email' | 'firstName' | 'lastName'>,
   companyId: string | null
 ): Promise<AttioRecord> {
-  const { data } = await call('POST', '/objects/people/records/query', {
-    filter: { email_addresses: s.email },
-    limit: 1,
-  });
-  const [existing] = data as AttioRecord[];
+  const existing = await findPerson(call, s.email);
   if (existing) return existing;
 
   const fullName = [s.firstName, s.lastName].filter(Boolean).join(' ');
@@ -195,8 +202,24 @@ async function findOrCreatePerson(
     name: [{ first_name: s.firstName, last_name: s.lastName, full_name: fullName || s.email }],
   };
   if (companyId) values.company = [{ target_object: 'companies', target_record_id: companyId }];
-  const created = await call('POST', '/objects/people/records', { data: { values } });
-  return created.data as AttioRecord;
+  try {
+    const created = await call('POST', '/objects/people/records', { data: { values } });
+    return created.data as AttioRecord;
+  } catch (error) {
+    // Attio allows one person per email. A score request and the first score
+    // it opens sync at the same moment, so the other may have just made them.
+    const raced = await findPerson(call, s.email);
+    if (raced) return raced;
+    throw error;
+  }
+}
+
+async function findPerson(call: Call, email: string): Promise<AttioRecord | undefined> {
+  const { data } = await call('POST', '/objects/people/records/query', {
+    filter: { email_addresses: email },
+    limit: 1,
+  });
+  return (data as AttioRecord[])[0];
 }
 
 async function findOpenDeal(call: Call, personId: string): Promise<AttioRecord | null> {
@@ -228,7 +251,7 @@ async function createDeal(
     name: `${who}: ${season}`,
     stage: 'Lead',
     owner: ownerEmail,
-    source: 'Website form',
+    source: await dealSource(call, s.kind),
     associated_people: [{ target_object: 'people', target_record_id: person.id.record_id }],
   };
   // A season with no option yet (2028 before someone adds it) would reject
@@ -265,7 +288,14 @@ async function hasOption(call: Call, attribute: string, title: string): Promise<
   return (data as Array<{ title: string; is_archived: boolean }>).some((o) => o.title === title && !o.is_archived);
 }
 
+/** "Score request" once Attio has that option; until then it would reject the whole deal. */
+async function dealSource(call: Call, kind: AttioSubmission['kind']): Promise<string> {
+  const source = 'Score request';
+  return kind === 'score_request' && (await hasOption(call, 'source', source)) ? source : 'Website form';
+}
+
 function noteTitle(s: AttioSubmission): string {
+  if (s.kind === 'score_request') return 'Website: perusal score request';
   return s.kind === 'resource_download' ? 'Website: guide download' : 'Website inquiry';
 }
 
@@ -506,4 +536,71 @@ function buildNoteBody(r: AttioShowRequest, companyMatches: number, dealNote: st
   if (dealNote) body.push(dealNote);
   if (r.siteUrl) body.push(`Admin: ${r.siteUrl}/admin/requests/${r.requestId}`);
   return body.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// Perusal scores opened (#102)
+// ---------------------------------------------------------------------------
+
+/** Person attributes set up by hand in Attio: a text field, and a multi-select with this option. */
+const SCORES_OPENED_ATTRIBUTE = 'perusal_scores_opened';
+const TAGS_ATTRIBUTE = 'tags';
+const SCORE_LIMIT_TAG = 'hit score limit';
+
+export type AttioScoreActivity = {
+  /** Titles, already in words. `all` is every score this person ever opened. */
+  opened?: { latest: string; all: string[] };
+  /** They were refused at the daily cap. */
+  hitLimit?: boolean;
+};
+
+/**
+ * Records what a score requester did on their person record: the list of
+ * scores they opened, and the "hit score limit" tag. Those two attributes are
+ * ours, so this is the one place an existing person is written to; their name,
+ * email and company are still never changed. Where an attribute (or the tag
+ * option) is not set up in Attio, a note on the person says the same thing.
+ *
+ * Never throws.
+ */
+export async function syncPerusalScoresToAttio(
+  lead: Pick<AttioSubmission, 'email' | 'firstName' | 'lastName' | 'school'>,
+  activity: AttioScoreActivity,
+  deps: Pick<AttioDeps, 'apiKey' | 'fetch'>
+): Promise<AttioSyncResult> {
+  if (!deps.apiKey) return { status: 'skipped', reason: 'ATTIO_API_KEY is not set' };
+  const call = client(deps.apiKey, deps.fetch ?? fetch);
+  try {
+    const company = lead.school ? await findCompany(call, lead.school) : { id: null };
+    const person = await findOrCreatePerson(call, lead, company.id);
+    const { opened, hitLimit } = activity;
+    if (opened) {
+      const note = { title: 'Perusal score opened', content: opened.latest };
+      await setOrNote(call, person, { [SCORES_OPENED_ATTRIBUTE]: opened.all.join('\n') }, note);
+    }
+    if (hitLimit) {
+      const note = { title: SCORE_LIMIT_TAG, content: 'Reached the daily perusal score limit.' };
+      // PATCH adds to a multi-select; it does not replace the tags already there.
+      await setOrNote(call, person, { [TAGS_ATTRIBUTE]: [SCORE_LIMIT_TAG] }, note);
+    }
+    return { status: 'synced', recordUrl: person.web_url ?? null };
+  } catch (error) {
+    return { status: 'failed', error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+async function setOrNote(
+  call: Call,
+  person: AttioRecord,
+  values: Record<string, unknown>,
+  note: { title: string; content: string }
+): Promise<void> {
+  const id = person.id.record_id;
+  try {
+    await call('PATCH', `/objects/people/records/${id}`, { data: { values } });
+  } catch (error) {
+    // 400 and 404 are how Attio refuses an attribute or option it does not have.
+    if (!(error instanceof AttioError) || ![400, 404].includes(error.status)) throw error;
+    await call('POST', '/notes', { data: { parent_object: 'people', parent_record_id: id, format: 'plaintext', ...note } });
+  }
 }

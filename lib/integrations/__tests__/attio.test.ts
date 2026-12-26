@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { attioServices, seasonFor, syncSubmissionToAttio, type AttioSubmission } from '../attio'
+import { attioServices, seasonFor, syncPerusalScoresToAttio, syncSubmissionToAttio, type AttioSubmission } from '../attio'
 
 type Call = { method: string; path: string; body: any }
 
@@ -9,7 +9,12 @@ function fakeAttio(state: {
   companies?: any[]
   deals?: any[]
   seasons?: string[]
+  sources?: string[]
   fail?: string
+  /** People attributes that do not exist: a PATCH naming one is refused. */
+  missingAttributes?: string[]
+  /** Someone else created the person between our lookup and our create. */
+  personRace?: any
 }) {
   const calls: Call[] = []
   const record = (id: string, extra: Record<string, unknown> = {}) => ({
@@ -24,7 +29,17 @@ function fakeAttio(state: {
     calls.push({ method: String(init.method), path, body })
     const ok = (data: unknown) => new Response(JSON.stringify({ data }), { status: 200 })
     if (state.fail && path.startsWith(state.fail)) return new Response('{"message":"nope"}', { status: 400 })
-    if (path === '/objects/people/records/query') return ok(state.people ?? [])
+    if (path === '/objects/people/records/query') {
+      const createTried = calls.some((c) => c.path === '/objects/people/records')
+      return ok(state.personRace && createTried ? [state.personRace] : (state.people ?? []))
+    }
+    if (path === '/objects/people/records' && state.personRace) return new Response('{"code":"uniqueness_conflict"}', { status: 400 })
+    if (init.method === 'PATCH' && path.startsWith('/objects/people/records/')) {
+      const missing = Object.keys(body.data.values).find((key) => state.missingAttributes?.includes(key))
+      return missing ? new Response(`{"message":"Cannot find attribute ${missing}"}`, { status: 400 }) : ok(record('p1'))
+    }
+    if (path === '/objects/deals/attributes/source/options')
+      return ok((state.sources ?? ['Website form', 'Score request']).map((title) => ({ title, is_archived: false })))
     if (path === '/objects/companies/records/query') return ok(state.companies ?? [])
     if (path === '/objects/deals/records/query') return ok(state.deals ?? [])
     if (path === '/objects/deals/attributes/season/options')
@@ -193,5 +208,73 @@ describe('syncSubmissionToAttio', () => {
     const result = await syncSubmissionToAttio(inquiry, deps(attio.fetchImpl))
     expect(result.status).toBe('failed')
     expect(result.status === 'failed' && result.error).toMatch(/Attio POST \/objects\/deals\/records(\/query)? → 400/)
+  })
+})
+
+describe('perusal score requests (#102)', () => {
+  const request: AttioSubmission = { ...inquiry, kind: 'score_request', services: undefined, showInterest: undefined, message: undefined, role: 'Band director' }
+
+  it('opens a Lead deal with source "Score request" and a note saying what it is', async () => {
+    const attio = fakeAttio({})
+    await syncSubmissionToAttio(request, deps(attio.fetchImpl))
+    expect(find(attio.calls, 'POST', '/objects/deals/records')!.body.data.values).toMatchObject({ stage: 'Lead', source: 'Score request' })
+    expect(find(attio.calls, 'POST', '/notes')!.body.data).toMatchObject({ parent_object: 'deals', title: 'Website: perusal score request' })
+  })
+
+  it('falls back to "Website form" while Attio has no "Score request" source, so the lead is not lost', async () => {
+    const attio = fakeAttio({ sources: ['Website form'] })
+    expect((await syncSubmissionToAttio(request, deps(attio.fetchImpl))).status).toBe('synced')
+    expect(find(attio.calls, 'POST', '/objects/deals/records')!.body.data.values.source).toBe('Website form')
+  })
+
+  it('adds to the open deal a person already has', async () => {
+    const attio = fakeAttio({
+      people: [{ id: { record_id: 'p1' }, values: {} }],
+      deals: [{ id: { record_id: 'd1' }, values: { stage: [{ status: { title: 'Contacted' } }] } }],
+    })
+    await syncSubmissionToAttio(request, deps(attio.fetchImpl))
+    expect(find(attio.calls, 'POST', '/objects/deals/records')).toBeUndefined()
+    expect(find(attio.calls, 'POST', '/notes')!.body.data.parent_record_id).toBe('d1')
+  })
+})
+
+describe('syncPerusalScoresToAttio', () => {
+  const lead = { email: 'dana@rockcanyon.org', firstName: 'Dana', lastName: 'Director', school: 'Rock Canyon HS' }
+  const person = { id: { record_id: 'p1' }, web_url: 'https://app.attio.com/p1', values: {} }
+
+  it('writes the whole list of opened scores on the person', async () => {
+    const attio = fakeAttio({ people: [person] })
+    const result = await syncPerusalScoresToAttio(lead, { opened: { latest: 'Part 2 (Starlight)', all: ['Part 1 (Starlight)', 'Part 2 (Starlight)'] } }, deps(attio.fetchImpl))
+    expect(result.status).toBe('synced')
+    expect(find(attio.calls, 'PATCH', '/objects/people/records/p1')!.body.data.values).toEqual({
+      perusal_scores_opened: 'Part 1 (Starlight)\nPart 2 (Starlight)',
+    })
+    expect(find(attio.calls, 'POST', '/notes')).toBeUndefined()
+  })
+
+  it('tags the person "hit score limit"', async () => {
+    const attio = fakeAttio({ people: [person] })
+    await syncPerusalScoresToAttio(lead, { hitLimit: true }, deps(attio.fetchImpl))
+    expect(find(attio.calls, 'PATCH', '/objects/people/records/p1')!.body.data.values).toEqual({ tags: ['hit score limit'] })
+  })
+
+  it('leaves a note instead when the attribute is not set up in Attio', async () => {
+    const attio = fakeAttio({ people: [person], missingAttributes: ['tags', 'perusal_scores_opened'] })
+    expect((await syncPerusalScoresToAttio(lead, { hitLimit: true }, deps(attio.fetchImpl))).status).toBe('synced')
+    expect(find(attio.calls, 'POST', '/notes')!.body.data).toMatchObject({ parent_object: 'people', parent_record_id: 'p1', title: 'hit score limit' })
+    await syncPerusalScoresToAttio(lead, { opened: { latest: 'Part 2 (Starlight)', all: ['Part 1 (Starlight)', 'Part 2 (Starlight)'] } }, deps(attio.fetchImpl))
+    expect(attio.calls.at(-1)!.body.data).toMatchObject({ title: 'Perusal score opened', content: 'Part 2 (Starlight)' })
+  })
+
+  it('uses the person another sync created a moment earlier rather than failing or duplicating them', async () => {
+    const attio = fakeAttio({ personRace: person })
+    const result = await syncPerusalScoresToAttio(lead, { opened: { latest: 'Part 1 (Starlight)', all: ['Part 1 (Starlight)'] } }, deps(attio.fetchImpl))
+    expect(result).toEqual({ status: 'synced', recordUrl: 'https://app.attio.com/p1' })
+  })
+
+  it('never throws: an outage comes back as failed, and no key as skipped', async () => {
+    const attio = fakeAttio({ people: [person], fail: '/objects/people/records/query' })
+    expect((await syncPerusalScoresToAttio(lead, { hitLimit: true }, deps(attio.fetchImpl))).status).toBe('failed')
+    expect((await syncPerusalScoresToAttio(lead, { hitLimit: true }, { ...deps(attio.fetchImpl), apiKey: undefined })).status).toBe('skipped')
   })
 })
