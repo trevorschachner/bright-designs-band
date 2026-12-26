@@ -16,6 +16,7 @@ import Image from 'next/image'
 import { CheckAvailabilityModal } from '@/components/forms/check-availability-modal'
 import { getShowBySlug, getShowArrangements, getPublicShowFiles, getAllShowSlugs, getSlugRedirect, getRelatedShows, type ShowDifficulty } from '@/lib/services/shows'
 import { getPublicPiecesByArrangementIds } from '@/lib/services/pieces'
+import { getPerusalScoreKinds } from '@/lib/services/arrangements'
 import { showArt } from '@/lib/media/show-art'
 import { ShowParts, type ShowPart } from './show-parts'
 import { UseWholeShowButton } from '@/components/features/build/UseWholeShowButton'
@@ -171,10 +172,11 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
 
   // Everything below keys off the show id: the arrangements (then their
   // source pieces) and the show's own files load in parallel.
-  const [[arrangements, piecesByArrangement], showFiles] = await Promise.all([
-    getShowArrangements(showId).then(async (rows) =>
-      [rows, await getPublicPiecesByArrangementIds(rows.map((a) => a.id))] as const
-    ),
+  const [[arrangements, piecesByArrangement, scoreKinds], showFiles] = await Promise.all([
+    getShowArrangements(showId).then(async (rows) => {
+      const ids = rows.map((a) => a.id)
+      return [rows, ...(await Promise.all([getPublicPiecesByArrangementIds(ids), getPerusalScoreKinds(ids)]))] as const
+    }),
     getPublicShowFiles(showId),
   ])
   const showImageFile = showFiles.find((f) => f.fileType === 'image' && f.isPublic) ?? null
@@ -219,6 +221,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
       description: a.description || null,
       pieces: piecesByArrangement[a.id] ?? [],
       track,
+      perusalScore: scoreKinds[a.id],
       build: {
         id: a.id,
         slug: a.slug,

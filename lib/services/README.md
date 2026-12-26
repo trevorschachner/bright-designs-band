@@ -7,7 +7,7 @@ Writes live in the API routes and in the Server Actions in `lib/actions/`
 | File | What it reads |
 | --- | --- |
 | `shows.ts` | Featured shows, collections, the `/api/shows` page, show detail, a show's arrangements and files, slugs, old-slug redirects (`getSlugRedirect`, tagged `shows`), the show index for `/llms.txt` |
-| `arrangements.ts` | The `/api/arrangements` page, `/api/arrangements/[id]`, the `/arrangements/[slug]` page and OG image (`getArrangementBySlug`: one relational query; `getArrangementSlugById` for the numeric-id 308) |
+| `arrangements.ts` | The `/api/arrangements` page, `/api/arrangements/[id]`, the `/arrangements/[slug]` page and OG image (`getArrangementBySlug`: one relational query; `getArrangementSlugById` for the numeric-id 308), which parts have a perusal score (`getPerusalScoreKinds`: no file details) |
 | `catalog.ts` | `queryShows` / `queryArrangements`: parse + bound the catalog query, then one paged read (below) |
 | `pieces.ts` | Public source-piece credits; admin piece lists |
 | `resources.ts` | Active resources; one resource by id or slug (`/api/resources/[id]`); admin list including drafts |
@@ -20,6 +20,7 @@ Writes live in the API routes and in the Server Actions in `lib/actions/`
 | `invalidate.ts` | One invalidation helper per entity |
 | `build-catalog.ts` | The show builder's catalog reads (`/api/build/catalog`, and the re-read on submit) and site search (`searchSite`: `/api/search`, `/search`, the header palette). Uncached |
 | `show-requests.ts` | Show builds: the director's view by token (`getRequestByToken`, no internal notes), the team's (`getRequestForAdmin`), and the `/admin/requests` list. Uncached |
+| `perusal-scores.ts` | A part by slug for `/scores/<slug>`, its perusal score's private path, and the original's bytes (to be stamped). Uncached. Who opened what is in `lib/scores/daily-cap.ts` |
 | `search.ts`, `search-refresh.ts` | Catalog search (`searchCatalog`) and the rebuild of its views |
 
 ## Caching primitive: `unstable_cache`
