@@ -9,7 +9,7 @@ import { trackServerEvent } from '@/lib/observability/events'
 import { reportError } from '@/lib/observability/report-error'
 import type { ScorePart } from '@/lib/services/perusal-scores'
 import { SCORE_ROLE_LABELS } from '@/lib/validation/score-request'
-import { forgetCapHit, scoresOpened, scoresOpenedOn, type OpenedScore } from './daily-cap'
+import { recordEmailFailure, scoresOpened, scoresOpenedOn, type OpenedScore } from './daily-cap'
 import type { ScoreViewer } from './pass'
 
 /**
@@ -73,18 +73,21 @@ export async function followUpView({ viewer, part, isNew, distinctId, referrer }
   ])
 }
 
-/** The first refusal of the day: one email to the team, and the "hit score limit" tag. */
-export async function followUpCapHit(viewer: ScoreViewer, now: Date): Promise<void> {
+/**
+ * A refusal the team should hear about: the email, tried again on a later
+ * refusal if it fails (`emailAttempt`, bounded in ./daily-cap.ts), and on the
+ * first attempt only, the "hit score limit" tag.
+ */
+export async function followUpCapHit(viewer: ScoreViewer, emailAttempt: number, now: Date): Promise<void> {
   await Promise.all([
     attempt('scores.limitEmail', async () => {
       const opened = (await scoresOpenedOn(viewer, now)).map(label)
       const result = await sendLimitEmail(viewer, opened)
       if (result.success) return
-      // The next refusal today tries again.
-      await forgetCapHit(viewer.email, now)
+      await recordEmailFailure(viewer.email, now)
       throw new Error(`Limit email failed: ${result.error ?? 'unknown error'}`)
     }),
-    attempt('scores.attioLimit', () => syncToAttio(viewer, { hitLimit: true })),
+    emailAttempt === 1 && attempt('scores.attioLimit', () => syncToAttio(viewer, { hitLimit: true })),
   ])
 }
 

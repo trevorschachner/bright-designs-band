@@ -17,13 +17,21 @@ import { PRIVATE_HEADERS } from '@/lib/utils/api-helpers'
  *                                           /scores/<slug>
  *   200 { access: 'cap_reached', limit }    show the cap message
  *   404 { access: 'no_score' }
+ *   429 { error }                           far too many requests with this pass
  *   500 { error }
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ arrangementSlug: string }> }) {
   const { arrangementSlug: slug } = await params
   const answer = (body: object, status = 200) => NextResponse.json(body, { status, headers: PRIVATE_HEADERS })
   try {
-    const { access } = await scoreAccess(request, slug, 'check', new Date())
+    const result = await scoreAccess(request, slug, 'check', new Date())
+    const { access } = result
+    if (result.access === 'rate_limited') {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429, headers: { ...PRIVATE_HEADERS, 'Retry-After': String(result.retryAfterSeconds) } }
+      )
+    }
     if (access === 'granted') return answer({ access, url: `/scores/${slug}` })
     if (access === 'cap_reached') return answer({ access, limit: DAILY_SCORE_CAP })
     return answer({ access }, access === 'no_score' ? 404 : 200)

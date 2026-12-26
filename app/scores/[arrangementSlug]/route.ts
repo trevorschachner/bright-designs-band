@@ -18,6 +18,7 @@ const HEADERS = { ...PRIVATE_HEADERS, 'X-Robots-Tag': 'noindex' }
  *   303  /arrangements/<slug>?score=request   no valid pass: open the form
  *   303  /arrangements/<slug>?score=limit     15 scores already opened today
  *   404  unknown part, or it has no perusal score
+ *   429  far too many requests with this pass, with Retry-After
  *   500  the score could not be read or stamped; the original is never sent
  *
  * Link to it with a plain <a>, never next/link: a prefetch would count as an open.
@@ -32,13 +33,21 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (result.access === 'no_score') return new NextResponse('Not found', { status: 404, headers: HEADERS })
     if (result.access === 'no_pass') return backToPage('request')
     if (result.access === 'cap_reached') return backToPage('limit')
+    if (result.access === 'rate_limited') {
+      return new NextResponse('Too many requests. Please try again later.', {
+        status: 429,
+        headers: { ...HEADERS, 'Retry-After': String(result.retryAfterSeconds) },
+      })
+    }
 
     const { viewer, part, path, isNew } = result
     let stamped: Uint8Array
     try {
       stamped = await stampPerusalScore(await readPerusalScore(path), viewer, now)
     } catch (error) {
-      // They never saw it, so it does not count.
+      // They never saw it, so it does not count. A function killed mid-request
+      // (a timeout) never gets here: that view stays counted, and trying the
+      // same score again is free.
       if (isNew) await releaseScoreView(viewer, part.id, now)
       throw error
     }
