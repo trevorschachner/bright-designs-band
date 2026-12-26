@@ -1,4 +1,5 @@
 import { shows, arrangements } from '@/lib/database/schema';
+import { ARRANGEMENT_LENGTHS, type ArrangementLength } from '@/lib/validation/enums';
 import { deriveFilterFields } from './filter-fields';
 import { FilterField } from './types';
 
@@ -90,6 +91,11 @@ export const SHOWS_FILTER_FIELDS: FilterField[] = SHOWS_ADMIN_FILTER_FIELDS.filt
   (f) => !ADMIN_ONLY_SHOW_FIELDS.has(f.key)
 );
 
+const LENGTH_LABELS: Record<ArrangementLength, string> = { 'under-90s': '<1:30', '90s-to-3m': '1:30–3', 'over-3m': '3+' };
+
+/** Every year a part may carry (the bounds in lib/validation/arrangements.ts). */
+const ARRANGEMENT_YEARS = Array.from({ length: 201 }, (_, i) => String(1900 + i));
+
 export const ARRANGEMENTS_FILTER_FIELDS: FilterField[] = deriveFilterFields(arrangements, {
   columns: [
     {
@@ -109,10 +115,39 @@ export const ARRANGEMENTS_FILTER_FIELDS: FilterField[] = deriveFilterFields(arra
       description: 'The grade band the part is written at (1-2, 3-4, 5+)',
     },
     {
+      key: 'ensembleSize',
+      label: 'Band size',
+      description: 'The size of band the part is written for, in marching members',
+      param: 'size',
+      optionLabels: { small: 'Small (under 40)', medium: 'Medium (40–80)', large: 'Large (80+)' },
+    },
+    {
       key: 'durationSeconds',
       label: 'Length',
       description: 'The length of the part in seconds (sorting only)',
       min: 0,
+    },
+    {
+      key: 'year',
+      description: 'The year the part was written (sorting only)',
+      sortOnly: true,
+    },
+  ],
+  virtual: [
+    {
+      key: 'length',
+      label: 'Length',
+      enumValues: [...ARRANGEMENT_LENGTHS],
+      optionLabels: LENGTH_LABELS,
+    },
+    { key: 'audio', label: 'Audio', enumValues: ['yes'], optionLabels: { yes: 'Has audio' } },
+    // Keyed apart from the `year` column, which is the Newest sort.
+    { key: 'partYear', label: 'Year', param: 'year', enumValues: ARRANGEMENT_YEARS },
+    {
+      key: 'from',
+      label: 'Show',
+      enumValues: ['show', 'standalone'],
+      optionLabels: { show: 'From a show', standalone: 'Standalone' },
     },
   ],
   relations: [

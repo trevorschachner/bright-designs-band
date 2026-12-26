@@ -30,6 +30,10 @@ export interface ColumnFieldSpec<T extends PgTable> {
   max?: number;
   /** Flat URL param name for an enum field (catalog-params.ts). Defaults to the key. */
   param?: string;
+  /** What each enum value reads as, where lib/filters/labels.ts's wording is not the one wanted. */
+  optionLabels?: Record<string, string>;
+  /** Sortable, but offers no filter: a condition on it is dropped. */
+  sortOnly?: boolean;
 }
 
 export interface RelationFieldSpec {
@@ -44,8 +48,23 @@ export interface RelationFieldSpec {
   placeholder?: string;
 }
 
+/**
+ * A filter no one column answers by equality (a duration bucket, "has audio").
+ * It takes a flat param like an enum column; the read that offers it must pass
+ * `buildTableQuery` a `virtual` handler for the key.
+ */
+export interface VirtualFieldSpec {
+  key: string;
+  label: string;
+  description?: string;
+  param?: string;
+  enumValues: string[];
+  optionLabels?: Record<string, string>;
+}
+
 export interface FilterFieldsSpec<T extends PgTable> {
   columns: ColumnFieldSpec<T>[];
+  virtual?: VirtualFieldSpec[];
   relations?: RelationFieldSpec[];
 }
 
@@ -83,6 +102,16 @@ function fieldTypeOf(columnType: string): FieldType {
   }
 }
 
+/** The range of each integer column type; other number columns take any finite number. */
+const INTEGER_LIMITS: Record<string, number> = { PgSmallInt: 32767, PgInteger: 2147483647, PgSerial: 2147483647 };
+
+function numericOf(columnType: string): NonNullable<FilterField['numeric']> {
+  const limit = INTEGER_LIMITS[columnType];
+  return limit
+    ? { integer: true, min: -limit - 1, max: limit }
+    : { integer: false, min: -Number.MAX_VALUE, max: Number.MAX_VALUE };
+}
+
 const OPERATORS_BY_TYPE: Record<FieldType, FilterOperator[]> = {
   text: ['equals', 'contains', 'startsWith', 'endsWith', 'in', 'notIn', 'isNull', 'isNotNull'],
   number: ['equals', 'gt', 'gte', 'lt', 'lte', 'between', 'in', 'notIn', 'isNull', 'isNotNull'],
@@ -107,7 +136,7 @@ export function deriveFilterFields<T extends PgTable>(
 ): FilterField[] {
   const columns = getTableColumns(table);
 
-  const columnFields = spec.columns.map(({ key, label, description, placeholder, min, max, param }) => {
+  const columnFields = spec.columns.map(({ key, label, description, placeholder, min, max, param, optionLabels, sortOnly }) => {
     const column = columns[key as keyof typeof columns] as
       | { columnType: string; enumValues?: readonly string[] }
       | undefined;
@@ -125,17 +154,19 @@ export function deriveFilterFields<T extends PgTable>(
       key,
       label: resolvedLabel,
       type,
-      operators: OPERATORS_BY_TYPE[type],
+      operators: sortOnly ? [] : OPERATORS_BY_TYPE[type],
       placeholder: placeholder ?? `Filter by ${resolvedLabel.toLowerCase()}...`,
     };
 
     if (type === 'enum' && column.enumValues) {
       field.enumValues = [...column.enumValues];
     }
+    if (type === 'number') field.numeric = numericOf(column.columnType);
     if (description !== undefined) field.description = description;
     if (min !== undefined) field.min = min;
     if (max !== undefined) field.max = max;
     if (param !== undefined) field.param = param;
+    if (optionLabels !== undefined) field.optionLabels = optionLabels;
 
     return field;
   });
@@ -153,5 +184,9 @@ export function deriveFilterFields<T extends PgTable>(
     return field;
   });
 
-  return [...columnFields, ...relationFields];
+  const virtualFields = (spec.virtual ?? []).map(
+    (field): FilterField => ({ ...field, type: 'enum', operators: ['equals', 'in'], virtual: true }),
+  );
+
+  return [...columnFields, ...virtualFields, ...relationFields];
 }

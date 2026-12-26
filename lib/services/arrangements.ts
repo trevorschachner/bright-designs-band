@@ -7,10 +7,11 @@
 import { db } from '@/lib/database';
 import { mediaProxyUrl } from '@/lib/media/public-url';
 import { arrangementPieces, arrangements, arrangementsToTags, files, showArrangements, shows } from '@/lib/database/schema';
-import { and, asc, desc, eq, exists, inArray, sql, count, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, gt, gte, inArray, isNotNull, lt, not, or, sql, count, type SQL } from 'drizzle-orm';
 import { buildTableQuery } from '@/lib/filters/table-query';
 import type { FilterState } from '@/lib/filters/types';
 import { TAGS } from '@/lib/cache-tags';
+import type { ArrangementLength } from '@/lib/validation/enums';
 import { cachedRead, REVALIDATE_SECONDS, SEARCH_REVALIDATE_SECONDS } from './cache';
 import type { PublicFile } from './shows';
 
@@ -65,6 +66,42 @@ export const ARRANGEMENTS_DEFAULT_ORDER: SQL[] = [
   asc(arrangements.id),
 ];
 
+/** A file a catalog row can play; also what `audio=yes` asks for. */
+const PUBLIC_AUDIO = and(eq(files.isPublic, true), eq(files.fileType, 'audio'))!;
+
+/** `length=` buckets in seconds: under 1:30, 1:30 up to 3:00, and 3:00 or more. */
+const LENGTH_BUCKETS: Record<ArrangementLength, SQL> = {
+  // A stored 0 reads as no length (lib/display.ts), so it is in no bucket.
+  'under-90s': and(gt(arrangements.durationSeconds, 0), lt(arrangements.durationSeconds, 90))!,
+  '90s-to-3m': and(gte(arrangements.durationSeconds, 90), lt(arrangements.durationSeconds, 180))!,
+  'over-3m': gte(arrangements.durationSeconds, 180),
+};
+
+/** The catalog filters no one column answers (ARRANGEMENTS_FILTER_FIELDS `virtual`). */
+const VIRTUAL_FILTERS: Record<string, (values: string[]) => SQL | undefined> = {
+  length: (values) => or(...values.map((v) => LENGTH_BUCKETS[v as ArrangementLength])),
+  // The same files a catalog row can play: public audio.
+  audio: () =>
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(files)
+        .where(and(eq(files.arrangementId, arrangements.id), PUBLIC_AUDIO))
+    ),
+  partYear: (values) => inArray(arrangements.year, values.map(Number)),
+  from: (values) => {
+    // Both ticked is every part.
+    if (values.includes('show') && values.includes('standalone')) return undefined;
+    const inShow = exists(
+      db
+        .select({ one: sql`1` })
+        .from(showArrangements)
+        .where(eq(showArrangements.arrangementId, arrangements.id))
+    );
+    return values.includes('show') ? inShow : not(inShow);
+  },
+};
+
 /**
  * One page of the arrangements catalog. Throws UnknownFilterFieldError for a
  * filter naming a field arrangements does not have (the route answers 400).
@@ -94,6 +131,7 @@ async function fetchArrangementsPage(
             )
         ),
     },
+    virtual: VIRTUAL_FILTERS,
     defaultOrderBy: ARRANGEMENTS_DEFAULT_ORDER,
   });
 
@@ -118,7 +156,7 @@ async function fetchArrangementsPage(
         // One audio file per row, not every public file the arrangement has.
         files: {
           columns: { id: true, fileType: true, url: true },
-          where: and(eq(files.isPublic, true), eq(files.fileType, 'audio')),
+          where: PUBLIC_AUDIO,
           orderBy: [files.displayOrder, files.createdAt],
           limit: 1,
         },
@@ -146,6 +184,21 @@ export const getArrangementsPage = cachedRead('arrangements-page-v6', fetchArran
   tags: () => [TAGS.arrangements, TAGS.shows, TAGS.tags],
   atBuildWithoutDb: { data: [] as ArrangementListItem[], total: 0 },
   revalidate: (filterState) => (filterState.search ? SEARCH_REVALIDATE_SECONDS : REVALIDATE_SECONDS),
+});
+
+/** The years any part has, newest first: the Year chips on /arrangements. */
+async function fetchArrangementYears(): Promise<number[]> {
+  const rows = await db
+    .selectDistinct({ year: arrangements.year })
+    .from(arrangements)
+    .where(isNotNull(arrangements.year))
+    .orderBy(desc(arrangements.year));
+  return rows.map((r) => r.year!);
+}
+
+export const getArrangementYears = cachedRead('arrangement-years-v1', fetchArrangementYears, {
+  tags: () => [TAGS.arrangements],
+  atBuildWithoutDb: [] as number[],
 });
 
 // ---------------------------------------------------------------------------

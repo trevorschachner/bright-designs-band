@@ -60,10 +60,11 @@ export const SHOW_SORT_OPTIONS: SortOption[] = [
  */
 export const ARRANGEMENT_SORT_OPTIONS: SortOption[] = [
   { value: 'default', label: 'Featured', sort: null },
-  { value: 'title', label: 'Title A–Z', sort: { field: 'title', direction: 'asc' } },
-  { value: '-title', label: 'Title Z–A', sort: { field: 'title', direction: 'desc' } },
+  { value: '-year', label: 'Newest', sort: { field: 'year', direction: 'desc' } },
   { value: 'durationSeconds', label: 'Shortest', sort: { field: 'durationSeconds', direction: 'asc' } },
   { value: '-durationSeconds', label: 'Longest', sort: { field: 'durationSeconds', direction: 'desc' } },
+  { value: 'title', label: 'Title A–Z', sort: { field: 'title', direction: 'asc' } },
+  { value: '-title', label: 'Title Z–A', sort: { field: 'title', direction: 'desc' } },
 ]
 
 /** The URL form of a sort list's first entry, or `default`. */
