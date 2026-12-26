@@ -82,6 +82,11 @@ const serverSchema = z.object({
 
   TURNSTILE_SECRET_KEY: optionalString,
 
+  // Signs the 30-day score pass cookie (lib/scores/pass.ts). At least 32
+  // characters. Production issues and accepts no passes without it; the length
+  // is checked there so that a short value cannot fail every other getEnv().
+  SCORE_PASS_SECRET: optionalString,
+
   // Contact-form → Attio sync (lib/integrations/attio.ts). Without a key the
   // sync is skipped and the form works as before. New deals need an owner:
   // a workspace member's email.
@@ -142,6 +147,9 @@ export const getEnv = (): ServerEnv => {
 
 export const getTurnstileSecret = (): string | null =>
   getEnv().TURNSTILE_SECRET_KEY ?? null
+
+export const getScorePassSecret = (): string | null =>
+  getEnv().SCORE_PASS_SECRET ?? null
 
 /**
  * The private Storage bucket (isPublic = false files). Created in the Supabase
