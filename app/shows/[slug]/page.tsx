@@ -23,7 +23,7 @@ import { ARRANGEMENT_SCENES, type ArrangementScene } from '@/lib/validation/enum
 import { WhatIsIncluded } from '@/components/features/what-is-included'
 import { ResaleCallout } from '@/components/features/resale-callout'
 import { showContactHref } from '@/lib/contact-link'
-import { durationLabel, ensembleLabel, gradeLabel } from '@/lib/display'
+import { durationLabel, ensembleLabel, gradeLabel, showCredits } from '@/lib/display'
 import type { Metadata } from 'next'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import { showTitle } from '@/lib/seo/titles'
@@ -147,6 +147,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
   }
 
   const showId = showRow.id as number
+  const creditRows = showCredits(showRow)
 
   const show = {
     id: showRow.id,
@@ -376,6 +377,17 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
                 </li>
               )}
             </ul>
+
+            {creditRows.length > 0 && (
+              <dl className="space-y-1 mb-4 text-sm">
+                {creditRows.map(({ label, value }) => (
+                  <div key={label} className="flex flex-wrap gap-x-1">
+                    <dt className="text-muted-foreground">{label}:</dt>
+                    <dd className="text-foreground">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
             {showsToTags && showsToTags.length > 0 && (
               <div className="flex flex-wrap gap-2">

@@ -62,3 +62,21 @@ export function leadSentences(text: string | null | undefined, minChars = 80): s
   }
   return lead
 }
+
+const SHOW_CREDITS = [
+  ['programCoordinator', 'Program coordinator'],
+  ['windArranger', 'Winds arranger'],
+  ['percussionArranger', 'Percussion arranger'],
+  ['soundDesigner', 'Sound designer'],
+  ['drillWriter', 'Drill writer'],
+] as const
+
+type ShowCreditFields = Partial<Record<(typeof SHOW_CREDITS)[number][0], string | null>>
+
+/** A show's filled credits, in sentence case (DESIGN.md); blank ones are left out. */
+export function showCredits(show: ShowCreditFields): { label: string; value: string }[] {
+  return SHOW_CREDITS.flatMap(([key, label]) => {
+    const value = show[key]?.trim()
+    return value ? [{ label, value }] : []
+  })
+}
