@@ -6,9 +6,11 @@ import { Pause, Play } from 'lucide-react'
 import { useAudioActions, useAudioState } from '@/components/features/audio/AudioProvider'
 import { toPlayable, type AudioTrack } from '@/components/features/audio-player'
 import { AddToShowButton } from '@/components/features/build/AddToShowButton'
+import { PerusalScoreButton } from '@/components/features/scores/PerusalScoreButton'
 import { SourcePieces } from '@/components/features/source-pieces'
 import type { BuildArrangement } from '@/lib/build/types'
 import type { PublicPiece } from '@/lib/pieces/credits'
+import type { PerusalScoreKind } from '@/lib/services/arrangements'
 import { arrangementContactHref, contactHref } from '@/lib/contact-link'
 import { cn } from '@/lib/utils'
 
@@ -27,6 +29,8 @@ export type ShowPart = {
   track: AudioTrack | null
   /** The part as the show builder takes it; with it the row offers "Add to show". */
   build?: BuildArrangement
+  /** With it the row offers the part's perusal score. */
+  perusalScore?: PerusalScoreKind
 }
 
 const linkClass =
@@ -108,6 +112,14 @@ export function ShowParts({
               {!compact && (
                 <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
                   {part.build && <AddToShowButton arrangement={part.build} source="show-page" />}
+                  <PerusalScoreButton
+                    slug={part.slug}
+                    title={part.title}
+                    showTitle={showTitle}
+                    kind={part.perusalScore}
+                    size="sm"
+                    className="h-11"
+                  />
                   <Link href={arrangementContactHref(part.title)} className={linkClass}>
                     Ask about this arrangement
                   </Link>

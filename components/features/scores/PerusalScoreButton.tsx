@@ -74,13 +74,17 @@ function ScoreButton({
   // Read from the address bar, not useSearchParams: the page stays cacheable.
   useEffect(() => {
     if (!readsQuery) return
-    const url = new URL(window.location.href)
-    const reason = url.searchParams.get('score')
-    if (reason !== 'request' && reason !== 'limit') return
-    if (reason === 'request') setPassHint(false)
-    setView(reason === 'request' ? 'form' : 'cap')
-    url.searchParams.delete('score')
-    window.history.replaceState(window.history.state, '', url)
+    // After the first paint, so the server's markup hydrates as it was sent.
+    const timer = setTimeout(() => {
+      const url = new URL(window.location.href)
+      const reason = url.searchParams.get('score')
+      if (reason !== 'request' && reason !== 'limit') return
+      if (reason === 'request') setPassHint(false)
+      setView(reason === 'request' ? 'form' : 'cap')
+      url.searchParams.delete('score')
+      window.history.replaceState(window.history.state, '', url)
+    })
+    return () => clearTimeout(timer)
   }, [readsQuery])
 
   /** Shows the score in `tab`, or in a new one; offers the link when neither opens. */
