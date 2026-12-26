@@ -77,3 +77,17 @@ describe('filtered arrangement URLs', () => {
     }
   )
 })
+
+describe('filtered show URLs', () => {
+  it.each(['year=2025', 'includes=winds', 'parts=4', 'theme=space'])(
+    '?%s is noindex with the base canonical',
+    async (qs) => {
+      const { generateMetadata } = await import('../../../app/shows/page')
+      const metadata = await generateMetadata({
+        searchParams: Promise.resolve({ ...Object.fromEntries(new URLSearchParams(qs)), page: '2' }),
+      })
+      expect(metadata.robots).toEqual({ index: false, follow: true })
+      expect(metadata.alternates?.canonical).toBe('https://brightdesigns.band/shows')
+    }
+  )
+})

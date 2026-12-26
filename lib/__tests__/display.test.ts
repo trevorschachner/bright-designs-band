@@ -13,7 +13,8 @@ describe('display', () => {
   })
 
   it('labels grade bands, ensemble sizes and difficulty', () => {
-    expect(gradeLabel('1_2')).toBe('Grade 1-2')
+    expect(gradeLabel('1_2')).toBe('Grade 2 and under')
+    expect(gradeLabel('3_4')).toBe('Grade 3–4')
     expect(gradeLabel('5_plus')).toBe('Grade 5+')
     expect(gradeLabel(null)).toBeNull()
     expect(ensembleLabel('large')).toBe('Large Ensemble')

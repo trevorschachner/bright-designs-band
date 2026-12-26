@@ -60,6 +60,9 @@ export interface VirtualFieldSpec {
   param?: string;
   enumValues: string[];
   optionLabels?: Record<string, string>;
+  /** See FilterField.openValues; `enumValues` is then empty. */
+  openValues?: boolean;
+  maxValues?: number;
 }
 
 export interface FilterFieldsSpec<T extends PgTable> {

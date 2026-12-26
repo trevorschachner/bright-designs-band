@@ -17,6 +17,8 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { FilterSidebar } from '@/components/features/filters/filter-sidebar'
+import { ActiveFilterChips } from '@/components/features/catalog/ActiveFilterChips'
+import { showsFilterFields } from '@/lib/filters/filter-definitions'
 
 const fields: FilterField[] = [
   { key: 'title', label: 'Title', type: 'text', operators: ['contains', 'equals'] },
@@ -168,5 +170,69 @@ describe('FilterSidebar', () => {
     const boxes = screen.getAllByRole('checkbox', { name: 'Beginner' })
     expect(boxes).toHaveLength(2)
     expect(boxes[0].id).not.toBe(boxes[1].id)
+  })
+})
+
+describe('show filters whose values come from the data', () => {
+  const themed = showsFilterFields({ space: 'Space' })
+  const values = { showYear: ['2025', '2024'], includes: ['winds', 'sound-design'], parts: ['4'], theme: ['space'] }
+
+  it('offers year, includes, number of parts and theme, only with the values given', () => {
+    render(<FilterSidebar filterFields={themed} values={values} />)
+    for (const group of ['Year', 'Includes', 'Number of parts', 'Theme']) {
+      expect(screen.getByRole('group', { name: group })).toBeInTheDocument()
+    }
+    for (const name of ['2025', '2024', 'Winds', 'Sound design', '4 parts', 'Space']) {
+      expect(screen.getByRole('checkbox', { name })).toBeInTheDocument()
+    }
+    expect(screen.queryByRole('checkbox', { name: '2023' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: 'Drill' })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['2025', '/shows?year=2025'],
+    ['Sound design', '/shows?includes=sound-design'],
+    ['4 parts', '/shows?parts=4'],
+    ['Space', '/shows?theme=space'],
+  ])('ticking %s writes %s', (name, href) => {
+    render(<FilterSidebar filterFields={themed} values={values} />)
+    fireEvent.click(screen.getByRole('checkbox', { name }))
+    expect(push).toHaveBeenCalledWith(href, { scroll: false })
+  })
+
+  it('keeps a box for a chosen value no show has, so it can be unticked', () => {
+    search.value = 'year=1999'
+    render(<FilterSidebar filterFields={themed} values={values} />)
+    expect(screen.getByRole('checkbox', { name: '1999' })).toBeChecked()
+  })
+
+  it('hides a group with nothing to offer', () => {
+    render(<FilterSidebar filterFields={themed} />)
+    for (const group of ['Year', 'Includes', 'Number of parts', 'Theme']) {
+      expect(screen.queryByRole('group', { name: group })).not.toBeInTheDocument()
+    }
+  })
+
+  it('labels the active chips and removes one', () => {
+    search.value = 'year=2025&includes=sound-design&parts=4&theme=space'
+    render(<ActiveFilterChips filterFields={themed} />)
+    for (const name of [/^2025/, /^Sound design/, /^4 parts/, /^Space/]) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument()
+    }
+    fireEvent.click(screen.getByRole('button', { name: /^Space/ }))
+    expect(push).toHaveBeenCalledWith('/shows?year=2025&includes=sound-design&parts=4', { scroll: false })
+  })
+
+  it('shows no chip or box for a theme that does not exist', () => {
+    search.value = 'theme=bogus&parts=4'
+    render(
+      <>
+        <FilterSidebar filterFields={themed} values={values} />
+        <ActiveFilterChips filterFields={themed} />
+      </>
+    )
+    expect(screen.queryByRole('checkbox', { name: 'bogus' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /bogus/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^4 parts/ })).toBeInTheDocument()
   })
 })

@@ -221,3 +221,22 @@ describe('Email Templates', () => {
     });
   });
 });
+
+describe('ability level in the team email', () => {
+  it.each([
+    ['1-2', 'Grade 2 and under'],
+    ['3-4', 'Grade 3–4'],
+    ['5-6+', 'Grade 5+'],
+  ])('%s reads as the contact form labels it', (abilityLevel, label) => {
+    const result = generateContactEmailTemplate({
+      firstName: 'Jane',
+      lastName: 'Smith',
+      email: 'jane@example.com',
+      services: ['drill-design'],
+      message: 'Test',
+      abilityLevel,
+    });
+    expect(result.text).toContain(`Ability Level: ${label}`);
+    expect(result.html).toContain(label);
+  });
+});

@@ -1,3 +1,4 @@
+import { gradeLabel } from '../display'
 import type { FilterCondition, SortCondition } from './types'
 
 /**
@@ -18,20 +19,19 @@ export function bandSizeLabel(size: string | null | undefined): string | null {
   return size ? BAND_SIZE_LABELS[size] ?? null : null
 }
 
-const GRADE_LABELS: Record<string, string> = { '1_2': 'Grade 1–2', '3_4': 'Grade 3–4', '5_plus': 'Grade 5+' }
 
 /** One filter value as a visitor reads it ("Small band", "Ballad", "Grade 3–4"). */
 export function optionLabel(fieldKey: string, value: unknown): string {
   const text = String(value ?? '')
   if (fieldKey === 'ensembleSize') return bandSizeLabel(text) ?? text
-  if (fieldKey === 'grade') return GRADE_LABELS[text] ?? text
+  if (fieldKey === 'grade') return gradeLabel(text) ?? text
   return text
 }
 
 /** A condition's values joined for a chip: "Beginner, Intermediate". */
-export function conditionLabel(condition: FilterCondition): string {
+export function conditionLabel(condition: FilterCondition, optionLabels?: Record<string, string>): string {
   const values = Array.isArray(condition.values) ? condition.values : [condition.value]
-  return values.map((v) => optionLabel(condition.field, v)).join(', ')
+  return values.map((v) => optionLabels?.[String(v)] ?? optionLabel(condition.field, v)).join(', ')
 }
 
 /** A sort a visitor can pick: the URL form (`-popularity`) and its label. */
