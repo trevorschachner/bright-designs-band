@@ -9,6 +9,7 @@ import { arrangementContactHref, showContactHref } from '@/lib/contact-link'
 import type { PerusalScoreKind } from '@/lib/services/arrangements'
 import { SCORE_ERROR, ScoreRequestForm } from './ScoreRequestForm'
 import { openTab, showInTab } from './tab'
+import { withTimeout } from './timeout'
 
 const LABELS: Record<PerusalScoreKind, string> = { part: 'View perusal score', 'full-show': 'Full show score' }
 
@@ -69,6 +70,7 @@ function ScoreButton({
   const [view, setView] = useState<View | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const checking = useRef(false)
+  const [busy, setBusy] = useState(false)
   const path = `/scores/${slug}`
 
   // Read from the address bar, not useSearchParams: the page stays cacheable.
@@ -100,12 +102,15 @@ function ScoreButton({
   async function handleClick() {
     if (checking.current) return
     checking.current = true
+    setBusy(true)
     const tab = hasPassHint() ? openTab() : null
     try {
-      const response = await fetch(`/api/scores/${slug}/access`, { cache: 'no-store' })
-      // 429, 500 and 404 (the score is gone since the page was built).
-      if (!response.ok) throw new Error(`Perusal score access: ${response.status}`)
-      const { access } = await response.json()
+      const { access } = await withTimeout(async (signal) => {
+        const response = await fetch(`/api/scores/${slug}/access`, { cache: 'no-store', signal })
+        // 429, 500 and 404 (the score is gone since the page was built).
+        if (!response.ok) throw new Error(`Perusal score access: ${response.status}`)
+        return response.json()
+      })
       if (access === 'granted') return openScore(tab)
       tab?.close()
       if (access === 'no_pass') {
@@ -119,6 +124,7 @@ function ScoreButton({
       setView('error')
     } finally {
       checking.current = false
+      setBusy(false)
     }
   }
 
@@ -132,6 +138,8 @@ function ScoreButton({
         className={className}
         aria-label={`${label}: ${title}`}
         onClick={handleClick}
+        disabled={busy}
+        aria-busy={busy}
       >
         {label}
       </Button>
@@ -163,11 +171,14 @@ function ScoreButton({
           </DialogHeader>
           {view === 'form' && <ScoreRequestForm submitLabel={label} onGranted={openScore} />}
           {view === 'blocked' && (
-            <Button size="lg" asChild>
-              <a href={path} target="_blank" rel="noopener" onClick={() => setView(null)}>
-                {label}
-              </a>
-            </Button>
+            <>
+              <p className="text-sm">Your browser blocked the new tab. Open your score here.</p>
+              <Button size="lg" asChild>
+                <a href={path} target="_blank" rel="noopener" onClick={() => setView(null)}>
+                  {label}
+                </a>
+              </Button>
+            </>
           )}
           {view === 'error' && (
             <p role="alert" className="text-sm text-destructive">

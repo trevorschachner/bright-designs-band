@@ -17,6 +17,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { visitorAttribution } from '@/lib/page-trail'
 import { SCORE_ROLE_LABELS, SCORE_ROLES } from '@/lib/validation/score-request'
 import { openTab } from './tab'
+import { withTimeout } from './timeout'
 
 export const SCORE_ERROR = 'Something went wrong. Please try again later.'
 
@@ -58,15 +59,20 @@ export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: stri
 
   async function send(values: z.output<typeof formSchema>, turnstileToken: string, tab: Window | null) {
     try {
-      const response = await fetch('/api/scores/request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, turnstileToken, ...(await visitorAttribution()) }),
+      const request = JSON.stringify({ ...values, turnstileToken, ...(await visitorAttribution()) })
+      // The body is read inside the time limit too.
+      const { response, body } = await withTimeout(async (signal) => {
+        const response = await fetch('/api/scores/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: request,
+          signal,
+        })
+        return { response, body: response.ok ? null : await response.json() }
       })
       if (response.ok) return onGranted(tab)
 
       tab?.close()
-      const body = await response.json()
       const fieldErrors: Record<string, string[] | undefined> = body.details?.fieldErrors ?? {}
       const refused = FIELDS.filter((field) => fieldErrors[field]?.length)
       for (const field of refused) form.setError(field, { message: fieldErrors[field]![0] })

@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -44,6 +44,10 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/arrangements/opener')
 })
 afterEach(() => vi.unstubAllGlobals())
+
+/** A request that only ends when it is aborted. */
+const hang = (_url: string, init: RequestInit) =>
+  new Promise((_, reject) => init.signal!.addEventListener('abort', () => reject(new Error('aborted'))))
 
 const scoreUrl = () => `${window.location.origin}/scores/opener`
 const button = () => screen.getByRole('button', { name: 'View perusal score: Opener' })
@@ -138,6 +142,7 @@ describe('PerusalScoreButton', () => {
     const link = await screen.findByRole('link', { name: 'View perusal score' })
     expect(link).toHaveAttribute('href', '/scores/opener')
     expect(link).toHaveAttribute('target', '_blank')
+    expect(screen.getByText('Your browser blocked the new tab. Open your score here.')).toBeInTheDocument()
   })
 
   it('shows the cap message, linking to the contact form with the show filled in', async () => {
@@ -179,6 +184,35 @@ describe('PerusalScoreButton', () => {
     expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument()
     // The pass is still good: a refusal says nothing about it.
     expect(localStorage.getItem('bdb_has_score_pass')).toBe('1')
+  })
+
+  it('is busy and disabled while the server is asked', async () => {
+    const user = userEvent.setup()
+    let answer: (value: unknown) => void = () => {}
+    fetchMock.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    renderButton()
+
+    await user.click(button())
+    expect(button()).toBeDisabled()
+    expect(button()).toHaveAttribute('aria-busy', 'true')
+
+    await act(async () => answer(reply({ access: 'granted', url: '/scores/opener' })))
+    expect(button()).toBeEnabled()
+    expect(button()).toHaveAttribute('aria-busy', 'false')
+  })
+
+  it('gives up on a question that is never answered and closes its tab', async () => {
+    vi.useFakeTimers()
+    fetchMock.mockImplementation(hang)
+    localStorage.setItem('bdb_has_score_pass', '1')
+    renderButton()
+
+    fireEvent.click(button())
+    await act(() => vi.advanceTimersByTimeAsync(15_000))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong. Please try again later.')
+    expect(tabs[0].close).toHaveBeenCalled()
+    vi.useRealTimers()
   })
 
   it('returns focus to the button when the dialog closes', async () => {
@@ -276,6 +310,52 @@ describe('the request form', () => {
     expect(screen.getByLabelText('Your name')).toHaveValue('Jane Doe')
   })
 
+  it('sends one request for two fast submits', async () => {
+    const user = await openForm()
+    await fillForm(user)
+    fetchMock.mockReturnValue(new Promise(() => {}))
+    const form = submit().closest('form')!
+
+    // Both before React has redrawn the button as disabled.
+    act(() => {
+      fireEvent.submit(form)
+      fireEvent.submit(form)
+    })
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2)) // the access question, then one POST
+    expect(open).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['a server error', reply({ error: 'Something went wrong. Please try again later.' }, 500), 'Something went wrong. Please try again later.'],
+    ['a failed spam check', reply({ error: 'Verification failed' }, 400), "We couldn't confirm this came from a person."],
+  ])('announces %s and closes the tab', async (_name, response, message) => {
+    const user = await openForm()
+    await fillForm(user)
+    fetchMock.mockResolvedValueOnce(response)
+
+    await user.click(submit())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(tabs[0].close).toHaveBeenCalled()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('gives up on a form that is never answered and closes its tab', async () => {
+    const user = await openForm()
+    await fillForm(user)
+    fetchMock.mockImplementation(hang)
+    vi.useFakeTimers()
+
+    fireEvent.click(submit())
+    await act(() => vi.advanceTimersByTimeAsync(15_000))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong. Please try again later.')
+    expect(tabs[0].close).toHaveBeenCalled()
+    expect(submit()).toBeEnabled()
+    vi.useRealTimers()
+  })
+
   it("puts the server's field errors on their fields", async () => {
     const user = await openForm()
     await fillForm(user)
@@ -307,9 +387,11 @@ describe('?score= on the arrangement page', () => {
     expect(screen.getByRole('link', { name: /contact us/ })).toHaveAttribute('href', '/contact?interest=Arrangement%3A%20Opener')
   })
 
-  it('is left alone by a button that does not read the query', () => {
+  it('is left alone by a button that does not read the query', async () => {
     window.history.replaceState(null, '', '/shows/apex?score=request')
     renderButton()
+    // The reading button acts a tick after mounting, so wait longer than that.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })
