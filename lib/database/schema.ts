@@ -463,3 +463,30 @@ export const showRequestItemsRelations = relations(showRequestItems, ({ one }) =
   request: one(showRequests, { fields: [showRequestItems.requestId], references: [showRequests.id] }),
   arrangement: one(arrangements, { fields: [showRequestItems.arrangementId], references: [arrangements.id] }),
 }));
+
+// Perusal scores (#102): which scores each visitor opened on which day, and
+// who has already been refused that day. Read and written only by
+// lib/scores/daily-cap.ts, over DATABASE_URL; RLS is on with no policies.
+// `day` is the America/New_York calendar day (lib/scores/day.ts); `browser_id`
+// is the random id in the signed score pass. Tables from
+// drizzle/migrations/2026-12-26_perusal_score_views.sql.
+export const perusalScoreViews = pgTable('perusal_score_views', {
+  day: date('day').notNull(),
+  email: text('email').notNull(),
+  browserId: text('browser_id').notNull(),
+  arrangementId: integer('arrangement_id').references(() => arrangements.id, { onDelete: 'cascade' }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.day, table.email, table.browserId, table.arrangementId] }),
+  index('perusal_score_views_browser_idx').on(table.day, table.browserId),
+  index('perusal_score_views_email_idx').on(table.email),
+]);
+
+export const perusalScoreCapHits = pgTable('perusal_score_cap_hits', {
+  day: date('day').notNull(),
+  email: text('email').notNull(),
+  // The team's email about it: attempts started, and whether the last one failed.
+  emailAttempts: smallint('email_attempts').notNull().default(1),
+  emailFailed: boolean('email_failed').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [primaryKey({ columns: [table.day, table.email] })]);

@@ -722,3 +722,45 @@ export function generateShowRequestDirectorTemplate(data: ShowRequestDirectorEma
 
   return { html, text };
 }
+
+export interface ScoreLimitEmailData {
+  name: string;
+  email: string;
+  school: string;
+  role: string;
+  /** What they opened today, already in words. */
+  opened: string[];
+}
+
+/** The staff notification when someone reaches the daily perusal score limit (#99). */
+export function generateScoreLimitTemplate(data: ScoreLimitEmailData): { html: string; text: string } {
+  const heading = 'Daily perusal score limit reached';
+  const contactRows = [
+    field('Name', escapeHtmlText(data.name)),
+    field('School', escapeHtmlText(data.school)),
+    field('Role', escapeHtmlText(data.role)),
+    field('Email', link(escapeHtmlText(data.email), `mailto:${encodeURIComponent(data.email)}`)),
+  ].join('');
+  const openedLabel = `Scores opened today (${data.opened.length})`;
+  const html = layout({
+    title: heading,
+    preheader: `${data.name} · ${data.school}`,
+    body: `
+              <h1 class="bd-h1" style="margin:0;font-size:26px;line-height:1.3;font-weight:700;color:${colors.midnight};">${heading}</h1>
+              ${section('Contact', contactRows)}
+              ${section(openedLabel, data.opened.map((title) => field('', escapeHtmlText(title))).join(''))}`,
+    footer: `Sent ${escapeHtmlText(submittedAt())}`,
+  });
+  const text = [
+    heading,
+    '',
+    `Name: ${data.name}`,
+    `School: ${data.school}`,
+    `Role: ${data.role}`,
+    `Email: ${data.email}`,
+    '',
+    `${openedLabel}:`,
+    ...data.opened.map((title) => `- ${title}`),
+  ].join('\n');
+  return { html, text };
+}
