@@ -1,4 +1,4 @@
-import { and, asc, eq, or, sql, type SQL } from 'drizzle-orm'
+import { and, asc, eq, lt, or, sql, type SQL } from 'drizzle-orm'
 import { db } from '@/lib/database'
 import { arrangements, perusalScoreCapHits, perusalScoreViews, showArrangements, shows } from '@/lib/database/schema'
 import { scoreDay } from './day'
@@ -19,13 +19,20 @@ import { scoreDay } from './day'
 
 export const DAILY_SCORE_CAP = 15
 
+/** Times the team's email about one person's refusal is tried in a day. */
+const MAX_EMAIL_ATTEMPTS = 3
+
 export type ScoreReader = { email: string; browserId: string }
 
 export type CapDecision =
   /** `isNew`: this call recorded the view (false for a re-open, and always for a check). */
   | { allowed: true; isNew: boolean }
-  /** `firstHitToday`: the first refusal of this email today; true once. */
-  | { allowed: false; firstHitToday: boolean }
+  /**
+   * `emailAttempt`: which attempt at emailing the team the caller must now
+   * make. 1 on this email's first refusal of the day; 2 or 3 after a failure
+   * was recorded; otherwise null.
+   */
+  | { allowed: false; emailAttempt: number | null }
 
 /** Decides whether `reader` may open the score now, and records the view if so. */
 export const claimScoreView = (reader: ScoreReader, arrangementId: number, now: Date = new Date()): Promise<CapDecision> =>
@@ -52,12 +59,16 @@ function decide(reader: ScoreReader, arrangementId: number, now: Date, record: b
     const byBrowser = new Set(today.filter((view) => view.browserId === reader.browserId).map((view) => view.arrangementId))
 
     if (!hasRoom(byEmail) || !hasRoom(byBrowser)) {
-      const hit = await tx
+      const [hit] = await tx
         .insert(perusalScoreCapHits)
         .values({ day, email: reader.email })
-        .onConflictDoNothing()
-        .returning({ day: perusalScoreCapHits.day })
-      return { allowed: false, firstHitToday: hit.length > 0 }
+        .onConflictDoUpdate({
+          target: [perusalScoreCapHits.day, perusalScoreCapHits.email],
+          set: { emailAttempts: sql`${perusalScoreCapHits.emailAttempts} + 1`, emailFailed: false },
+          setWhere: and(perusalScoreCapHits.emailFailed, lt(perusalScoreCapHits.emailAttempts, MAX_EMAIL_ATTEMPTS)),
+        })
+        .returning({ attempt: perusalScoreCapHits.emailAttempts })
+      return { allowed: false, emailAttempt: hit?.attempt ?? null }
     }
     if (!record) return { allowed: true, isNew: false }
 
@@ -84,10 +95,11 @@ export async function releaseScoreView(reader: ScoreReader, arrangementId: numbe
     )
 }
 
-/** Forgets today's refusal, so that the next one counts as the first again. */
-export async function forgetCapHit(email: string, now: Date): Promise<void> {
+/** Notes that the email attempt just made failed, so a later refusal today may try again. */
+export async function recordEmailFailure(email: string, now: Date): Promise<void> {
   await db
-    .delete(perusalScoreCapHits)
+    .update(perusalScoreCapHits)
+    .set({ emailFailed: true })
     .where(and(eq(perusalScoreCapHits.day, scoreDay(now)), eq(perusalScoreCapHits.email, email)))
 }
 

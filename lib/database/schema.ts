@@ -485,5 +485,8 @@ export const perusalScoreViews = pgTable('perusal_score_views', {
 export const perusalScoreCapHits = pgTable('perusal_score_cap_hits', {
   day: date('day').notNull(),
   email: text('email').notNull(),
+  // The team's email about it: attempts started, and whether the last one failed.
+  emailAttempts: smallint('email_attempts').notNull().default(1),
+  emailFailed: boolean('email_failed').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [primaryKey({ columns: [table.day, table.email] })]);

@@ -236,17 +236,30 @@ describe('at the cap', () => {
   })
 })
 
-describe('a limit email that failed', () => {
-  it('is tried again at the next refusal that day', async () => {
+describe('a limit email that keeps failing', () => {
+  it('is tried three times that day, and Attio is written once, however often they click', async () => {
     for (let i = 1; i <= 15; i++) await open(`part-${i}`)
     state.afters = []
-    sendEmail.mockResolvedValueOnce({ success: false, error: 'mail down' })
-    await open('part-16')
-    await runAfters()
-    await open('part-16')
-    await open('part-17')
-    await runAfters()
-    expect(sendEmail).toHaveBeenCalledTimes(2)
+    sendEmail.mockResolvedValue({ success: false, error: 'mail down' })
+    for (let i = 0; i < 8; i++) {
+      await (i % 2 ? open('part-16') : ask('part-17'))
+      await runAfters()
+    }
+    expect(sendEmail).toHaveBeenCalledTimes(3)
+    expect(attioSync).toHaveBeenCalledTimes(1)
+    expect(reportError).toHaveBeenCalledTimes(3)
+  })
+})
+
+describe('too many requests with one pass', () => {
+  it('are refused by both routes before anything is read', async () => {
+    let response = await ask('part-1')
+    for (let i = 0; i < 120 && response.status === 200; i++) response = await ask('part-1')
+    expect(response.status).toBe(429)
+    const refused = await open('part-1')
+    expect(refused.status).toBe(429)
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0)
+    expect(state.downloads).toEqual([])
   })
 })
 

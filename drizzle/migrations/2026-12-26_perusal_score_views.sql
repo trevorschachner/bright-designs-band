@@ -8,7 +8,8 @@
 -- is the random id in the visitor's signed score pass (lib/scores/pass.ts).
 --
 -- perusal_score_cap_hits has one row per person per day, written the first
--- time they are refused, so the team is emailed once.
+-- time they are refused, so the team is emailed once. email_attempts and
+-- email_failed let a failed email be tried again, a few times at most.
 --
 -- Server-only, like contact_rate_limits: RLS is on with no policies, so
 -- PostgREST (anon and signed-in keys) sees nothing. The app reads and writes
@@ -31,6 +32,8 @@ CREATE INDEX IF NOT EXISTS perusal_score_views_email_idx ON public.perusal_score
 CREATE TABLE IF NOT EXISTS public.perusal_score_cap_hits (
   day date NOT NULL,
   email text NOT NULL,
+  email_attempts smallint NOT NULL DEFAULT 1,
+  email_failed boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (day, email)
 );

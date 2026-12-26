@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { PGlite } from '@electric-sql/pglite'
+import { drizzle } from 'drizzle-orm/pglite'
+import * as schema from '@/lib/database/schema'
 import { readMigration } from '@/lib/services/__tests__/search-db'
 import { createScoresDb, VIEWS_MIGRATION, VIEWS_ROLLBACK } from './scores-db'
 
@@ -10,7 +12,7 @@ vi.mock('@/lib/database', () => ({
   db: new Proxy({}, { get: (_t, prop) => (state.db as Record<string | symbol, unknown>)[prop] }),
 }))
 
-import { checkScoreView, claimScoreView, releaseScoreView, scoresOpened, scoresOpenedOn } from '../daily-cap'
+import { checkScoreView, claimScoreView, recordEmailFailure, releaseScoreView, scoresOpened, scoresOpenedOn } from '../daily-cap'
 
 const NOON = new Date('2026-12-26T17:00:00Z')
 const dana = { email: 'dana@school.example', browserId: 'browser-1' }
@@ -30,7 +32,7 @@ const openFifteen = async (viewer = dana, now = NOON) => {
 describe('claimScoreView', () => {
   it('allows the 15th score of the day and refuses the 16th', async () => {
     await openFifteen()
-    expect(await open(16)).toEqual({ allowed: false, firstHitToday: true })
+    expect(await open(16)).toEqual({ allowed: false, emailAttempt: 1 })
   })
 
   it('lets a score already opened today be opened again, even at the cap', async () => {
@@ -64,17 +66,62 @@ describe('claimScoreView', () => {
 
   it('reports the first refusal of the day once per person', async () => {
     await openFifteen()
-    expect(await open(16)).toEqual({ allowed: false, firstHitToday: true })
-    expect(await open(17)).toEqual({ allowed: false, firstHitToday: false })
+    expect(await open(16)).toEqual({ allowed: false, emailAttempt: 1 })
+    expect(await open(17)).toEqual({ allowed: false, emailAttempt: null })
     const tomorrow = new Date('2026-12-27T17:00:00Z')
     await openFifteen(dana, tomorrow)
-    expect(await open(16, dana, tomorrow)).toEqual({ allowed: false, firstHitToday: true })
+    expect(await open(16, dana, tomorrow)).toEqual({ allowed: false, emailAttempt: 1 })
   })
 
   it('stays at 15 when 20 scores are opened at once', async () => {
     const results = await Promise.all(Array.from({ length: 20 }, (_, i) => open(i + 1)))
     expect(results.filter((r) => r.allowed)).toHaveLength(15)
-    expect(results.filter((r) => !r.allowed && r.firstHitToday)).toHaveLength(1)
+    expect(results.filter((r) => !r.allowed && r.emailAttempt)).toHaveLength(1)
+  })
+})
+
+describe('the locks behind the cap', () => {
+  // pglite runs one transaction at a time, so a race cannot show a missing
+  // lock here. This holds the order the guarantee rests on instead.
+  it.each([
+    ['claimScoreView', claimScoreView],
+    ['checkScoreView', checkScoreView],
+  ])('%s locks the email, then the browser, before it counts, in one transaction', async (_name, decide) => {
+    const log: string[] = []
+    const db = drizzle(client, {
+      schema,
+      logger: {
+        logQuery: (query, params) => {
+          if (query.includes('pg_advisory_xact_lock')) log.push(`lock ${params[0]}`)
+          else if (/^select .*from "perusal_score_views"/.test(query)) log.push('count')
+        },
+      },
+    })
+    state.db = {
+      transaction: async (run: Parameters<typeof db.transaction>[0]) => {
+        log.push('begin')
+        const result = await db.transaction(run)
+        log.push('commit')
+        return result
+      },
+    }
+    await decide(dana, 1, NOON)
+    expect(log).toEqual(['begin', 'lock score-email:dana@school.example', 'lock score-browser:browser-1', 'count', 'commit'])
+  })
+})
+
+describe('recordEmailFailure', () => {
+  it('allows two retries in the day, one per recorded failure', async () => {
+    await openFifteen()
+    const attempts = []
+    for (let i = 0; i < 6; i++) {
+      const refused = await open(16)
+      attempts.push(!refused.allowed && refused.emailAttempt)
+      // While an attempt is still running, nobody else starts one.
+      expect(await open(16)).toEqual({ allowed: false, emailAttempt: null })
+      await recordEmailFailure(dana.email, NOON)
+    }
+    expect(attempts).toEqual([1, 2, 3, null, null, null])
   })
 })
 
@@ -82,7 +129,7 @@ describe('checkScoreView', () => {
   it('answers like claimScoreView without using up a score', async () => {
     for (let i = 0; i < 20; i++) expect((await checkScoreView(dana, 1, NOON)).allowed).toBe(true)
     await openFifteen()
-    expect(await checkScoreView(dana, 16, NOON)).toEqual({ allowed: false, firstHitToday: true })
+    expect(await checkScoreView(dana, 16, NOON)).toEqual({ allowed: false, emailAttempt: 1 })
     expect((await checkScoreView(dana, 3, NOON)).allowed).toBe(true)
   })
 })
