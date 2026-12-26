@@ -7,6 +7,10 @@ export const GRADE_BANDS = ['1_2', '3_4', '5_plus'] as const
 export const SHOW_DIFFICULTIES = ['Beginner', 'Intermediate', 'Advanced'] as const
 export const ENSEMBLE_SIZES = ['small', 'medium', 'large'] as const
 export const FILE_TYPES = ['image', 'audio', 'youtube', 'pdf', 'score', 'other'] as const
+/** The `length=` buckets on /arrangements: <1:30, 1:30–3, 3+. */
+export const ARRANGEMENT_LENGTHS = ['under-90s', '90s-to-3m', 'over-3m'] as const
+export type ArrangementLength = (typeof ARRANGEMENT_LENGTHS)[number]
+
 export const ARRANGEMENT_SCENES = ['Opener', 'Ballad', 'Closer'] as const
 
 /** Tag facets (tags.kind). "Theme: " tags are themes. */
