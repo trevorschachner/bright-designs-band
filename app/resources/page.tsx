@@ -28,15 +28,13 @@ export default async function ResourcesPage() {
     {
       slug: 'how-to-choose-a-designer',
       title: 'How to Choose a Marching Band Show Designer',
-      description: 'The 2025 Guide for Band Directors. Avoid ghosting, missed deadlines, and unplayable parts.',
-      image: '/placeholder.svg',
+      description: 'A guide for band directors: how to avoid ghosting, missed deadlines, and unplayable parts.',
       link: '/blog/how-to-choose-a-designer'
     },
     {
       slug: 'case-studies',
       title: 'Success Stories: Travelers Rest, Dorman, & Alpharetta',
-      description: 'See how our custom designs helped these programs achieve State Medalist and BOA Finalist status.',
-      image: '/placeholder.svg',
+      description: 'Three bands we\'ve written for, what we wrote, and how their seasons went.',
       link: '/blog/case-studies'
     }
   ];
@@ -45,7 +43,7 @@ export default async function ResourcesPage() {
     <div className="min-h-screen bg-background">
       <PageHero
         title="Resources"
-        subtitle="Free guides and tools to help your program succeed."
+        subtitle="Free guides for band directors and their staff."
       />
 
       <section className="py-16 sm:py-20">
@@ -57,17 +55,9 @@ export default async function ResourcesPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {blogPosts.map((post) => (
                 <Link key={post.slug} href={post.link} className="block h-full group">
-                  <Card className="flex flex-col h-full hover:shadow-lg transition-all duration-300 border-t-4 border-t-brand-electric group-hover:-translate-y-1">
-                    <div className="h-48 bg-muted flex items-center justify-center border-b overflow-hidden relative">
-                        <Image
-                          src={post.image}
-                          alt={post.title}
-                          fill
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                    </div>
+                  <Card className="flex flex-col h-full hover:shadow-md transition-shadow">
                     <CardHeader>
-                      <CardTitle className="line-clamp-2 group-hover:text-brand-electric transition-colors">{post.title}</CardTitle>
+                      <CardTitle className="leading-snug group-hover:underline underline-offset-4">{post.title}</CardTitle>
                       <CardDescription className="line-clamp-3">
                         {post.description}
                       </CardDescription>
@@ -75,8 +65,8 @@ export default async function ResourcesPage() {
                     <CardContent className="flex-1">
                     </CardContent>
                     <CardFooter>
-                      <div className="text-brand-electric font-medium flex items-center text-sm">
-                        Read Article <BookOpen className="ml-2 h-4 w-4" />
+                      <div className="text-foreground font-medium flex items-center text-sm underline underline-offset-4">
+                        Read the article <BookOpen className="ml-2 h-4 w-4" aria-hidden="true" />
                       </div>
                     </CardFooter>
                   </Card>
@@ -92,21 +82,11 @@ export default async function ResourcesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {resourcesList.map((resource: any) => (
                   <Card key={resource.id} className="flex flex-col h-full">
-                    <div className="h-48 bg-muted flex items-center justify-center border-b overflow-hidden relative">
-                      {resource.imageUrl ? (
-                        <Image src={resource.imageUrl} alt={resource.title} fill className="object-cover" />
-                      ) : (
-                        <div className="flex flex-col items-center justify-center opacity-20">
-                          <Image
-                            src="/placeholder-logo.png"
-                            alt="Bright Designs"
-                            width={96}
-                            height={96}
-                            className="object-contain grayscale"
-                          />
-                        </div>
-                      )}
-                    </div>
+                    {resource.imageUrl && (
+                      <div className="h-48 bg-muted border-b overflow-hidden relative">
+                        <Image src={resource.imageUrl} alt="" fill className="object-cover" />
+                      </div>
+                    )}
                     <CardHeader>
                       <CardTitle className="line-clamp-2">{resource.title}</CardTitle>
                       <CardDescription className="line-clamp-3">

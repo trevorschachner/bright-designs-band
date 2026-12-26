@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ShowCatalogHero } from '@/components/features/shows/ShowCatalogHero';
 import { FilterSidebar } from '@/components/features/filters/filter-sidebar';
@@ -5,11 +6,19 @@ import { ActiveFilterChips } from '@/components/features/catalog/ActiveFilterChi
 import { CatalogSkeleton } from '@/components/features/catalog/CatalogSkeleton';
 import { ShowsList, ShowsResultCount } from '@/components/features/catalog/ShowsList';
 import { SHOWS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
+import { catalogCanonical, catalogRobots } from '@/lib/seo/metadata';
 import { parseShowsQuery, SHOWS_DEFAULT_LIMIT } from '@/lib/services/catalog';
 
 // Dynamic (it reads searchParams); the data itself is tag-cached in lib/services/catalog.ts.
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+/** Title and description come from the layout; only the canonical and robots depend on the query. */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const filters = parseShowsQuery(await searchParams);
+  const robots = catalogRobots(filters, SHOWS_DEFAULT_LIMIT);
+  return { alternates: { canonical: catalogCanonical('/shows', filters, SHOWS_DEFAULT_LIMIT) }, ...(robots ? { robots } : {}) };
+}
 
 /**
  * The show catalog, rendered on the server. The URL is the filter state:
@@ -36,7 +45,7 @@ export default async function ShowsPage({ searchParams }: { searchParams: Search
       <div className="flex min-h-screen">
         {/* Desktop sidebar. A CSS breakpoint, not a measured window width. */}
         <div className="hidden lg:block flex-shrink-0">
-          <Suspense fallback={<aside className="w-80 border-r border-border bg-muted/30 h-screen" />}>
+          <Suspense fallback={<aside className="w-80 border-r border-border bg-muted/30 h-[calc(100vh-66px)]" />}>
             <FilterSidebar {...sidebarProps} />
           </Suspense>
         </div>

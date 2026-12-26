@@ -1,0 +1,88 @@
+# Bright Designs design system
+
+Dated 2026-12-01. The homepage is the reference: when a page and this file disagree, match the homepage and fix this file. Two tests enforce the checkable rules: `lib/__tests__/design-rules.test.ts` (banned classes) and `lib/__tests__/token-contrast.test.ts` (contrast of every pair below).
+
+## Mode
+
+- The public site persuades band directors. It is a white page with Midnight "voice" panels (testimonials, the closing band). Motion keeps time like a band: on a count, or not at all.
+- Light only. There are no dark tokens and no theme toggle, and `dark:` classes never apply.
+- Brand: student-centered marching band design. The hero line is "Student centered marching band design." The tagline is "Give your students a show they deserve to perform." Keep both word for word.
+
+## Palette (brand file, do not change)
+
+Clear Sky #45D4FF · Midnight #1A244D · Electric Yellow #FFD230 · Turf #0C3825 · Lampshade #F2E9D0 · Metal #474747 · Charcoal #242323. There is one derived shade, `brand-sky-deep` #0784B5, which is sky for text on white.
+
+## Colour roles
+
+Use role tokens, never Tailwind's palette (`gray-*`, `blue-*`, …) or hex in class names.
+
+| Role | Token / class | Use | Contrast |
+|---|---|---|---|
+| Page | `bg-background` (white) | everything | — |
+| Text | `text-foreground` (Charcoal) | body, headings | 15.6:1 |
+| Muted text | `text-muted-foreground` | secondary lines, on white or the band only | 5.1:1 white, 4.8:1 band |
+| Band | `bg-muted/30` (Lampshade 30%) | alternating sections | — |
+| Headings, alt | `text-brand-midnight` | headings, links in lists | 15.0:1 |
+| Action | `bg-action` + `text-action-foreground` | filled buttons, play buttons, selected chips, progress | 10.4:1 |
+| Inverse | `bg-brand-midnight` / `bg-secondary` | at most 2 panels a page | white 15.0:1, `white/80` 10.0:1, `white/70` 8.0:1 |
+| Accent on Midnight | `text-brand-sky`, `text-brand-electric` | highlighted words, small labels on Midnight only | 8.6:1, 10.3:1 |
+| Accent on white | `text-brand-sky-deep` | the highlighted words in a heading ≥24px only | 4.2:1 (large text) |
+| Focus | `ring-ring` (Midnight), `ring-white` on Midnight | every focusable element | 15:1 |
+| Status | `text-destructive`, `text-success` (Turf), on their `/10` tint | only where a status is shown | 6.5:1 / 13.3:1 |
+
+Rules:
+- **Yellow is a fill.** Never use `text-`, `ring-`, `fill-` or `stroke-` with `action`, `primary` or `brand-electric` on a light background (1.45:1). Clear Sky is the same on white (1.73:1).
+- One filled yellow button per screen. Every other action is `outline` or `link`.
+- `primary` is a deprecated alias of `action`, kept for app/about, app/services and admin. Don't use it in new code.
+
+## Type
+
+- Poppins only (`font-sans`, `font-heading`). Body is 16px/1.6 at weight 400.
+- Scale: 12 · 14 · 15 (card lead) · 16 · 18 · 20 · 24 · 30/36 (h2) · 36/60 (h1). Use `plus-h1…h4`, `plus-body-lg`, `plus-body-sm`, `plus-caption`.
+- Headings are 600–700 with `tracking-tight`, in Charcoal or Midnight.
+- Nothing under 12px. No tracked-caps eyebrows: labels and buttons are in sentence case.
+
+## Space and layout
+
+- One container: `plus-container` (`max-w-7xl px-6 lg:px-8`). The catalog's full-width filter layout uses `container`.
+- Sections: `plus-section` (`py-24 sm:py-32`), or `py-16 sm:py-20` for a band such as the stats row.
+- Section heading block: centred, `mb-16`, with the subtitle at `max-w-2xl`.
+- Midnight panels are inset with `mx-2 md:mx-4 rounded-3xl`.
+- Measure: prose `max-w-3xl`, and 16–18px text at 60–75ch.
+
+## Shape and depth
+
+- Card: `rounded-lg` (8px), a 1px border and `shadow-sm`. Hover is `hover:shadow-md`/`lg` through `transition-shadow`, with no lift and no image zoom.
+- Button: `rounded-md` (6px), 40px tall (44px at `lg`), 14px/500.
+- Pills (`rounded-full`) are only for chips and round icon buttons.
+- No coloured stripes (`border-l-4`, `border-t-4`), no glows or blur blobs, no gradient fills or gradient text.
+
+## Components (one of each)
+
+- `Button` (`components/ui/button`): `default` = yellow fill, `outline`, `ghost`, `secondary` = Midnight, `link` = Charcoal text with a yellow underline. Don't restyle the default's colours.
+- `Card` (`components/ui/card`). `frame-card` is a temporary alias for the current app/about page only.
+- `PageHero` (`components/layout/page-hero`): every top-level page hero. The catalog keeps its compact `ShowCatalogHero` so the first row of shows starts on the first screen.
+- `ShowCard` (`components/features/shows/ShowCard`): use `featured` on the homepage and the default in the catalog. `ShowListView` is the list view.
+- `CTASection` (closing band) and `Testimonials` (the Midnight voice panel).
+- Add to this list before adding a second version of anything here.
+
+## Motion
+
+- Interaction transitions run 150–300ms on colour, shadow, opacity or transform. Name the property; never `transition-all`. No `ease-in`.
+- Hover styles apply only on devices that can hover (`future.hoverOnlyWhenSupported`).
+- Decorative loops (free-show page, waveform) run in multiples of `--count: 500ms` and sit behind `prefers-reduced-motion: no-preference` with a static fallback.
+- No scroll reveals, no load choreography, no animation library.
+
+## Copy
+
+- First person ("we"), plain and specific. Use facts over adjectives, and nothing that isn't true and confirmed.
+- The selling point is that we're on time and we answer. Keep Trevor's line in the closing band: "We pride ourselves on our timeliness and responsiveness. You don't have to worry about another designer ghosting you."
+- Music and drill are separate services.
+- Buttons say where they go ("View our shows", "Contact us", "Ask about this show"). An arrow appears only on the in-card "View show".
+- Banned: virtue words (crafted, passion, honest), slogans as headings, "Learn more"/"Explore"/"Discover", two-fragment headlines, and emoji as icons.
+
+## Pending (remove after feat/about-redesign and feat/services-redesign merge)
+
+- Delete `.frame-card` in `app/globals.css`, `components/ui/spotlight-card.tsx` and the `primary` alias (move admin to `action`).
+- Drop `app/about` and `app/services` from the skip list in `design-rules.test.ts`.
+- On feat/services-redesign, `components/features/services/shared.tsx` uses `border-[#D5D9E4]` (use `border-border`), and `testimonials.tsx` and `season-timeline.tsx` use `text-brand-electric`. The class test rejects these: fix them, or add allowlist entries with a reason where they sit on Midnight.

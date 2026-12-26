@@ -19,6 +19,7 @@ vi.mock('@/lib/rate-limit', () => ({ consume: async () => ({ allowed: true }), g
 vi.mock('@/lib/turnstile', () => ({ verifyTurnstile: async () => true }))
 vi.mock('@/lib/env.server', () => ({ getEnv: () => ({ ADMIN_EMAIL: 'admin@example.com', ATTIO_API_KEY: attio.apiKey }) }))
 vi.mock('@/lib/observability/events', () => ({ trackServerEvent: track }))
+vi.mock('@/lib/services/resources', () => ({ getResource: async () => null }))
 
 import { POST } from '../route'
 
@@ -83,8 +84,49 @@ describe('POST /api/contact Attio sync', () => {
     expect(report).toHaveBeenCalledWith(expect.any(Error), expect.objectContaining({ operation: 'syncSubmissionToAttio', submissionId: 41 }))
   })
 
-  it('writes nothing back when the sync is skipped (no API key)', async () => {
+  it('writes no Attio fields back when the sync is skipped (no API key)', async () => {
     await POST(request())
-    expect(update).not.toHaveBeenCalled()
+    // The only write is the email outcome (#124).
+    expect(update).toHaveBeenCalledTimes(1)
+    expect(update.mock.calls[0][0]).not.toHaveProperty('attioSyncedAt')
+  })
+})
+
+describe('POST /api/contact stored message', () => {
+  const inquiry = (fields: Record<string, unknown>) =>
+    new Request('http://localhost/api/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Pat Director',
+        email: 'pat@school.example',
+        type: 'inquiry',
+        source: 'contact',
+        turnstileToken: 'tok',
+        ...fields,
+      }),
+    }) as never
+
+  it('stores the inquiry form notes (posted as instrumentation) in the row message', async () => {
+    const res = await POST(inquiry({ instrumentation: '3 flutes, no oboe. Need parts by May.' }))
+    expect(res.status).toBe(200)
+    expect(insert.mock.calls[0][0]).toMatchObject({ message: '3 flutes, no oboe. Need parts by May.' })
+  })
+
+  it('does not repeat the notes in the Attio message', async () => {
+    await POST(inquiry({ instrumentation: 'Notes here' }))
+    const [submission] = attio.sync.mock.calls[0] as unknown as [Record<string, unknown>]
+    expect(submission).toMatchObject({ instrumentation: 'Notes here' })
+    expect(submission.message).toBeUndefined()
+  })
+
+  it('keeps both when a message and notes are sent', async () => {
+    await POST(inquiry({ message: 'Hello', instrumentation: 'Notes here' }))
+    expect(insert.mock.calls[0][0]).toMatchObject({ message: 'Hello\n\nNotes here' })
+  })
+
+  it('stores an empty message when there are no notes', async () => {
+    await POST(inquiry({}))
+    expect(insert.mock.calls[0][0]).toMatchObject({ message: '' })
   })
 })

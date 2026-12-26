@@ -67,6 +67,7 @@ const SERVICE_LABELS: Record<string, string> = {
   'percussion': 'Percussion Writing/Right-Sizing',
   'solos': 'Solo Adjustments',
   'visual-technique-guide': 'Visual Technique Guide Request',
+  'guide': 'Guide Request',
 };
 
 const REFERRAL_LABELS: Record<string, string> = {
@@ -338,7 +339,7 @@ const CONFIRMATION_COPY: Record<ConfirmationKind, ConfirmationCopy> = {
     intro: "We've received your show inquiry, and we're looking forward to learning about your group!",
     stepsLabel: 'How it works from here',
     steps: [
-      'One of us replies within <strong>24 hours</strong> on business days.',
+      'One of us replies within <strong>24 hours</strong>.',
       'We set up a call about your group and your goals.',
       'We share concepts and drafts, then revise them with your feedback.',
     ],
@@ -347,13 +348,13 @@ const CONFIRMATION_COPY: Record<ConfirmationKind, ConfirmationCopy> = {
   },
   contact: {
     heading: name => (name ? `Thanks for the message, ${name}!` : 'Thanks for the message!'),
-    intro: "We've received your message, and one of us will reply within 24 hours on business days.",
+    intro: "We've received your message, and one of us will reply within 24 hours.",
     cta: { label: 'Browse our shows', href: `${SITE_URL}/shows` },
     closing: 'If you think of anything else, just reply to this email!',
   },
   resource_download: {
     heading: name => (name ? `Thanks, ${name}!` : 'Thanks!'),
-    intro: "We've received your guide request, and one of us will send it within 24 hours on business days.",
+    intro: "We've received your guide request, and one of us will send it within 24 hours.",
     cta: { label: 'Browse our shows', href: `${SITE_URL}/shows` },
     closing: 'If you have questions in the meantime, just reply to this email!',
   },
@@ -479,6 +480,233 @@ export function generateCustomerConfirmationTemplate(
       : []),
     '',
     `${copy.cta.label}: ${copy.cta.href}`,
+    '',
+    copy.closing,
+    '',
+    'Thanks!',
+    OWNER_NAMES,
+    'Owners, Bright Designs',
+    '',
+    '---',
+    TRACK_RECORD,
+    SITE_URL,
+    CONTACT_ADDRESS,
+  ].join('\n');
+
+  return { html, text };
+}
+
+// ---------------------------------------------------------------------------
+// Show builds (#84): the team's copy and the director's
+// ---------------------------------------------------------------------------
+
+export interface ShowRequestEmailLine {
+  kind: 'arrangement' | 'new_custom';
+  title: string;
+  /** The show a part comes from, or who a new custom piece is by. */
+  detail?: string | null;
+  role?: string | null;
+  /** `m:ss`, when known. */
+  length?: string | null;
+  link?: string | null;
+  notes?: string | null;
+  changes: { label: string; note: string }[];
+}
+
+export interface ShowRequestEmailData {
+  directorName: string;
+  directorEmail: string;
+  directorRole?: string | null;
+  school?: string | null;
+  season?: string | null;
+  /** "Winds 60 · Battery 12", already formatted. */
+  bandSize?: string | null;
+  level?: string | null;
+  /** Service labels, already in words. */
+  services: string[];
+  targetRuntime?: string | null;
+  deadline?: string | null;
+  notes?: string | null;
+  lines: ShowRequestEmailLine[];
+  /** "Build-your-own" or "Partial custom". */
+  dealType: string;
+  adminUrl: string;
+  pageUrl?: string | null;
+}
+
+/** The staff notification: the whole request, free text included, with a link to the admin page. */
+export function generateShowRequestTeamTemplate(data: ShowRequestEmailData): { html: string; text: string } {
+  const when = submittedAt();
+  const name = data.directorName.trim() || 'Someone';
+  const lineFacts = (line: ShowRequestEmailLine) => [line.detail, line.role, line.length].filter((v) => v && v.trim()).join(' · ');
+
+  const movementRows = data.lines
+    .map((line, index) => {
+      const facts = lineFacts(line);
+      const extras = [
+        line.link ? `Link: ${link(escapeHtmlText(line.link), escapeHtmlText(line.link))}` : '',
+        line.notes?.trim() ? `<span style="white-space:pre-wrap;">${escapeHtmlText(line.notes.trim())}</span>` : '',
+        ...line.changes.map(
+          (change) => `<strong>${escapeHtmlText(change.label)}</strong>${change.note.trim() ? `: <span style="white-space:pre-wrap;">${escapeHtmlText(change.note.trim())}</span>` : ''}`,
+        ),
+      ].filter(Boolean);
+      return field(
+        '',
+        `<strong>${index + 1}. ${line.kind === 'new_custom' ? 'New custom: ' : ''}${escapeHtmlText(line.title)}</strong>` +
+          (facts ? `<br><span style="font-size:13px;color:${colors.slate};">${escapeHtmlText(facts)}</span>` : '') +
+          extras.map((extra) => `<br><span style="font-size:14px;">${extra}</span>`).join(''),
+      );
+    })
+    .join('');
+
+  const contactRows = [
+    field('Name', escapeHtmlText(name) + (data.directorRole ? ` <span style="font-size:13px;color:${colors.slate};">(${escapeHtmlText(data.directorRole)})</span>` : '')),
+    field('Email', link(escapeHtmlText(data.directorEmail), `mailto:${encodeURIComponent(data.directorEmail)}`)),
+    data.school ? field('School or group', escapeHtmlText(data.school)) : '',
+    data.pageUrl ? field('Sent from', escapeHtmlText(data.pageUrl)) : '',
+  ].join('');
+
+  const bandRows = [
+    data.season ? field('Season', escapeHtmlText(data.season)) : '',
+    data.bandSize ? field('Band', escapeHtmlText(data.bandSize)) : '',
+    data.level ? field('Level', escapeHtmlText(data.level)) : '',
+    data.services.length ? field('Services', escapeHtmlText(data.services.join(', '))) : '',
+    data.targetRuntime ? field('Target runtime', escapeHtmlText(data.targetRuntime)) : '',
+    data.deadline ? field('Needs it by', escapeHtmlText(data.deadline)) : '',
+    data.notes ? field('Notes', escapeHtmlText(data.notes), { pre: true }) : '',
+  ].join('');
+
+  const body = `
+              <p style="margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:${colors.skyDark};">New show build · ${escapeHtmlText(data.dealType)}</p>
+              <h1 class="bd-h1" style="margin:0;font-size:26px;line-height:1.3;font-weight:700;color:${colors.midnight};">${escapeHtmlText(name)} built a show${data.school ? ` for ${escapeHtmlText(data.school)}` : ''}</h1>
+              ${section(`Movements (${data.lines.length})`, movementRows)}
+              ${section('Contact', contactRows)}
+              ${bandRows ? section('Their band', bandRows) : ''}
+              ${button('Open in admin', escapeHtmlText(data.adminUrl))}
+              ${para(`Reply to this email to answer ${escapeHtmlText(name.split(' ')[0])} directly.`, { size: 13, color: colors.slate })}`;
+
+  const html = layout({
+    title: 'New show build',
+    preheader: `${name}${data.school ? ` · ${data.school}` : ''} · ${data.lines.length} movement${data.lines.length === 1 ? '' : 's'}`,
+    body,
+    footer: `Sent ${escapeHtmlText(when)}`,
+  });
+
+  const lines = (...xs: (string | false | null | undefined)[]) => xs.filter(Boolean).join('\n');
+  const text = lines(
+    `NEW SHOW BUILD (${data.dealType}) - Bright Designs\n`,
+    'MOVEMENTS',
+    ...data.lines.flatMap((line, index) => {
+      const facts = lineFacts(line);
+      return [
+        `${index + 1}. ${line.kind === 'new_custom' ? 'New custom: ' : ''}${line.title}${facts ? ` (${facts})` : ''}`,
+        line.link && `   Link: ${line.link}`,
+        line.notes?.trim() && `   Notes: ${line.notes.trim()}`,
+        ...line.changes.map((change) => `   Change: ${change.label}${change.note.trim() ? `: ${change.note.trim()}` : ''}`),
+      ];
+    }),
+    '\nCONTACT',
+    `Name: ${name}${data.directorRole ? ` (${data.directorRole})` : ''}`,
+    `Email: ${data.directorEmail}`,
+    data.school && `School or group: ${data.school}`,
+    data.pageUrl && `Sent from: ${data.pageUrl}`,
+    !!bandRows && '\nTHEIR BAND',
+    data.season && `Season: ${data.season}`,
+    data.bandSize && `Band: ${data.bandSize}`,
+    data.level && `Level: ${data.level}`,
+    data.services.length > 0 && `Services: ${data.services.join(', ')}`,
+    data.targetRuntime && `Target runtime: ${data.targetRuntime}`,
+    data.deadline && `Needs it by: ${data.deadline}`,
+    data.notes && `Notes:\n${data.notes}`,
+    '\n---',
+    `Admin: ${data.adminUrl}`,
+    `Sent: ${when}`,
+  );
+
+  return { html, text };
+}
+
+export interface ShowRequestDirectorEmail {
+  /** `submitted`: the team has it. `draft`: saved, not sent. */
+  kind: 'submitted' | 'draft';
+  firstName?: string;
+  /** Titles of the catalog arrangements in the build: our own text, read from the database. */
+  catalogTitles: string[];
+  /** New custom pieces are counted, never named: their titles are the director's own text. */
+  newCustomCount: number;
+  /** The private page, /my-show/<token>. */
+  link: string;
+}
+
+const DIRECTOR_COPY = {
+  submitted: {
+    heading: (name: string | null) => (name ? `We have your build, ${name}` : 'We have your build'),
+    intro: 'Thanks for building a show with us. We are going through each movement now, and one of us will write back within 24 hours with questions or a quote.',
+    listLabel: 'Your movements',
+    cta: 'View your build',
+    after: 'That link is private to you and it does not expire. It shows where each movement stands as we work through it, so keep this email where you can find it.',
+    closing: 'If anything changes before you hear from us, reply to this email.',
+  },
+  draft: {
+    heading: (name: string | null) => (name ? `Your build is saved, ${name}` : 'Your build is saved'),
+    intro: 'Here is the link to the show you are building. Open it on any device to keep going.',
+    listLabel: 'In it so far',
+    cta: 'Keep building',
+    after: 'We have not seen this yet. Nothing reaches us until you send it from that page.',
+    closing: 'Questions while you build? Reply to this email.',
+  },
+} as const;
+
+/**
+ * The director's copy. Like every confirmation, it goes to whatever address
+ * was typed into the form, so it carries none of the director's own text:
+ * no notes, no change requests, no school, no new custom piece titles. The
+ * only variable parts are a first name stripped to letters, arrangement
+ * titles read from our catalog, a count, and the private link. Everything the
+ * director wrote is on the page behind that link.
+ */
+export function generateShowRequestDirectorTemplate(data: ShowRequestDirectorEmail): { html: string; text: string } {
+  const copy = DIRECTOR_COPY[data.kind];
+  const name = confirmationFirstName(data.firstName);
+  const heading = copy.heading(name);
+  const custom =
+    data.newCustomCount > 0
+      ? `${data.catalogTitles.length > 0 ? 'Plus ' : ''}${data.newCustomCount} new custom piece${data.newCustomCount === 1 ? '' : 's'}`
+      : '';
+
+  const movementRows = [
+    ...data.catalogTitles.map((title) => field('', escapeHtmlText(title))),
+    custom ? field('', `<span style="color:${colors.slate};">${custom}</span>`) : '',
+  ].join('');
+
+  const body = `
+              <h1 class="bd-h1" style="margin:0;font-size:28px;line-height:1.25;font-weight:700;color:${colors.midnight};">${escapeHtmlText(heading)}</h1>
+              ${para(copy.intro)}
+              ${movementRows ? section(copy.listLabel, movementRows) : ''}
+              ${button(copy.cta, escapeHtmlText(data.link))}
+              ${para(copy.after, { top: 24, size: 14, color: colors.slate })}
+              ${para(copy.closing, { top: 20 })}
+              ${para('Thanks!', { top: 16 })}
+              ${signature()}`;
+
+  const html = layout({
+    title: heading,
+    preheader: copy.intro,
+    body,
+    footer: `${TRACK_RECORD}<br>${link('brightdesigns.band', SITE_URL)} &nbsp;·&nbsp; ${link(CONTACT_ADDRESS, `mailto:${CONTACT_ADDRESS}`)}<br>You're getting this because this address was used in the show builder on our website.`,
+  });
+
+  const text = [
+    `Hi ${name ?? 'there'},`,
+    '',
+    copy.intro,
+    ...(data.catalogTitles.length || custom
+      ? ['', `${copy.listLabel}:`, ...data.catalogTitles.map((title) => `- ${title}`), ...(custom ? [`- ${custom}`] : [])]
+      : []),
+    '',
+    `${copy.cta}: ${data.link}`,
+    '',
+    copy.after,
     '',
     copy.closing,
     '',

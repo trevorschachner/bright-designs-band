@@ -18,6 +18,8 @@ Writes live in the API routes and in the Server Actions in `lib/actions/`
 | `files.ts` | No reads: `invalidateFileOwner()` routes a file write to its show or arrangement |
 | `cache.ts` | `cachedRead()`, the build fallback, `toIso()` |
 | `invalidate.ts` | One invalidation helper per entity |
+| `build-catalog.ts` | The show builder's catalog reads (`/api/build/catalog`, and the re-read on submit) and site search (`searchSite`: `/api/search`, `/search`, the header palette). Uncached |
+| `show-requests.ts` | Show builds: the director's view by token (`getRequestByToken`, no internal notes), the team's (`getRequestForAdmin`), and the `/admin/requests` list. Uncached |
 | `search.ts`, `search-refresh.ts` | Catalog search (`searchCatalog`) and the rebuild of its views |
 
 ## Caching primitive: `unstable_cache`
@@ -191,7 +193,7 @@ Which write calls which:
 | `lib/actions/pieces.ts` | `invalidatePieces` |
 | `lib/actions/resources.ts` | `invalidateResources` |
 | `lib/actions/files.ts` `setShowThumbnail` | `invalidateShow` |
-| `lib/actions/files.ts` `attachYouTube`, `deleteFile`; `lib/actions/uploads.ts` `completeUpload` | `invalidateFileOwner` → `invalidateShow` and/or `invalidateArrangement` |
+| `lib/actions/files.ts` `attachYouTube`, `deleteFile`, `setPerusalScore`; `lib/actions/uploads.ts` `completeUpload` | `invalidateFileOwner` → `invalidateShow` and/or `invalidateArrangement` |
 
 A new write (action or route) must call one of these. A new read that joins another entity
 must add that entity's tag.

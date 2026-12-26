@@ -18,15 +18,21 @@ interface Options {
 }
 
 interface SetOptions {
-  /** Skip the debounce (Enter in the search box, Clear all). */
+  /**
+   * A discrete change (a checkbox, a sort, a chip removed, Clear all, Enter in
+   * the search box): skip the debounce and push a history entry, so Back
+   * undoes it. Typing in the search box is not immediate: it debounces and
+   * replaces, so Back does not step through every keystroke.
+   */
   immediate?: boolean;
 }
 
 /**
  * Catalog filter state that lives in the URL. The server page reads the same
  * query string and renders the matching list, so a filter change is exactly
- * one navigation: `router.replace(pathname?qs, { scroll: false })` after one
- * 300 ms debounce. There is no client fetch.
+ * one navigation. A discrete change (`immediate`) pushes a history entry, so
+ * Back undoes it; search typing replaces after one 300 ms debounce. There is
+ * no client fetch.
  *
  * Local state mirrors the URL so inputs respond at once; it resyncs from the
  * URL (back/forward, a pagination link) whenever no change is pending.
@@ -64,15 +70,17 @@ export function useCatalogUrlState({ filterFields, defaultLimit = CATALOG_DEFAUL
   );
 
   const commit = useCallback(
-    (next: FilterState) => {
-      const qs = serializeCatalogQuery(next, defaultLimit);
+    (next: FilterState, mode: 'push' | 'replace') => {
+      const qs = serializeCatalogQuery(next, defaultLimit, filterFields);
       const { queryString: current, pathname: path } = latest.current;
       if (qs === current) return;
+      const href = qs ? `${path}?${qs}` : path;
       startTransition(() => {
-        router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
+        if (mode === 'push') router.push(href, { scroll: false });
+        else router.replace(href, { scroll: false });
       });
     },
-    [defaultLimit, router]
+    [defaultLimit, filterFields, router]
   );
 
   const setFilterState = useCallback(
@@ -81,12 +89,12 @@ export function useCatalogUrlState({ filterFields, defaultLimit = CATALOG_DEFAUL
       if (timer.current) clearTimeout(timer.current);
       if (options.immediate) {
         timer.current = null;
-        commit(next);
+        commit(next, 'push');
         return;
       }
       timer.current = setTimeout(() => {
         timer.current = null;
-        commit(next);
+        commit(next, 'replace');
       }, URL_DEBOUNCE_MS);
     },
     [commit]

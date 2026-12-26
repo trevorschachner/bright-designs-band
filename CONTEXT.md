@@ -2,7 +2,7 @@
 
 ## What the site is for
 
-brightdesigns.band is a catalog of marching band shows that Bright Designs resells, plus an admin area where the three owners (Trevor Schachner, Brighton Barrineau, Ryan Wilhite) manage that catalog. Visitors browse shows, listen to part previews, and send an inquiry through the contact form.
+brightdesigns.band is a catalog of marching band shows that Bright Designs resells, plus an admin area where the three owners (Trevor Schachner, Brighton Barrineau, Ryan Wilhite) manage that catalog. Visitors browse shows, listen to part previews, and send an inquiry through the contact form. They can also build their own show at `/build`: parts from any show, changes to any of them, and new music to be written, sent to the team as one request.
 
 ## Data model
 
@@ -13,11 +13,15 @@ Defined in `lib/database/schema.ts`.
 - A part with no `show_arrangements` row is a standalone part, edited at `/admin/arrangements/<id>`.
 - `arrangement_search` and `show_search`: materialized views behind catalog search (`lib/services/search.ts`), rebuilt after every catalog write.
 - `files` (audio, images, documents) and `resources` (downloadable and educational items).
-- `contact_submissions` (inquiries) and `contact_rate_limits` (Postgres-backed limiter for `/api/contact`).
+- Each part has one **Perusal score** slot, `arrangements.perusal_score_file_id`: its full score PDF, always a private `files` row. Set in the show editor (`setPerusalScore`), read by `getPerusalScore` (`lib/services/perusal-scores.ts`).
+- `contact_submissions` (inquiries) and `contact_rate_limits` (Postgres-backed limiter for `/api/contact` and for show builds).
+- `show_requests` and `show_request_items`: a **show build** a director put together at `/build`. One row per request (who, their band, status, the Attio ids), one per line. A line is a catalog part (with the title, show and length as they were when it was stored, and the changes asked for) or a **new custom piece** (the director's brief). The director's private link is `/my-show/<token>`; only the token's sha-256 is stored, and archiving a request turns the link off. RLS is on with no policies: only the server reads these tables.
 
 ## Where things live
 
-- `app/`: routes. `app/admin/` is the admin (dashboard, shows, arrangements, pieces, tags, resources, inquiries, users), `app/api/` the route handlers (public GETs, `/api/contact`, `/api/export/*`, the private-file download route; no admin writes).
+- `app/`: routes. `app/admin/` is the admin (dashboard, shows, arrangements, pieces, tags, resources, show requests, inquiries, users), `app/api/` the route handlers (public GETs, `/api/contact`, `/api/export/*`, the private-file download route; no admin writes).
+- `lib/build/`: the show builder. `cart.ts` (the build in the browser's `localStorage`), `requests.ts` (stores a sent build or a draft), `actions.ts` (the two public Server Actions, `submitShowRequest` and `saveDraft`), `notify.ts` (emails, Attio, analytics, after the response). Screens are in `components/features/build/`.
+- Site search: the header palette (⌘K or `/`, `components/features/search/`, loaded on first open), `/search?q=` and `GET /api/search?q=`, all over `searchSite` in `lib/services/build-catalog.ts`. A search with no match links to `/build?custom=<song>`, which opens the new-custom-piece form.
 - `lib/actions/`: Server Actions, the only way the admin writes (`guarded()`: permission, strict schema, invalidate after commit). See `lib/actions/README.md`.
 - `lib/services/`: cached read layer for public pages, plus uncached admin reads (`lib/services/admin.ts`) and cache invalidation (`invalidate.ts`). `lib/database/`: Drizzle schema and raw queries.
 - `lib/validation/`: zod schemas for the actions.

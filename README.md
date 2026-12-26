@@ -122,6 +122,16 @@ The SP3 admin overhaul (admin allowlist, slug redirects, `updated_at` on parts a
 
 - [ ] `npx tsx scripts/apply-sql-migrations.ts --apply --only 2026-10-09_storage_public_select.sql`
 
+### Build a show (#84, #85)
+
+The show builder needs two new tables. Apply the migration before the code goes live; until then `/build` loads but sending fails.
+
+- [ ] `npm run db:migrate:status` → `2026-12-23_show_requests.sql` is the only file pending.
+- [ ] `ALLOW_DB_MIGRATE=true npm run db:migrate`.
+- [ ] Merge. Send one test build from `/build`: both emails arrive, the private link opens, the request is in `/admin/requests`, and Attio has a deal named "<School>: <Season> build" with Deal type set.
+
+No new environment variables: it uses the existing Turnstile, email and `ATTIO_API_KEY` settings. To undo: `drizzle/migrations/2026-12-23_show_requests.rollback.sql` (drops both tables and every stored build).
+
 To add an editor: add them at /admin/users AND invite them in Supabase → Authentication → Users.
 
 `npm run db:migrate:status` lists the hand-written track (`drizzle/migrations/`) only. For drizzle 0002–0004, compare `select created_at from drizzle.__drizzle_migrations order by created_at desc;` with the `when` values in `drizzle/meta/_journal.json` (an entry newer than the latest row is pending). Details per step: `lib/actions/README.md` and `drizzle/README.md` ("Known pending").
@@ -132,6 +142,7 @@ Every variable is listed and described in `.env.example`. Server-side variables 
 
 ## Docs
 
+- `DESIGN.md`: the design system as checkable rules (colour roles with contrast, type, spacing, components, motion, copy).
 - `CONTEXT.md`: one-page orientation (data model, where things live, auth, caching, current program).
 - `docs/adr/`: architecture decision records. Start with `0001-overhaul-program.md`.
 - `docs/sheet-sync.md`: how the Google Sheets mirror the site (IMPORTDATA tabs, site-owned vs sheet-only columns).

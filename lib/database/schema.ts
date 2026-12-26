@@ -1,5 +1,6 @@
-import { pgTable, serial, text, integer, numeric, timestamp, pgEnum, boolean, primaryKey, index, smallint, check, uuid, bigint } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, integer, numeric, timestamp, pgEnum, boolean, primaryKey, index, smallint, check, uuid, bigint, jsonb, date, type AnyPgColumn } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
+import type { BandSize, ChangeRequest, LineStatus, NewCustomBrief, RequestAttribution, RequestStatus } from '../validation/show-requests';
 import { ARRANGEMENT_SCENES, ENSEMBLE_SIZES, FILE_TYPES, GRADE_BANDS, SHOW_DIFFICULTIES, TAG_KINDS, type TagKind } from '../validation/enums';
 
 // Enums
@@ -63,8 +64,14 @@ export const arrangements = pgTable('arrangements', {
   scene: arrangementSceneEnum('scene'),
   youtubeUrl: text('youtube_url'),
   commissioned: text('commissioned'),
-  sampleScoreUrl: text('sample_score_url'),
-  // Set in the part form; the catalog's Featured sort reads it (#83).
+  // The part's private full score for perusal (#101): a `files` row that is
+  // kind `score`, private and on this part; set only by setPerusalScore
+  // (lib/actions/files.ts), read by getPerusalScore (lib/services/perusal-scores.ts).
+  // drizzle/migrations/2026-11-26_arrangements_perusal_score.sql.
+  perusalScoreFileId: integer('perusal_score_file_id').references((): AnyPgColumn => files.id, { onDelete: 'set null' }),
+  // Set in the part form (ArrangementForm). Read by the /arrangements default
+  // order, which lists featured parts first (ARRANGEMENTS_DEFAULT_ORDER in
+  // lib/services/arrangements.ts, #131), and by the admin part editor.
   // drizzle/migrations/2026-11-01_search_foundation.sql.
   featured: boolean('featured').default(false).notNull(),
   // Marked "legacy" but universally required: every consumer treats title as
@@ -381,4 +388,78 @@ export const contactSubmissionsRelations = relations(contactSubmissions, ({ one 
     fields: [contactSubmissions.interestedArrangementId],
     references: [arrangements.id],
   }),
-})); 
+}));
+
+// Build a Show (#84, #85): a director's build, sent from /build. Server-only
+// like contact_rate_limits: RLS is on with no policies, and the app reaches it
+// over DATABASE_URL. Tables and checks from
+// drizzle/migrations/2026-12-23_show_requests.sql.
+//
+// `token_hash` is the sha-256 of the token in the director's private link
+// (/my-show/<token>, lib/build/token.ts); the token itself is never stored.
+// `updated_at` is set by the writers (lib/build/requests.ts,
+// lib/actions/show-requests.ts) and compared for optimistic concurrency.
+export const showRequests = pgTable('show_requests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull().unique(),
+  status: text('status').$type<RequestStatus>().notNull().default('draft'),
+  directorName: text('director_name').notNull().default(''),
+  directorEmail: text('director_email').notNull(),
+  directorRole: text('director_role'),
+  school: text('school'),
+  season: text('season'),
+  bandSize: jsonb('band_size').$type<BandSize>(),
+  level: text('level'),
+  services: text('services').array().notNull().default(sql`'{}'::text[]`),
+  targetRuntime: text('target_runtime'),
+  deadline: date('deadline'),
+  notes: text('notes'),
+  // Where the visitor came from (lib/page-trail.ts), for the Attio deal.
+  attribution: jsonb('attribution').$type<RequestAttribution>(),
+  // Result of the Attio sync (lib/integrations/attio.ts syncShowRequestToAttio).
+  // The ids make a retry idempotent: a stored deal is never created twice.
+  attioPersonId: text('attio_person_id'),
+  attioDealId: text('attio_deal_id'),
+  attioRecordUrl: text('attio_record_url'),
+  attioSyncError: text('attio_sync_error'),
+  attioSyncedAt: timestamp('attio_synced_at', { withTimezone: true }),
+  emailError: text('email_error'),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index('show_requests_status_idx').on(table.status, table.createdAt),
+]);
+
+// One movement of a build, in the director's order. `arrangement` lines keep
+// the title, show and length as they were when the build was stored (the
+// catalog can change or lose the part afterwards); `new_custom` lines carry
+// their brief. `client_note` is shown to the director; `internal_note` never is.
+export const showRequestItems = pgTable('show_request_items', {
+  id: serial('id').primaryKey(),
+  requestId: uuid('request_id').references(() => showRequests.id, { onDelete: 'cascade' }).notNull(),
+  position: smallint('position').notNull(),
+  kind: text('kind').$type<'arrangement' | 'new_custom'>().notNull(),
+  arrangementId: integer('arrangement_id').references(() => arrangements.id, { onDelete: 'set null' }),
+  fromShowId: integer('from_show_id').references(() => shows.id, { onDelete: 'set null' }),
+  titleSnapshot: text('title_snapshot').notNull(),
+  showTitleSnapshot: text('show_title_snapshot'),
+  durationSecondsSnapshot: integer('duration_seconds_snapshot'),
+  sceneSnapshot: text('scene_snapshot'),
+  changes: jsonb('changes').$type<ChangeRequest[]>().notNull().default(sql`'[]'::jsonb`),
+  brief: jsonb('brief').$type<NewCustomBrief>(),
+  lineStatus: text('line_status').$type<LineStatus>().notNull().default('pending'),
+  clientNote: text('client_note'),
+  internalNote: text('internal_note'),
+}, (table) => [
+  index('show_request_items_request_idx').on(table.requestId, table.position),
+]);
+
+export const showRequestsRelations = relations(showRequests, ({ many }) => ({
+  items: many(showRequestItems),
+}));
+
+export const showRequestItemsRelations = relations(showRequestItems, ({ one }) => ({
+  request: one(showRequests, { fields: [showRequestItems.requestId], references: [showRequests.id] }),
+  arrangement: one(arrangements, { fields: [showRequestItems.arrangementId], references: [arrangements.id] }),
+}));

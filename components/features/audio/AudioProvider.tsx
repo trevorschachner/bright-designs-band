@@ -114,26 +114,28 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(false)
   const [playId, setPlayId] = useState(0)
 
-  // Time is read straight from the element; listeners are notified on its
-  // media events and after a seek.
+  // Time is copied from the element on its media events and after a seek, then
+  // listeners are notified. Snapshots must not read the element live: Safari's
+  // currentTime advances between React's reads in one render, and a snapshot
+  // that never holds still makes React re-render until it throws (#185).
   const [timeStore] = useState<TimeStore & { emit: () => void }>(() => {
     const listeners = new Set<() => void>()
+    let currentTime = 0
+    let duration = 0
     return {
       subscribe(onChange) {
         listeners.add(onChange)
         return () => listeners.delete(onChange)
       },
       emit() {
+        const audio = audioRef.current
+        currentTime = audio && !audio.ended ? audio.currentTime : 0
+        const d = audio?.duration
+        duration = d !== undefined && Number.isFinite(d) ? d : 0
         listeners.forEach((listener) => listener())
       },
-      getCurrentTime() {
-        const audio = audioRef.current
-        return audio && !audio.ended ? audio.currentTime : 0
-      },
-      getDuration() {
-        const d = audioRef.current?.duration
-        return d !== undefined && Number.isFinite(d) ? d : 0
-      },
+      getCurrentTime: () => currentTime,
+      getDuration: () => duration,
     }
   })
 

@@ -14,7 +14,7 @@ function formatWhen(iso: string): string {
 /** "Recently edited": the last shows and arrangements saved, each linking to its editor. */
 export function RecentEditsCard({ edits }: { edits: RecentEdit[] | null }) {
   return (
-    <Card className="frame-card">
+    <Card className="p-6">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-base font-medium">Recently edited</CardTitle>
         <History className="h-4 w-4 text-muted-foreground" aria-hidden />
@@ -47,7 +47,7 @@ export function RecentEditsCard({ edits }: { edits: RecentEdit[] | null }) {
 /** "Needs attention": the four gap lists, each with its count and links to fix them. */
 export function NeedsAttentionCard({ groups }: { groups: AttentionGroup[] | null }) {
   return (
-    <Card className="frame-card">
+    <Card className="p-6">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-base font-medium">Needs attention</CardTitle>
         <AlertTriangle className="h-4 w-4 text-muted-foreground" aria-hidden />

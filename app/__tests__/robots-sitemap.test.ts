@@ -23,13 +23,13 @@ beforeEach(() => {
 })
 
 describe('robots', () => {
-  it('keeps every crawler out of /api/ and /admin', () => {
+  it('keeps every crawler out of /api/, /admin and private build links', () => {
     const { rules } = robots()
     const list = Array.isArray(rules) ? rules : [rules]
     for (const rule of list.filter((r) => r.allow === '/')) {
-      expect(rule.disallow).toEqual(['/api/', '/admin'])
+      expect(rule.disallow).toEqual(['/api/', '/admin', '/my-show/'])
     }
-    expect(list.find((r) => r.userAgent === '*')?.disallow).toEqual(['/api/', '/admin'])
+    expect(list.find((r) => r.userAgent === '*')?.disallow).toEqual(['/api/', '/admin', '/my-show/'])
   })
 
   it('allows every AI crawler explicitly', () => {
@@ -75,6 +75,6 @@ describe('sitemap', () => {
   it('carries lastModified where known', async () => {
     const entries = await sitemap()
     expect(entries.find((e) => e.url.endsWith('/shows/true-north'))?.lastModified).toBe('2026-09-01T00:00:00.000Z')
-    expect(entries.find((e) => e.url.endsWith('/blog/how-to-choose-a-designer'))?.lastModified).toBe('2025-01-15')
+    expect(entries.find((e) => e.url.endsWith('/blog/how-to-choose-a-designer'))?.lastModified).toBe('2026-12-01')
   })
 })

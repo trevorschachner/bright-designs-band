@@ -72,6 +72,10 @@ export const contactSubmissionSchema = z.object({
   // Validating the element type here is what lets the handler pass it
   // through without a cast.
   services: z.array(z.string()).max(50).optional(),
+  // Which gated guide a `resource_download` asks for. The handler looks the
+  // resource up by id and uses its stored title; a client-sent title is
+  // never read (it is stripped here).
+  resourceId: z.number().int().positive().optional(),
   // The page the form was sent from and the one before it (lib/page-trail.ts).
   pageUrl: optionalTraceUrl,
   referrerUrl: optionalTraceUrl,

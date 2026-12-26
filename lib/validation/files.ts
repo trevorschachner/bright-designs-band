@@ -136,6 +136,14 @@ export function displayFileName(name: string): string {
 const rowId = z.number().int().positive()
 
 /**
+ * zod v3's default wording, kept verbatim when the project moved to v4 (whose
+ * default reads "Too big: expected string to have <=500 characters"). Admins
+ * typing a long description see this message, so it is pinned rather than
+ * left to whatever the zod version says.
+ */
+const TOO_LONG_500 = 'String must contain at most 500 character(s)'
+
+/**
  * `signUpload`. `showId` is required for show and part files; resource
  * attachments (the resources admin) send none and land under `resources/`.
  * `mimeType` must be allowed for `kind`, and `size` within its limit.
@@ -149,20 +157,20 @@ export const signUploadSchema = z
     size: z.number().int().positive('The file is empty'),
     kind: z.enum(UPLOAD_KINDS),
     isPublic: z.boolean(),
-    description: z.string().trim().max(500).nullable().optional(),
+    description: z.string().trim().max(500, TOO_LONG_500).nullable().optional(),
     displayOrder: z.number().int().min(0).max(10_000).optional(),
   })
   .strict()
   .superRefine((data, ctx) => {
     if (!isAllowedMime(data.kind, data.mimeType)) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['mimeType'], message: `This file type is not accepted for ${data.kind} files` })
+      ctx.addIssue({ code: 'custom', path: ['mimeType'], message: `This file type is not accepted for ${data.kind} files` })
     }
     const limit = UPLOAD_SIZE_LIMITS[data.kind]
     if (data.size > limit) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['size'], message: `Max file size is ${Math.round(limit / MB)} MB for ${data.kind} files` })
+      ctx.addIssue({ code: 'custom', path: ['size'], message: `Max file size is ${Math.round(limit / MB)} MB for ${data.kind} files` })
     }
     if (data.arrangementId !== undefined && data.showId === undefined) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['showId'], message: 'A part upload needs its show' })
+      ctx.addIssue({ code: 'custom', path: ['showId'], message: 'A part upload needs its show' })
     }
   })
 export type SignUploadInput = z.input<typeof signUploadSchema>
@@ -196,7 +204,7 @@ export const attachYouTubeSchema = z
     showId: fileRowId.optional(),
     arrangementId: fileRowId.optional(),
     url: z.string().trim().min(1, 'YouTube URL is required').max(500, 'URL is too long'),
-    description: z.string().trim().max(500).nullable().optional(),
+    description: z.string().trim().max(500, TOO_LONG_500).nullable().optional(),
     isPublic: z.boolean().optional(),
     displayOrder: z.number().int().min(0).max(10_000).optional(),
   })
@@ -204,3 +212,13 @@ export const attachYouTubeSchema = z
 export type AttachYouTubeInput = z.input<typeof attachYouTubeSchema>;
 
 export const fileIdSchema = z.object({ id: fileRowId }).strict();
+
+/**
+ * `setPerusalScore`: point a part's Perusal score slot at one of its files (a
+ * private PDF score just uploaded). The previous slot file is removed.
+ */
+export const setPerusalScoreSchema = z.object({ arrangementId: fileRowId, fileId: fileRowId }).strict();
+export type SetPerusalScoreInput = z.input<typeof setPerusalScoreSchema>;
+
+/** The only MIME type a perusal score may have (the browser's PDF viewer opens it). */
+export const PERUSAL_SCORE_MIME = 'application/pdf';

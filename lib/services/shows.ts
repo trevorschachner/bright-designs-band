@@ -157,26 +157,101 @@ function toSummary(s: SummaryRow): ShowSummary {
   };
 }
 
+/** What a catalog card adds to a summary: the band size and the first part with public audio. */
+export type ShowPreview = { src: string; title: string; arrangementId: number };
+export type ShowCardExtras = {
+  ensembleSize: EnsembleSize | null;
+  /** The first part (in show order) with public audio, for the card's play button. */
+  preview: ShowPreview | null;
+};
+
+/** A show's parts in order, each with its first public audio file: what the card's play button needs. */
+function partsWithAudio() {
+  return {
+    columns: {},
+    orderBy: [showArrangements.orderIndex],
+    with: {
+      arrangement: {
+        columns: { id: true as const, slug: true as const, title: true as const, scene: true as const, durationSeconds: true as const },
+        with: {
+          files: {
+            columns: { url: true as const },
+            where: and(eq(files.isPublic, true), eq(files.fileType, 'audio')),
+            orderBy: [files.displayOrder, files.createdAt],
+            limit: 1,
+          },
+        },
+      },
+    },
+  };
+}
+
+type PartWithAudio = { id: number; title: string | null; files?: { url: string }[] } | null;
+
+/** The first part with audio, as a playable preview. Audio plays from our own domain; see mediaProxyUrl. */
+function previewOf(parts: PartWithAudio[], showTitle: string): ShowPreview | null {
+  const part = parts.find((a) => a?.files?.[0]);
+  const audio = part?.files?.[0];
+  return part && audio ? { src: mediaProxyUrl(audio.url), title: part.title || showTitle, arrangementId: part.id } : null;
+}
+
+/**
+ * `shows.duration` is text ("7:30", "10:00"), so ordering the column sorts
+ * "10:00" before "7:30". This is the length in seconds for an `m:ss` value
+ * and null for anything else, so Shortest / Longest sort by real length and
+ * blanks or odd values go last.
+ */
+export const SHOW_DURATION_SECONDS = sql`(case when trim(${shows.duration}) ~ '^[0-9]+:[0-5][0-9]$' then split_part(trim(${shows.duration}), ':', 1)::int * 60 + split_part(trim(${shows.duration}), ':', 2)::int end)`;
+
+/** A free-text search also matches the show's tag names ("small band" finds the Small Band tag). */
+const searchTagNames = (pattern: string) =>
+  exists(
+    db
+      .select({ one: sql`1` })
+      .from(showsToTags)
+      .innerJoin(tags, eq(tags.id, showsToTags.tagId))
+      .where(and(eq(showsToTags.showId, shows.id), ilike(tags.name, pattern)))
+  );
+
 /** Card and list reads join arrangements and tags, so they carry those tags too. */
 const LIST_TAGS = () => [TAGS.shows, TAGS.arrangements, TAGS.tags];
 
 async function fetchRelatedShows(showId: number, difficulty: ShowDifficulty | null, tagNames: string[]): Promise<ShowSummary[]> {
-  const themes = tagNames.filter((t) => t.startsWith('Theme: '));
-  const rows = await db.query.shows.findMany({
-    columns: SUMMARY_COLUMNS,
+  const themes = new Set(tagNames.filter((t) => t.startsWith('Theme: ')));
+  // Rank from a light read of the whole catalog (id, difficulty, tag names;
+  // no cap, which hid the oldest shows), then load card data for the top 3.
+  const candidates = (await db.query.shows.findMany({
+    columns: { id: true, difficulty: true },
     where: ne(shows.id, showId),
     orderBy: [desc(shows.createdAt)],
-    limit: 40,
+    with: { showsToTags: { columns: {}, with: { tag: { columns: { name: true } } } } },
+  })) as { id: number; difficulty: ShowDifficulty | null; showsToTags: { tag: { name: string } | null }[] }[];
+  // Score: 2 per shared theme tag, 1 for the same difficulty. Candidates arrive
+  // newest first and the sort is stable, so date only breaks ties.
+  const top = candidates
+    .map((c) => ({
+      id: c.id,
+      score:
+        2 * c.showsToTags.filter((r) => r.tag && themes.has(r.tag.name)).length +
+        (difficulty && c.difficulty === difficulty ? 1 : 0),
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((x) => x.id);
+  if (top.length === 0) return [];
+
+  const rows = await db.query.shows.findMany({
+    columns: SUMMARY_COLUMNS,
+    where: inArray(shows.id, top),
     with: summaryRelations(),
   });
-  const summaries = (rows as SummaryRow[]).map(toSummary);
-  const sameTheme = summaries.filter((s) => s.showsToTags.some((r) => themes.includes(r.tag.name)));
-  const sameLevel = summaries.filter((s) => s.difficulty === difficulty && !sameTheme.includes(s));
-  return [...sameTheme, ...sameLevel].slice(0, 3);
+  const byId = new Map((rows as SummaryRow[]).map((r) => [r.id, toSummary(r)]));
+  return top.flatMap((id) => byId.get(id) ?? []);
 }
 
-/** Up to 3 shows to link from a show page: same theme tag first, then same difficulty. */
-export const getRelatedShows = cachedRead('related-shows-v3', fetchRelatedShows, {
+/** Up to 3 shows to link from a show page, ranked by shared theme tags (x2) plus same difficulty; newest wins ties. */
+export const getRelatedShows = cachedRead('related-shows-v4', fetchRelatedShows, {
   tags: LIST_TAGS,
   atBuildWithoutDb: [] as ShowSummary[],
 });
@@ -201,7 +276,8 @@ async function fetchFeaturedShows(): Promise<FeaturedShow[]> {
   const rows = await db.query.shows.findMany({
     columns: SUMMARY_COLUMNS,
     where: eq(shows.featured, true),
-    orderBy: [desc(shows.popularity), desc(shows.createdAt)],
+    // Ends in id so ties at the six-row cap always fall the same way.
+    orderBy: [desc(shows.popularity), desc(shows.createdAt), desc(shows.id)],
     limit: 6,
     with: {
       ...relations,
@@ -245,7 +321,8 @@ export const getFeaturedShows = cachedRead('featured-shows-v8', fetchFeaturedSho
 
 export type ShowFilter = { difficulty?: ShowDifficulty; tags?: string[]; yearMin?: number };
 
-async function fetchShowsByFilter(filter: ShowFilter): Promise<ShowSummary[]> {
+/** The where clause for a collection filter (difficulty, minimum year, all-of tag names). */
+function collectionWhere(filter: ShowFilter): SQL | undefined {
   const conditions: SQL[] = [];
   if (filter.difficulty) conditions.push(eq(shows.difficulty, filter.difficulty));
   if (filter.yearMin) conditions.push(gte(shows.year, filter.yearMin));
@@ -261,21 +338,64 @@ async function fetchShowsByFilter(filter: ShowFilter): Promise<ShowSummary[]> {
       )
     );
   }
+  return conditions.length > 0 ? and(...conditions) : undefined;
+}
 
+/**
+ * A collection's order: newest year first, then newest added, then id so the
+ * 60-row cap and the index's three covers cut at the same rows every time.
+ */
+const COLLECTION_ORDER = () => [sql`${shows.year} desc nulls last`, desc(shows.createdAt), desc(shows.id)];
+
+async function fetchShowsByFilter(filter: ShowFilter): Promise<(ShowSummary & ShowCardExtras)[]> {
   const rows = await db.query.shows.findMany({
-    columns: SUMMARY_COLUMNS,
-    where: conditions.length > 0 ? and(...conditions) : undefined,
-    orderBy: [sql`${shows.year} desc nulls last`, desc(shows.createdAt)],
+    columns: { ...SUMMARY_COLUMNS, ensembleSize: true },
+    where: collectionWhere(filter),
+    orderBy: COLLECTION_ORDER(),
     limit: 60,
-    with: summaryRelations(),
+    with: { ...summaryRelations(), showArrangements: partsWithAudio() },
   });
-  return (rows as SummaryRow[]).map(toSummary);
+  type Row = SummaryRow & {
+    ensembleSize: EnsembleSize | null;
+    showArrangements: { arrangement: (NonNullable<PartWithAudio> & { slug: string; scene: string | null }) | null }[];
+  };
+  return (rows as unknown as Row[]).map((row) => ({
+    ...toSummary(row),
+    ensembleSize: row.ensembleSize ?? null,
+    preview: previewOf(row.showArrangements.map((sa) => sa.arrangement), row.title),
+  }));
 }
 
 /** Shows for a collection landing page (difficulty, all-of tag names, minimum year). */
-export const getShowsByFilter = cachedRead('collection-shows-v5', fetchShowsByFilter, {
+export const getShowsByFilter = cachedRead('collection-shows-v6', fetchShowsByFilter, {
   tags: LIST_TAGS,
-  atBuildWithoutDb: [] as ShowSummary[],
+  atBuildWithoutDb: [] as (ShowSummary & ShowCardExtras)[],
+});
+
+/**
+ * The first three covers of a collection, in the collection page's order,
+ * for the /collections index. Art columns and one image file only: no tags,
+ * parts or audio, and three rows, not the page's sixty.
+ */
+async function fetchCollectionCovers(filter: ShowFilter): Promise<{ id: number; art: string }[]> {
+  const rows = await db.query.shows.findMany({
+    columns: { id: true, graphicUrl: true, thumbnailUrl: true },
+    where: collectionWhere(filter),
+    orderBy: COLLECTION_ORDER(),
+    limit: 3,
+    with: { files: firstImage() },
+  });
+  return rows
+    .map((r) => ({
+      id: r.id,
+      art: toPublicUrl(r.graphicUrl) ?? toPublicUrl(r.thumbnailUrl) ?? toPublicUrl(r.files?.[0]?.url),
+    }))
+    .filter((c): c is { id: number; art: string } => Boolean(c.art));
+}
+
+export const getCollectionCovers = cachedRead('collection-covers-v1', fetchCollectionCovers, {
+  tags: LIST_TAGS,
+  atBuildWithoutDb: [] as { id: number; art: string }[],
 });
 
 async function fetchCollectionCounts(): Promise<Record<string, number>> {
@@ -333,9 +453,11 @@ export type ShowListItem = {
     title: string;
     scene: string | null;
     durationSeconds: number | null;
-    sampleScoreUrl: string | null;
   }[];
   showsToTags: { tag: TagRef }[];
+  ensembleSize: EnsembleSize | null;
+  /** The first part with public audio, for the card's play button. */
+  preview: ShowPreview | null;
 };
 
 /** The admin table's row: the public item plus `price`, which is never public. */
@@ -374,6 +496,8 @@ async function fetchShowsRows(
     { search, conditions, sort },
     {
       searchable: ['title', 'description'],
+      searchAlso: [searchTagNames],
+      sortExpressions: { duration: SHOW_DURATION_SECONDS },
       relations: {
         tags: (tagIds) =>
           exists(
@@ -402,20 +526,12 @@ async function fetchShowsRows(
       columns: {
         id: true, slug: true, title: true, description: true, year: true,
         difficulty: true, duration: true, price: includePrice, graphicUrl: true,
-        thumbnailUrl: true, featured: true, displayOrder: true, createdAt: true,
+        thumbnailUrl: true, featured: true, displayOrder: true, createdAt: true, ensembleSize: true,
       },
       with: {
         files: firstImage(),
         showsToTags: withTags,
-        showArrangements: {
-          columns: {},
-          orderBy: [showArrangements.orderIndex],
-          with: {
-            arrangement: {
-              columns: { id: true, slug: true, title: true, scene: true, durationSeconds: true, sampleScoreUrl: true },
-            },
-          },
-        },
+        showArrangements: partsWithAudio(),
       },
     }),
   ]);
@@ -437,8 +553,11 @@ async function fetchShowsRows(
       createdAt: toIso(r.createdAt),
       arrangements: (r.showArrangements || [])
         .map((sa) => sa.arrangement)
-        .filter((a): a is NonNullable<typeof a> => Boolean(a)),
+        .filter((a): a is NonNullable<typeof a> => Boolean(a))
+        .map(({ id, slug, title, scene, durationSeconds }) => ({ id, slug, title, scene, durationSeconds })),
       showsToTags: presentTags(r.showsToTags || []),
+      ensembleSize: (r.ensembleSize as EnsembleSize | null) ?? null,
+      preview: previewOf((r.showArrangements || []).map((sa) => sa.arrangement), r.title),
     };
     if (!includePrice) return item;
     const price = (r as { price?: string | null }).price;
@@ -459,7 +578,7 @@ async function fetchShowsPage(params: ShowsPageParams): Promise<{ data: ShowList
  * page lives 5 minutes instead of an hour: free text is the one input with a
  * long tail of one-off values.
  */
-export const getShowsPage = cachedRead('shows-page-v5', fetchShowsPage, {
+export const getShowsPage = cachedRead('shows-page-v7', fetchShowsPage, {
   tags: LIST_TAGS,
   atBuildWithoutDb: { data: [] as ShowListItem[], total: 0 },
   revalidate: (params) => (params.search ? SEARCH_REVALIDATE_SECONDS : REVALIDATE_SECONDS),
@@ -607,7 +726,6 @@ export type ShowArrangement = {
   ensembleSize: string | null;
   youtubeUrl: string | null;
   commissioned: string | null;
-  sampleScoreUrl: string | null;
   orderIndex: number;
   files: ShowArrangementFile[];
   audioUrl: string | null;
@@ -631,7 +749,6 @@ async function fetchShowArrangements(showId: number): Promise<ShowArrangement[]>
       a.ensemble_size,
       a.youtube_url as arrangement_youtube_url,
       a.commissioned as arrangement_commissioned,
-      a.sample_score_url,
       sa.order_index,
       f.id as file_id,
       f.file_name,
@@ -673,7 +790,6 @@ async function fetchShowArrangements(showId: number): Promise<ShowArrangement[]>
         ensembleSize: row.ensemble_size ?? null,
         youtubeUrl: row.arrangement_youtube_url ?? null,
         commissioned: row.arrangement_commissioned ?? null,
-        sampleScoreUrl: row.sample_score_url ?? null,
         orderIndex: row.order_index ?? 0,
         files: [],
         audioUrl: null,
@@ -706,7 +822,7 @@ async function fetchShowArrangements(showId: number): Promise<ShowArrangement[]>
   }));
 }
 
-export const getShowArrangements = cachedRead('show-arrangements-v3', fetchShowArrangements, {
+export const getShowArrangements = cachedRead('show-arrangements-v4', fetchShowArrangements, {
   tags: (showId) => [TAGS.shows, TAGS.show(showId), TAGS.arrangements],
   atBuildWithoutDb: [] as ShowArrangement[],
 });
@@ -822,7 +938,7 @@ async function fetchShowForApi(id: string): Promise<ShowApiDetail | null> {
             columns: {
               id: true, title: true, composer: true, arranger: true, percussionArranger: true,
               description: true, grade: true, year: true, durationSeconds: true, scene: true,
-              ensembleSize: true, youtubeUrl: true, commissioned: true, sampleScoreUrl: true,
+              ensembleSize: true, youtubeUrl: true, commissioned: true,
               displayOrder: true,
             },
             with: { arrangementsToTags: withTags },
@@ -849,7 +965,7 @@ async function fetchShowForApi(id: string): Promise<ShowApiDetail | null> {
   };
 }
 
-export const getShowForApi = cachedRead('show-api-v3', fetchShowForApi, {
+export const getShowForApi = cachedRead('show-api-v4', fetchShowForApi, {
   tags: (id) => [TAGS.shows, TAGS.arrangements, TAGS.tags, ...(/^\d+$/.test(id) ? [TAGS.show(id)] : [])],
   atBuildWithoutDb: null as ShowApiDetail | null,
 });

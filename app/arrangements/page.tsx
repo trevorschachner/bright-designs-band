@@ -1,14 +1,23 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { FilterBar } from '@/components/features/filters/filter-bar';
 import { ResaleCallout } from '@/components/features/resale-callout';
 import { ArrangementsSkeleton } from '@/components/features/catalog/CatalogSkeleton';
 import { ArrangementsList, ArrangementsResultCount } from '@/components/features/catalog/ArrangementsList';
 import { ARRANGEMENTS_FILTER_FIELDS } from '@/lib/filters/filter-definitions';
+import { catalogCanonical, catalogRobots } from '@/lib/seo/metadata';
 import { ARRANGEMENTS_DEFAULT_LIMIT, parseArrangementsQuery } from '@/lib/services/catalog';
 
 // Dynamic (it reads searchParams); the data itself is tag-cached in lib/services/catalog.ts.
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+/** Title and description come from the layout; only the canonical and robots depend on the query. */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  const filters = parseArrangementsQuery(await searchParams);
+  const robots = catalogRobots(filters, ARRANGEMENTS_DEFAULT_LIMIT);
+  return { alternates: { canonical: catalogCanonical('/arrangements', filters, ARRANGEMENTS_DEFAULT_LIMIT) }, ...(robots ? { robots } : {}) };
+}
 
 /**
  * The arrangements catalog, rendered on the server from the URL
@@ -19,9 +28,9 @@ export default async function ArrangementsPage({ searchParams }: { searchParams:
   const filters = parseArrangementsQuery(await searchParams);
 
   return (
-    <div className="container mx-auto py-20">
+    <div className="container mx-auto px-4 py-10 sm:py-14">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold text-center mb-8">Arrangements</h1>
+        <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-tight text-brand-midnight mb-6">Arrangements</h1>
 
         <ResaleCallout kind="catalog" className="mb-8" />
 

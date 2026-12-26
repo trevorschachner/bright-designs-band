@@ -59,46 +59,46 @@ function ConfirmEmailContent() {
   const getStatusIcon = () => {
     switch (status) {
       case 'loading':
-        return <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
+        return <Loader2 className="w-8 h-8 text-brand-midnight animate-spin" />
       case 'success':
-        return <CheckCircle className="w-8 h-8 text-green-500" />
+        return <CheckCircle className="w-8 h-8 text-success" />
       case 'error':
-        return <XCircle className="w-8 h-8 text-red-500" />
+        return <XCircle className="w-8 h-8 text-destructive" />
     }
   }
 
   const getStatusColor = () => {
     switch (status) {
       case 'loading':
-        return 'border-blue-200 bg-blue-50'
+        return 'border-border bg-muted/30'
       case 'success':
-        return 'border-green-200 bg-green-50'
+        return 'border-success/30 bg-success/10'
       case 'error':
-        return 'border-red-200 bg-red-50'
+        return 'border-destructive/30 bg-destructive/10'
     }
   }
 
   const getMessageColor = () => {
     switch (status) {
       case 'loading':
-        return 'text-blue-800'
+        return 'text-brand-midnight'
       case 'success':
-        return 'text-green-800'
+        return 'text-success'
       case 'error':
-        return 'text-red-800'
+        return 'text-destructive'
     }
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-bright-primary/5 via-white to-bright-third/5 flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <Card className="frame-card">
+        <Card>
           <CardHeader className="text-center space-y-4 pb-8">
-            <div className="mx-auto w-16 h-16 bg-bright-primary rounded-xl flex items-center justify-center">
-              <Music className="w-8 h-8 text-foreground" />
+            <div className="mx-auto w-16 h-16 bg-action rounded-xl flex items-center justify-center">
+              <Music className="w-8 h-8 text-action-foreground" />
             </div>
             <div>
-              <CardTitle className="text-2xl font-bold text-foreground font-primary">
+              <CardTitle className="text-2xl font-bold text-foreground font-heading">
                 Email Confirmation
               </CardTitle>
               <CardDescription className="text-muted-foreground mt-2">
@@ -121,10 +121,10 @@ function ConfirmEmailContent() {
 
             {status === 'success' && (
               <div className="text-center space-y-4">
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <Mail className="w-6 h-6 text-green-600 mx-auto mb-2" />
-                  <p className="text-sm text-green-800 font-medium">Account Verified!</p>
-                  <p className="text-xs text-green-700 mt-1">
+                <div className="bg-success/10 border border-success/30 rounded-lg p-4">
+                  <Mail className="w-6 h-6 text-success mx-auto mb-2" />
+                  <p className="text-sm text-success font-medium">Account Verified!</p>
+                  <p className="text-xs text-success mt-1">
                     You&apos;ll be redirected to the login page in a few seconds.
                   </p>
                 </div>
@@ -138,10 +138,10 @@ function ConfirmEmailContent() {
 
             {status === 'error' && (
               <div className="text-center space-y-4">
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                  <XCircle className="w-6 h-6 text-red-600 mx-auto mb-2" />
-                  <p className="text-sm text-red-800 font-medium">Verification Failed</p>
-                  <p className="text-xs text-red-700 mt-1">
+                <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-4">
+                  <XCircle className="w-6 h-6 text-destructive mx-auto mb-2" />
+                  <p className="text-sm text-destructive font-medium">Verification Failed</p>
+                  <p className="text-xs text-destructive mt-1">
                     The confirmation link may have expired or been used already.
                   </p>
                 </div>
@@ -187,15 +187,15 @@ function ConfirmEmailContent() {
 export default function ConfirmEmailPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gradient-to-br from-bright-primary/5 via-white to-bright-third/5 flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4">
         <div className="w-full max-w-md">
-          <Card className="frame-card">
+          <Card>
             <CardHeader className="text-center space-y-4 pb-8">
-              <div className="mx-auto w-16 h-16 bg-bright-primary rounded-xl flex items-center justify-center">
-                <Music className="w-8 h-8 text-foreground" />
+              <div className="mx-auto w-16 h-16 bg-action rounded-xl flex items-center justify-center">
+                <Music className="w-8 h-8 text-action-foreground" />
               </div>
               <div>
-                <CardTitle className="text-2xl font-bold text-foreground font-primary">
+                <CardTitle className="text-2xl font-bold text-foreground font-heading">
                   Email Confirmation
                 </CardTitle>
                 <CardDescription className="text-muted-foreground mt-2">
@@ -204,9 +204,9 @@ export default function ConfirmEmailPage() {
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
-              <Alert className="border-blue-200 bg-blue-50">
-                <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-                <AlertDescription className="text-blue-800">
+              <Alert className="border-border bg-muted/30">
+                <Loader2 className="w-8 h-8 text-brand-midnight animate-spin" />
+                <AlertDescription className="text-brand-midnight">
                   Please wait while we confirm your email address...
                 </AlertDescription>
               </Alert>

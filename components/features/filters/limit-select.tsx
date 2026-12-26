@@ -27,7 +27,8 @@ export function LimitSelect({ limit, options, defaultLimit }: LimitSelectProps) 
     else params.set('limit', String(next));
     params.delete('page');
     const qs = params.toString();
-    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
+    // A discrete change: push, so Back returns to the previous page size.
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   };
 
   return (

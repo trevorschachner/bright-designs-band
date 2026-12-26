@@ -78,7 +78,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </nav>
 
           {article.isDraft ? (
-            <p className="mb-6 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
+            <p className="mb-6 inline-block rounded-full bg-muted px-3 py-1 text-xs font-semibold text-foreground">
               Draft: not published. Visible on preview links only.
             </p>
           ) : null}

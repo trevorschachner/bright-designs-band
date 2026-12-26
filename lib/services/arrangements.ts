@@ -7,7 +7,7 @@
 import { db } from '@/lib/database';
 import { mediaProxyUrl } from '@/lib/media/public-url';
 import { arrangementPieces, arrangements, arrangementsToTags, files, showArrangements, shows } from '@/lib/database/schema';
-import { and, asc, eq, exists, inArray, sql, count } from 'drizzle-orm';
+import { and, asc, desc, eq, exists, inArray, sql, count, type SQL } from 'drizzle-orm';
 import { buildTableQuery } from '@/lib/filters/table-query';
 import type { FilterState } from '@/lib/filters/types';
 import { TAGS } from '@/lib/cache-tags';
@@ -32,7 +32,6 @@ export const ARRANGEMENT_PUBLIC_COLUMNS = {
   ensembleSize: true,
   youtubeUrl: true,
   commissioned: true,
-  sampleScoreUrl: true,
   displayOrder: true,
 } as const;
 
@@ -51,10 +50,20 @@ export type ArrangementListItem = {
   title: string;
   composer: string | null;
   durationSeconds: number | null;
-  sampleScoreUrl: string | null;
   files: { id: number; fileType: string; url: string }[];
   showArrangements: { show: { id: number; title: string; slug: string } | null }[];
 };
+
+/**
+ * The catalog's order when the visitor picks none: parts staff marked
+ * Featured first (#131), then by title. Titles repeat, so the primary key ends
+ * it: a paged read needs a unique last key (#129).
+ */
+export const ARRANGEMENTS_DEFAULT_ORDER: SQL[] = [
+  desc(arrangements.featured),
+  asc(arrangements.title),
+  asc(arrangements.id),
+];
 
 /**
  * One page of the arrangements catalog. Throws UnknownFilterFieldError for a
@@ -85,7 +94,7 @@ async function fetchArrangementsPage(
             )
         ),
     },
-    defaultOrderBy: [arrangements.title],
+    defaultOrderBy: ARRANGEMENTS_DEFAULT_ORDER,
   });
 
   const countQuery = db.select({ count: count() }).from(arrangements);
@@ -104,8 +113,7 @@ async function fetchArrangementsPage(
         title: true,
         composer: true,
         durationSeconds: true,
-        sampleScoreUrl: true,
-      },
+            },
       with: {
         // One audio file per row, not every public file the arrangement has.
         files: {
@@ -134,7 +142,7 @@ async function fetchArrangementsPage(
 }
 
 /** Cached per serialised filter; call it through `queryArrangements` (./catalog.ts). */
-export const getArrangementsPage = cachedRead('arrangements-page-v4', fetchArrangementsPage, {
+export const getArrangementsPage = cachedRead('arrangements-page-v6', fetchArrangementsPage, {
   tags: () => [TAGS.arrangements, TAGS.shows, TAGS.tags],
   atBuildWithoutDb: { data: [] as ArrangementListItem[], total: 0 },
   revalidate: (filterState) => (filterState.search ? SEARCH_REVALIDATE_SECONDS : REVALIDATE_SECONDS),
@@ -182,7 +190,7 @@ async function fetchArrangementForApi(id: number) {
 
 export type ArrangementApiDetail = NonNullable<Awaited<ReturnType<typeof fetchArrangementForApi>>>;
 
-export const getArrangementForApi = cachedRead('arrangement-api-v3', fetchArrangementForApi, {
+export const getArrangementForApi = cachedRead('arrangement-api-v4', fetchArrangementForApi, {
   tags: (id) => [TAGS.arrangements, TAGS.arrangement(id), TAGS.shows, TAGS.tags],
   atBuildWithoutDb: null as ArrangementApiDetail | null,
 });
@@ -216,7 +224,6 @@ export type ArrangementDetail = {
   scene: string | null;
   ensembleSize: string | null;
   commissioned: string | null;
-  sampleScoreUrl: string | null;
   /** The first show (by order index) the arrangement belongs to, or null. */
   show: ArrangementDetailShow | null;
   /** Public files only, in display order. */
@@ -247,8 +254,7 @@ async function fetchArrangementDetail(slug: string): Promise<ArrangementDetail |
       scene: true,
       ensembleSize: true,
       commissioned: true,
-      sampleScoreUrl: true,
-    },
+        },
     with: {
       showArrangements: {
         columns: {},
@@ -319,7 +325,7 @@ async function fetchArrangementDetail(slug: string): Promise<ArrangementDetail |
  * (and that show's art files, which invalidate through `invalidateShow`), and
  * its pieces.
  */
-export const getArrangementBySlug = cachedRead('arrangement-detail-v2', fetchArrangementDetail, {
+export const getArrangementBySlug = cachedRead('arrangement-detail-v3', fetchArrangementDetail, {
   tags: () => [TAGS.arrangements, TAGS.shows, TAGS.pieces],
   atBuildWithoutDb: null as ArrangementDetail | null,
 });

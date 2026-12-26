@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { sendEmail } from '@/lib/email/service';
+import { getAdminRecipients, TEAM_REPLY_ADDRESS } from '@/lib/email/recipients';
 import { generateContactEmailTemplate, generateCustomerConfirmationTemplate } from '@/lib/email/templates';
 import { db } from '@/lib/database';
 import { contactSubmissions } from '@/lib/database/schema';
@@ -12,22 +14,13 @@ import { trackServerEvent } from '@/lib/observability/events';
 import { reportError } from '@/lib/observability/report-error';
 import { syncSubmissionToAttio, type AttioSubmission } from '@/lib/integrations/attio';
 import { getPublicSiteUrl } from '@/lib/env';
+import { getResource } from '@/lib/services/resources';
 import { eq } from 'drizzle-orm';
 import { FREE_SHOW_PUBLIC_NAME, FREE_SHOW_TITLE, FREE_SHOW_TYPE, freeShowMessage, freeShowOpen } from '@/lib/free-show';
 
 const RATE_LIMIT = { limit: 5, windowMinutes: 10 };
 
-const ADMIN_EMAIL_FALLBACK = 'hello@brightdesigns.band';
-const ADMIN_EMAIL_ADDRESS = 'hello@brightdesigns.band';
-const getAdminRecipients = (): string[] => {
-  const env = getEnv();
-  if (env.ADMIN_EMAIL_ADDRESSES) return env.ADMIN_EMAIL_ADDRESSES;
-
-  return (env.ADMIN_EMAIL ?? ADMIN_EMAIL_FALLBACK)
-    .split(',')
-    .map(email => email.trim())
-    .filter(Boolean);
-};
+const ADMIN_EMAIL_ADDRESS = TEAM_REPLY_ADDRESS;
 
 type SendEmailPayload = Parameters<typeof sendEmail>[0];
 
@@ -63,14 +56,31 @@ async function syncToAttio(submissionId: number | undefined, submission: AttioSu
   }
 }
 
-async function sendEmailOrThrow(
-  payload: SendEmailPayload,
-  context: string
+/**
+ * Sends one email and says whether it went out. Never throws: the caller
+ * decides, by what the visitor can fix, whether a failure fails the request.
+ */
+async function trySendEmail(payload: SendEmailPayload): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    const result = await sendEmail(payload);
+    return result.success ? { ok: true } : { ok: false, error: result.error ?? 'unknown error' };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/**
+ * Records on the stored row whether the admin notification went out and any
+ * email error, so /admin/inquiries can show it. Never rejects.
+ */
+async function recordEmailOutcome(
+  submissionId: number,
+  outcome: { emailSent: boolean; emailSentAt: Date | null; emailError: string | null }
 ): Promise<void> {
-  const result = await sendEmail(payload);
-  if (!result.success) {
-    console.error(`[contact] Failed to send ${context}: ${result.error}`);
-    throw new Error(`Failed to send ${context}.`);
+  try {
+    await db.update(contactSubmissions).set(outcome).where(eq(contactSubmissions.id, submissionId));
+  } catch (error) {
+    await reportError(error, { operation: 'contact.recordEmailOutcome', submissionId });
   }
 }
 
@@ -87,7 +97,7 @@ export async function POST(request: NextRequest) {
     const validated = contactSubmissionSchema.safeParse(body);
     if (!validated.success) {
       return NextResponse.json(
-        { error: 'Bad request', details: validated.error.flatten() },
+        { error: 'Bad request', details: z.flattenError(validated.error) },
         { status: 400 }
       );
     }
@@ -118,6 +128,19 @@ export async function POST(request: NextRequest) {
     }
 
     const { name, email, type } = rest;
+
+    // A guide request names the guide by id; its title comes from the
+    // database, never from the client. Only an active, gated resource can be
+    // requested this way.
+    let guideTitle: string | undefined;
+    if (type === 'resource_download') {
+      const resource = rest.resourceId ? await getResource(String(rest.resourceId)) : null;
+      if (!resource || !resource.isActive || !resource.requiresContactForm) {
+        return NextResponse.json({ error: 'Unknown guide' }, { status: 400 });
+      }
+      guideTitle = resource.title;
+    }
+    const guideMessage = guideTitle ? `Requested "${guideTitle}" — please send it to them.` : undefined;
     // Free-show sign-ups carry their answers as separate fields; folding them
     // into the message is what stores, emails and syncs them.
     const isFreeShow = type === FREE_SHOW_TYPE;
@@ -139,9 +162,14 @@ export async function POST(request: NextRequest) {
         lastName: name?.split(' ')?.slice(1).join(' ') || '',
         email,
         phone: rest.phone || null,
-        service: type === 'resource_download' ? 'Visual Technique Guide Download' : isFreeShow ? FREE_SHOW_TITLE : ((rest.services?.length ? rest.services.join(', ') : (type || 'General Contact'))),
-        message: message || (type === 'resource_download' ? 'Resource Download Request' : ''),
-        privacyAgreed: true, // Assuming consent is given by submitting
+        service: guideTitle ?? (isFreeShow ? FREE_SHOW_TITLE : ((rest.services?.length ? rest.services.join(', ') : (type || 'General Contact')))),
+        // The inquiry form's only free-text box ("Notes or questions") posts
+        // as `instrumentation`; the email and Attio show it under that name,
+        // so only the stored row folds it into `message`.
+        message:
+          [message, rest.instrumentation].filter((part) => part?.trim()).join('\n\n') ||
+          guideMessage ||
+          '',
         source: submissionSource,
         status: 'new',
         ipAddress: ip,
@@ -153,8 +181,9 @@ export async function POST(request: NextRequest) {
       submissionId = row?.id;
       stored = true;
     } catch (dbError) {
-      console.error('Failed to save contact submission to database:', dbError);
-      // Continue to send email even if DB save fails
+      // Carry on: the admin email below becomes the only record, marked
+      // [NOT SAVED]. If that fails too the request fails (see below).
+      await reportError(dbError, { operation: 'contact.insert', type });
     }
     // Only the form type and source: never the submitter's email or name.
     if (stored) await trackServerEvent('contact.received', { type: type ?? null, source: submissionSource });
@@ -169,12 +198,12 @@ export async function POST(request: NextRequest) {
       phone: rest.phone,
       school: rest.school,
       role: rest.role,
-      showInterest,
+      showInterest: guideTitle ?? showInterest,
       bandSize: rest.bandSize,
       abilityLevel: rest.abilityLevel,
       instrumentation: rest.instrumentation,
       services: rest.services,
-      message,
+      message: guideMessage ?? message,
       referralSource: rest.referralSource,
       referralBandDirector: rest.referralBandDirector,
       pageUrl: rest.pageUrl,
@@ -186,14 +215,19 @@ export async function POST(request: NextRequest) {
     });
 
     try {
-      if (type === 'inquiry') {
-        // Build a plain email using our templates module
-        const subject = `New Show Inquiry from ${name || 'Unknown'}`;
-        const services = toServiceCategories(rest.services);
+      // Each branch builds the staff notification and, where there is one,
+      // the visitor's confirmation. Sending is shared below, so the error
+      // policy is the same for every form.
+      const firstName = name?.split(' ')?.[0] || name || 'Friend';
+      const lastName = name?.split(' ')?.slice(1).join(' ') || '';
+      let admin: SendEmailPayload;
+      let confirmation: SendEmailPayload | undefined;
 
+      if (type === 'inquiry') {
+        const services = toServiceCategories(rest.services);
         const emailData = {
-          firstName: name?.split(' ')?.[0] || name || 'Friend',
-          lastName: name?.split(' ')?.slice(1).join(' ') || '',
+          firstName,
+          lastName,
           email,
           phone: rest.phone,
           school: rest.school,
@@ -203,145 +237,144 @@ export async function POST(request: NextRequest) {
           instrumentation: rest.instrumentation,
           services,
           message: message || '',
-          privacyAgreed: true,
           source: submissionSource,
           referralSource: rest.referralSource,
           referralBandDirector: rest.referralBandDirector,
           pageUrl: rest.pageUrl,
           referrerUrl: rest.referrerUrl,
         };
-
-        const { html, text } = generateContactEmailTemplate(emailData);
-
-        await sendEmailOrThrow({
+        admin = {
           to: getAdminRecipients(),
-          subject,
-          html,
-          text,
+          subject: `New Show Inquiry from ${name || 'Unknown'}`,
+          ...generateContactEmailTemplate(emailData),
           replyTo: email,
-        }, 'admin inquiry notification');
-
-        const confirmation = generateCustomerConfirmationTemplate(emailData, 'inquiry');
-
-        await sendEmailOrThrow({
+        };
+        confirmation = {
           to: email,
           subject: 'We got your show inquiry!',
           replyTo: ADMIN_EMAIL_ADDRESS,
-          html: confirmation.html,
-          text: confirmation.text,
-        }, 'customer inquiry confirmation');
-
+          ...generateCustomerConfirmationTemplate(emailData, 'inquiry'),
+        };
       } else if (type === 'resource_download') {
-        const subject = `Guide request: Visual Technique Guide - ${name || 'Unknown'}`;
-        const resourceServices: ServiceCategory[] = ['visual-technique-guide'];
-      
+        const resourceServices: ServiceCategory[] = ['guide'];
         const emailData = {
-          firstName: name?.split(' ')?.[0] || name || 'Friend',
-          lastName: name?.split(' ')?.slice(1).join(' ') || '',
+          firstName,
+          lastName,
           email,
           school: rest.school,
-          role: rest.role, // Capture role if provided
+          role: rest.role,
           services: resourceServices,
-          message: 'Requested the Visual Technique Guide — please send it to them.',
-          privacyAgreed: true,
+          message: guideMessage ?? '',
           source: submissionSource,
           pageUrl: rest.pageUrl,
           referrerUrl: rest.referrerUrl,
         };
-
-        const { html, text } = generateContactEmailTemplate(emailData);
-
-        // Notification to admin
-        await sendEmailOrThrow({
+        // Staff send the guide by hand, so there is no visitor confirmation.
+        admin = {
           to: getAdminRecipients(),
-          subject,
-          html,
-          text,
+          subject: `Guide request: ${guideTitle} - ${name || 'Unknown'}`,
+          ...generateContactEmailTemplate(emailData),
           replyTo: email,
-        }, 'admin guide request notification');
-
-        // We could send a specific confirmation/download link email to the user here if we wanted
-        // For now, we'll stick to just the notification to admin as requested ("get an internal notification")
-
+        };
       } else if (isFreeShow) {
-        const subject = `${FREE_SHOW_TITLE} entry from ${name || 'Unknown'}`;
-
         const emailData = {
-          firstName: name?.split(' ')?.[0] || name || 'Friend',
-          lastName: name?.split(' ')?.slice(1).join(' ') || '',
+          firstName,
+          lastName,
           email,
           school: rest.school,
           showInterest,
           bandSize: rest.bandSize,
           services: [],
           message: message || '',
-          privacyAgreed: true,
           source: submissionSource,
           pageUrl: rest.pageUrl,
           referrerUrl: rest.referrerUrl,
         };
-
-        const { html, text } = generateContactEmailTemplate(emailData);
-
-        await sendEmailOrThrow({
+        admin = {
           to: getAdminRecipients(),
-          subject,
-          html,
-          text,
+          subject: `${FREE_SHOW_TITLE} entry from ${name || 'Unknown'}`,
+          ...generateContactEmailTemplate(emailData),
           replyTo: email,
-        }, 'admin free show entry notification');
-
-        const confirmation = generateCustomerConfirmationTemplate(emailData, 'free_show_signup');
-
-        await sendEmailOrThrow({
+        };
+        confirmation = {
           to: email,
           subject: `You're entered in the ${FREE_SHOW_PUBLIC_NAME}!`,
           replyTo: ADMIN_EMAIL_ADDRESS,
-          html: confirmation.html,
-          text: confirmation.text,
-        }, 'customer free show confirmation');
-
+          ...generateCustomerConfirmationTemplate(emailData, 'free_show_signup'),
+        };
       } else {
-        // General contact: use same templates
-        const subject = `New Contact from ${name || 'Unknown'}`;
         const services = toServiceCategories(rest.services);
-
         const emailData = {
-          firstName: name?.split(' ')?.[0] || name || 'Friend',
-          lastName: name?.split(' ')?.slice(1).join(' ') || '',
+          firstName,
+          lastName,
           email,
           phone: rest.phone,
           school: rest.school,
           showInterest: rest.showInterest,
           services,
           message: message || '',
-          privacyAgreed: true,
           source: submissionSource,
           referralSource: rest.referralSource,
           referralBandDirector: rest.referralBandDirector,
           pageUrl: rest.pageUrl,
           referrerUrl: rest.referrerUrl,
         };
-
-        const { html, text } = generateContactEmailTemplate(emailData);
-
-        await sendEmailOrThrow({
+        admin = {
           to: getAdminRecipients(),
-          subject,
-          html,
-          text,
+          subject: `New Contact from ${name || 'Unknown'}`,
+          ...generateContactEmailTemplate(emailData),
           replyTo: email,
-        }, 'admin general contact notification');
-
-        const confirmation = generateCustomerConfirmationTemplate(emailData, 'contact');
-
-        await sendEmailOrThrow({
+        };
+        confirmation = {
           to: email,
           subject: 'We got your message!',
           replyTo: ADMIN_EMAIL_ADDRESS,
-          html: confirmation.html,
-          text: confirmation.text,
-        }, 'customer general confirmation');
+          ...generateCustomerConfirmationTemplate(emailData, 'contact'),
+        };
+      }
+
+      // Error policy: never report success when neither the row nor the
+      // admin email exists. Once the row is stored, an email failure is
+      // reported and recorded on the row, and the visitor still gets 200 —
+      // a retry would only duplicate the row, the email and the Attio note.
+      if (!stored) admin = { ...admin, subject: `[NOT SAVED] ${admin.subject}` };
+      const adminResult = await trySendEmail(admin);
+      if (!adminResult.ok) {
+        await reportError(new Error(`Admin notification failed: ${adminResult.error}`), {
+          operation: 'contact.adminEmail',
+          type,
+          submissionId,
+          stored,
+        });
+        if (!stored) {
+          return NextResponse.json(
+            { error: 'Something went wrong. Please try again later.' },
+            { status: 500 }
+          );
+        }
+      }
+
+      // A failed confirmation (a typo'd address, a bad domain) never fails
+      // the request: the inquiry reached us.
+      const confirmationResult = confirmation ? await trySendEmail(confirmation) : undefined;
+      if (confirmationResult && !confirmationResult.ok) {
+        await reportError(new Error(`Customer confirmation failed: ${confirmationResult.error}`), {
+          operation: 'contact.confirmationEmail',
+          type,
+          submissionId,
+        });
+      }
+
+      if (stored && submissionId !== undefined) {
+        const errors = [
+          adminResult.ok ? undefined : `admin: ${adminResult.error}`,
+          confirmationResult && !confirmationResult.ok ? `confirmation: ${confirmationResult.error}` : undefined,
+        ].filter(Boolean);
+        await recordEmailOutcome(submissionId, {
+          emailSent: adminResult.ok,
+          emailSentAt: adminResult.ok ? new Date() : null,
+          emailError: errors.length ? errors.join('; ').slice(0, 1000) : null,
+        });
       }
     } finally {
       await attio;

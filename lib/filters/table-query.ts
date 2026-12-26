@@ -1,4 +1,5 @@
-import { and, sql, type SQL } from 'drizzle-orm'
+import { and, asc, getTableColumns, or, sql, type SQL } from 'drizzle-orm'
+import { likePattern } from './admin-search'
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core'
 import { QueryBuilder } from './query-builder'
 import type { FilterState } from './types'
@@ -23,12 +24,25 @@ export type RelationHandler = (ids: number[]) => SQL
 export interface TableQueryOptions {
   /** Columns a free-text search should cover. */
   searchable?: string[]
+  /**
+   * More places a free-text search matches (OR'd with `searchable`), given the
+   * escaped `%term%` pattern: e.g. an exists subquery over tag names.
+   */
+  searchAlso?: ((pattern: string) => SQL)[]
   /** Filter fields that are relations rather than columns, keyed by field name. */
   relations?: Record<string, RelationHandler>
   /** Predicates the route adds itself, e.g. a `featured` flag. */
   extra?: SQL[]
-  /** Ordering to use when the caller asked for none. */
+  /**
+   * Ordering to use when the caller asked for none. End it in the primary key:
+   * a paged read needs a unique final key or pages can repeat and skip rows.
+   */
   defaultOrderBy?: OrderBy[]
+  /**
+   * What to order by for a sort field when the bare column is wrong, e.g.
+   * a text `m:ss` duration that must sort as seconds. Still nulls last.
+   */
+  sortExpressions?: Record<string, SQL>
 }
 
 /** Drizzle accepts a bare column or an SQL expression for ordering. */
@@ -44,12 +58,15 @@ export function buildTableQuery(
   filterState: FilterState,
   options: TableQueryOptions = {}
 ): TableQueryPlan {
-  const { searchable = [], relations = {}, extra = [], defaultOrderBy = [] } = options
+  const { searchable = [], searchAlso = [], relations = {}, extra = [], defaultOrderBy = [], sortExpressions = {} } = options
   const predicates: SQL[] = []
 
-  if (filterState.search && searchable.length > 0) {
-    const search = QueryBuilder.buildSearchCondition(table, filterState.search, searchable)
-    if (search) predicates.push(search)
+  if (filterState.search && (searchable.length > 0 || searchAlso.length > 0)) {
+    const columns = QueryBuilder.buildSearchCondition(table, filterState.search, searchable)
+    const pattern = likePattern(filterState.search)
+    const parts = [...(columns ? [columns] : []), ...searchAlso.map((build) => build(pattern))]
+    if (parts.length === 1) predicates.push(parts[0])
+    else if (parts.length > 1) predicates.push(or(...parts)!)
   }
 
   const conditions = filterState.conditions ?? []
@@ -80,14 +97,33 @@ export function buildTableQuery(
     predicates.length === 0 ? undefined : predicates.length === 1 ? predicates[0] : and(...predicates)
 
   const sort = filterState.sort ?? []
-  const orderBy = sort.length > 0 ? buildOrderBy(table, sort) : defaultOrderBy
+  const orderBy = sort.length > 0 ? buildOrderBy(table, sort, sortExpressions) : defaultOrderBy
 
   return { where, orderBy }
 }
 
-function buildOrderBy(table: PgTable, sort: FilterState['sort']): OrderBy[] {
+/**
+ * The chosen sort, then the primary key. Postgres keeps no stable order among
+ * ties between LIMIT/OFFSET queries, and the catalog sorts tie a lot (most
+ * shows have popularity 0, many have no duration), so without a unique last
+ * key page 2 could repeat an item from page 1 and skip another (#129).
+ */
+function buildOrderBy(table: PgTable, sort: FilterState['sort'], expressions: Record<string, SQL>): OrderBy[] {
+  const chosen = sortTerms(table, sort, expressions)
+  const key = primaryKeyOf(table)
+  const last = sort[sort.length - 1]
+  const endsInKey = last && !(last.field in expressions) && table[last.field as keyof typeof table] === key
+  return !key || endsInKey ? chosen : [...chosen, asc(key)]
+}
+
+/** The table's single-column primary key, if it has one. */
+function primaryKeyOf(table: PgTable): PgColumn | undefined {
+  return Object.values(getTableColumns(table)).find((c) => c.primary)
+}
+
+function sortTerms(table: PgTable, sort: FilterState['sort'], expressions: Record<string, SQL>): OrderBy[] {
   return sort.map(entry => {
-    const column = table[entry.field as keyof typeof table] as PgColumn | undefined
+    const column = expressions[entry.field] ?? (table[entry.field as keyof typeof table] as PgColumn | undefined)
     if (!column) throw new UnknownFilterFieldError(entry.field)
     // Blanks last either way: Postgres puts nulls first on desc, which buried
     // the real values under every row with an unset field.

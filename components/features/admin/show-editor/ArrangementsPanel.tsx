@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import type { GalleryFile } from '@/components/features/file-gallery';
+import type { GalleryFile } from '@/components/features/admin/file-gallery';
 import { deleteArrangement, reorderArrangements } from '@/lib/actions/arrangements';
 import { moveItem, type PieceSummary } from '@/lib/pieces/editor';
 import type { EditableArrangement } from '@/lib/services/admin';
@@ -27,6 +27,7 @@ import { formatDuration } from '@/lib/utils';
 import { ERROR_TEXT } from './action-errors';
 import { ArrangementForm } from './ArrangementForm';
 import { FilesPanel } from './FilesPanel';
+import { PerusalScoreSlot } from './PerusalScoreSlot';
 import { PiecesPanel } from './PiecesPanel';
 import type { TagOption } from './ShowFields';
 
@@ -115,7 +116,7 @@ export function ArrangementsPanel({ showId, showPercussionArranger, arrangements
 
       <div className="space-y-6">
         {arrangements.map((arrangement, index) => (
-          <Card key={arrangement.id} className="frame-card">
+          <Card key={arrangement.id} className="p-6">
             <CardContent className="p-6">
               {editingId === arrangement.id ? (
                 <div className="space-y-4">
@@ -214,6 +215,7 @@ export function ArrangementsPanel({ showId, showPercussionArranger, arrangements
                   </div>
 
                   <PiecesPanel arrangement={arrangement} allPieces={allPieces} />
+                  <PerusalScoreSlot showId={showId} arrangementId={arrangement.id} score={arrangement.perusalScore} />
                   <FilesPanel
                     showId={showId}
                     arrangementId={arrangement.id}

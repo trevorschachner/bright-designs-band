@@ -5,11 +5,11 @@ import { AI_CRAWLERS, BLOCKED_CRAWLERS } from '@/lib/seo/crawlers'
 /**
  * /robots.txt: everyone may crawl the public site except SEO-tool scrapers.
  * No Crawl-delay. `/api/` and `/admin` are not pages: a crawler gains nothing
- * there. (`/api/export/*` is fetched by Google Sheets IMPORTDATA, which does
+ * there, and `/my-show/` holds directors' private build links. (`/api/export/*` is fetched by Google Sheets IMPORTDATA, which does
  * not read robots.txt, so it is unaffected.) A named group replaces `*` for
  * that agent, so the AI group repeats the disallows.
  */
-const NOT_PAGES = ['/api/', '/admin']
+const NOT_PAGES = ['/api/', '/admin', '/my-show/']
 
 export default function robots(): MetadataRoute.Robots {
   const base = getPublicSiteUrl().replace(/\/+$/, '')

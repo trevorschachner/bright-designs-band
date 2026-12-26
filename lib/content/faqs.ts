@@ -8,7 +8,7 @@ export type FaqSection = { category: string; items: Faq[] }
 
 export const FAQ_SECTIONS: FaqSection[] = [
   {
-    category: 'Getting Started',
+    category: 'Getting started',
     items: [
       {
         question: 'How do I get started with Bright Designs?',
@@ -20,12 +20,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'Do you work with bands outside South Carolina?',
-        answer: 'Yes — we work with programs nationwide across all competitive circuits and levels. Distance is no barrier. Most of our collaboration happens remotely through video calls, shared documents, and audio/score deliveries.',
+        answer: 'Yes. Most of our work happens remotely through video calls, shared documents, and audio and score deliveries.',
       },
     ],
   },
   {
-    category: 'Shows & Design',
+    category: 'Shows and design',
     items: [
       {
         question: 'How long does a custom show take?',
@@ -33,7 +33,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'Can you adapt shows for different ensemble sizes?',
-        answer: 'Yes. Our arrangements scale from small bands to large programs. We write specifically to your instrumentation and ability level — not a one-size-fits-all template.',
+        answer: 'Yes. We write to your instrumentation and the level your students play at, whether that\'s a small band or a large program.',
       },
       {
         question: 'Can we buy a show or arrangement from your site?',
@@ -46,11 +46,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
     ],
   },
   {
-    category: 'Process & Revisions',
+    category: 'Process and revisions',
     items: [
       {
         question: 'What does the design process look like?',
-        answer: 'We start with a consultation, then contracts, then concept development. From there we move into design drafts with regular delivery checkpoints. You give feedback throughout — this is a collaborative process, not a one-and-done delivery. We finish with final materials and stay available for support all season.',
+        answer: 'We start with a consultation, then contracts, then concept development. From there we move into design drafts with regular delivery checkpoints. You give feedback at each checkpoint. We finish with final materials and stay available for support all season.',
       },
       {
         question: 'How many rounds of revisions are included?',
@@ -63,7 +63,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
     ],
   },
   {
-    category: 'Music & Licensing',
+    category: 'Music and licensing',
     items: [
       {
         question: 'Do you handle music licensing, or does the band need to do that?',
@@ -80,7 +80,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
     ],
   },
   {
-    category: 'Pricing & Availability',
+    category: 'Pricing and availability',
     items: [
       {
         question: 'How much does a show cost?',
@@ -88,7 +88,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'What competitive circuits do you have experience with?',
-        answer: 'All levels — from BOA and WGI to state and regional associations. Whether you\'re competing at a local festival or a national championship, we know what judges look for and design accordingly.',
+        answer: 'We\'ve written for bands in BOA, WGI, and state and regional associations, from local festivals up to national championships.',
       },
     ],
   },

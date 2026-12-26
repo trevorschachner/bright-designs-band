@@ -10,11 +10,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Music, FileText, ExternalLink, MessageSquare } from "lucide-react";
+import { Music, MessageSquare } from "lucide-react";
 import { arrangementContactHref } from "@/lib/contact-link";
 import type { ArrangementListItem } from "@/lib/services/arrangements";
 import { CatalogPlayButton } from "./CatalogPlayButton";
 import { durationLabel } from "@/lib/display";
+import { AddToShowButton } from "@/components/features/build/AddToShowButton";
+import type { BuildArrangement } from "@/lib/build/types";
 
 const toTrack = (arrangement: ArrangementListItem, src: string) => ({
   src,
@@ -22,6 +24,23 @@ const toTrack = (arrangement: ArrangementListItem, src: string) => ({
   showTitle: arrangement.showArrangements?.[0]?.show?.title,
   arrangementId: arrangement.id,
 });
+
+/** A catalog row as the show builder takes it. The role is filled in when /build refreshes its lines. */
+const toBuild = (arrangement: ArrangementListItem, audioUrl: string | undefined): BuildArrangement => {
+  const show = arrangement.showArrangements?.[0]?.show;
+  return {
+    id: arrangement.id,
+    slug: arrangement.slug,
+    title: arrangement.title || 'Arrangement',
+    scene: null,
+    durationSeconds: arrangement.durationSeconds,
+    composer: arrangement.composer,
+    audioUrl: audioUrl ?? null,
+    showId: show?.id ?? null,
+    showTitle: show?.title ?? null,
+    showSlug: show?.slug ?? null,
+  };
+};
 
 /**
  * One server-rendered page of arrangements: the table (sm and up) and the
@@ -35,86 +54,59 @@ export function ArrangementResults({ items }: { items: ArrangementListItem[] }) 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-[25%]">Title</TableHead>
-              <TableHead className="w-[20%]">Show</TableHead>
+              <TableHead className="w-[27%]">Title</TableHead>
+              <TableHead className="w-[19%]">Show</TableHead>
               <TableHead className="w-[15%]">Composer</TableHead>
-              <TableHead className="w-[10%]">Duration</TableHead>
-              <TableHead className="w-[20%]">Audio</TableHead>
-              <TableHead className="w-[10%] text-right">Actions</TableHead>
+              <TableHead className="w-[7%]">Length</TableHead>
+              <TableHead className="w-[11%]">Audio</TableHead>
+              <TableHead className="w-[21%] text-right"><span className="sr-only">Add to your show, or ask</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((arrangement) => {
               const title = arrangement.title || 'Arrangement';
-              const composer = arrangement.composer;
-              const duration = arrangement.durationSeconds;
-              const files = arrangement.files || [];
-              const audio = files.find(f => f.fileType === 'audio');
-              const sampleScore = arrangement.sampleScoreUrl;
-
+              const audio = (arrangement.files || []).find((f) => f.fileType === 'audio');
               const associatedShow = arrangement.showArrangements?.[0]?.show;
 
               return (
                 <TableRow key={arrangement.id} className="group">
                   <TableCell className="font-medium">
-                    <Link 
+                    <Link
                       href={`/arrangements/${arrangement.slug}`}
-                      className="text-brand-midnight hover:underline font-primary text-lg"
+                      className="text-brand-midnight hover:underline font-heading text-lg"
                     >
                       {title}
                     </Link>
                   </TableCell>
                   <TableCell>
                     {associatedShow ? (
-                      <Link 
-                        href={`/shows/${associatedShow.slug}`}
-                        className="text-muted-foreground hover:text-primary hover:underline"
-                      >
+                      <Link href={`/shows/${associatedShow.slug}`} className="text-foreground/80 underline-offset-4 hover:underline">
                         {associatedShow.title}
                       </Link>
                     ) : (
-                      <span className="text-muted-foreground text-sm italic">Independent</span>
+                      <span className="text-muted-foreground text-sm">Not part of a show</span>
                     )}
                   </TableCell>
+                  <TableCell>{arrangement.composer || <span className="text-muted-foreground">—</span>}</TableCell>
                   <TableCell>
-                    {composer || <span className="text-muted-foreground">—</span>}
-                  </TableCell>
-                  <TableCell>
-                    <span className="font-mono text-muted-foreground">
-                      {durationLabel(duration)}
-                    </span>
+                    <span className="tabular-nums text-muted-foreground">{durationLabel(arrangement.durationSeconds)}</span>
                   </TableCell>
                   <TableCell>
                     {audio ? (
-                      <div className="flex items-center gap-2">
-                        <CatalogPlayButton variant="table" track={toTrack(arrangement, audio.url)} />
-                      </div>
+                      <CatalogPlayButton variant="table" track={toTrack(arrangement, audio.url)} />
                     ) : (
                       <span className="text-xs text-muted-foreground">No audio</span>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    <div className="flex items-center justify-end gap-2">
-                      {sampleScore && (
-                        <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                          <Link href={sampleScore} target="_blank" rel="noopener noreferrer" title="Sample Score">
-                            <FileText className="w-4 h-4" />
-                            <span className="sr-only">Sample Score</span>
-                          </Link>
-                        </Button>
-                      )}
-                      <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                        <Link href={arrangementContactHref(title)} title="Ask about this arrangement">
-                          <MessageSquare className="w-4 h-4" />
-                          <span className="sr-only">Ask about this arrangement</span>
-                        </Link>
-                      </Button>
-                      <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                        <Link href={`/arrangements/${arrangement.slug}`} title="View Details">
-                          <ExternalLink className="w-4 h-4" />
-                          <span className="sr-only">View Details</span>
-                        </Link>
-                      </Button>
+                    <div className="flex items-center justify-end gap-1">
+                    <AddToShowButton arrangement={toBuild(arrangement, audio?.url)} source="catalog" />
+                    <Button variant="ghost" size="sm" asChild className="h-9 w-9 p-0">
+                      <Link href={arrangementContactHref(title)} title="Ask about this arrangement">
+                        <MessageSquare className="w-4 h-4" aria-hidden="true" />
+                        <span className="sr-only">Ask about {title}</span>
+                      </Link>
+                    </Button>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -125,78 +117,48 @@ export function ArrangementResults({ items }: { items: ArrangementListItem[] }) 
       </div>
     </div>
 
-    <div className="sm:hidden space-y-2 mb-8">
+    {/* Phones: play, then the title on its own line and the show and composer on the next, full width. */}
+    <ul className="sm:hidden space-y-2 mb-8">
       {items.map((arrangement) => {
         const title = arrangement.title || 'Arrangement';
-        const composer = arrangement.composer;
-        const duration = arrangement.durationSeconds;
-        const files = arrangement.files || [];
-        const audio = files.find(f => f.fileType === 'audio');
-        const sampleScore = arrangement.sampleScoreUrl;
+        const audio = (arrangement.files || []).find((f) => f.fileType === 'audio');
         const associatedShow = arrangement.showArrangements?.[0]?.show;
+        const duration = arrangement.durationSeconds;
 
         return (
-          <div key={arrangement.id} className="rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden">
-            {/* Main row */}
-            <div className="flex items-center gap-3 px-4 py-3">
-              {/* Listen button */}
-              {audio ? (
-                <CatalogPlayButton variant="round" track={toTrack(arrangement, audio.url)} />
-              ) : (
-                <div className="shrink-0 w-9 h-9 rounded-full bg-muted flex items-center justify-center">
-                  <Music className="w-4 h-4 text-muted-foreground" />
-                </div>
-              )}
-
-              {/* Title + show + meta */}
-              <div className="flex-1 min-w-0">
-                <Link
-                  href={`/arrangements/${arrangement.slug}`}
-                  className="font-semibold text-sm text-brand-midnight hover:underline line-clamp-1"
-                >
-                  {title}
-                </Link>
-                <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
-                  {associatedShow ? (
-                    <Link href={`/shows/${associatedShow.slug}`} className="hover:text-primary hover:underline truncate">
-                      {associatedShow.title}
-                    </Link>
-                  ) : (
-                    <span className="italic">Independent</span>
-                  )}
-                  {composer && <><span>·</span><span className="truncate">{composer}</span></>}
-                  {duration && <><span>·</span><span className="font-mono shrink-0">{durationLabel(duration)}</span></>}
-                </div>
+          <li key={arrangement.id} className="flex items-start gap-3 rounded-lg border bg-card text-card-foreground shadow-sm px-3 py-3">
+            {audio ? (
+              <CatalogPlayButton variant="round" track={toTrack(arrangement, audio.url)} />
+            ) : (
+              <div className="shrink-0 w-11 h-11 rounded-full bg-muted flex items-center justify-center" aria-hidden="true">
+                <Music className="w-4 h-4 text-muted-foreground" />
               </div>
-
-              {/* Actions */}
-              <div className="flex items-center gap-1 shrink-0">
-                {sampleScore && (
-                  <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                    <Link href={sampleScore} target="_blank" rel="noopener noreferrer" title="Sample Score">
-                      <FileText className="w-4 h-4" />
-                      <span className="sr-only">Sample Score</span>
-                    </Link>
-                  </Button>
+            )}
+            <div className="min-w-0 flex-1">
+              <Link
+                href={`/arrangements/${arrangement.slug}`}
+                className="block font-semibold text-[0.9375rem] leading-snug text-brand-midnight hover:underline break-words"
+              >
+                {title}
+              </Link>
+              <p className="mt-0.5 text-sm text-muted-foreground line-clamp-2">
+                {associatedShow ? (
+                  <Link href={`/shows/${associatedShow.slug}`} className="text-foreground/80 underline underline-offset-2">
+                    {associatedShow.title}
+                  </Link>
+                ) : (
+                  'Not part of a show'
                 )}
-                <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                  <Link href={arrangementContactHref(title)} title="Ask about this arrangement">
-                    <MessageSquare className="w-4 h-4" />
-                    <span className="sr-only">Ask about this arrangement</span>
-                  </Link>
-                </Button>
-                <Button variant="ghost" size="sm" asChild className="h-8 w-8 p-0">
-                  <Link href={`/arrangements/${arrangement.slug}`} title="View Details">
-                    <ExternalLink className="w-4 h-4" />
-                    <span className="sr-only">View Details</span>
-                  </Link>
-                </Button>
-              </div>
+                {arrangement.composer && <> · {arrangement.composer}</>}
+                {duration ? <> · <span className="tabular-nums">{durationLabel(duration)}</span></> : null}
+              </p>
             </div>
-          </div>
+            {/* Phones: the row adds to the show; asking is one tap away on the arrangement's page. */}
+            <AddToShowButton arrangement={toBuild(arrangement, audio?.url)} source="catalog" variant="icon" />
+          </li>
         );
       })}
-    </div>
+    </ul>
     </>
   );
 }

@@ -24,6 +24,7 @@ export type ServiceCategory =
   | 'percussion'
   | 'solos'
   | 'visual-technique-guide'
+  | 'guide'
   
   // Other
   | 'collaboration'
@@ -36,7 +37,6 @@ export interface ContactFormData {
   phone?: string;
   services: ServiceCategory[]; // Changed to array for multi-select
   message: string;
-  privacyAgreed: boolean;
   // Additional form fields
   school?: string;
   showInterest?: string;

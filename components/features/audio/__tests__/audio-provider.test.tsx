@@ -89,7 +89,7 @@ function Probe() {
 const api = new Proxy({} as Actions, { get: (_, key) => probe.api![key as keyof Actions] });
 
 const catalogRow = (id: number, title: string, url: string): ArrangementListItem => ({
-  id, slug: `slug-${id}`, title, composer: null, durationSeconds: 120, sampleScoreUrl: null,
+  id, slug: `slug-${id}`, title, composer: null, durationSeconds: 120,
   files: [{ id, fileType: 'audio', url }], showArrangements: [],
 });
 const state = () => JSON.parse(screen.getByTestId('state').textContent!);
@@ -208,6 +208,21 @@ describe('AudioProvider', () => {
       el.dispatchEvent(new Event('timeupdate'));
     });
     expect(state()).toMatchObject({ time: 12.5, duration: 180 });
+  });
+
+  // Safari's currentTime keeps advancing between reads during playback, where
+  // Chrome holds it steady within a task. React reads a store snapshot more than
+  // once per render; a value that differs every read made it re-render forever
+  // (React error #185, iOS and macOS Safari only).
+  it('survives a clock that advances on every read, as Safari\'s does', () => {
+    render(<AudioProvider><Probe /></AudioProvider>);
+    act(() => api.play(intro));
+    const el = audioEl();
+    vi.spyOn(HTMLMediaElement.prototype, 'currentTime', 'get').mockImplementation(function (this: HTMLMediaElement) {
+      return (stateOf(this).time += 0.001);
+    });
+    expect(() => act(() => { el.dispatchEvent(new Event('timeupdate')); })).not.toThrow();
+    expect(state().time).toBeGreaterThan(0);
   });
 
   it('plays the next track in the queue when one ends', () => {
@@ -355,19 +370,20 @@ describe('GlobalAudioPlayerBar cover art', () => {
   });
 });
 
-describe('GlobalAudioPlayerBar on phones', () => {
+describe('GlobalAudioPlayerBar before playback', () => {
   const tracks = [
     { id: '1', title: 'Intro', url: intro.src },
     { id: '2', title: 'Ballad', url: ballad.src },
   ];
-  it('stays hidden on phones while a track is only cued, and shows once playback starts', () => {
+  it('stays hidden at every width while a track is only cued, and shows once playback starts', () => {
     render(
       <AudioProvider>
         <AudioPlayerComponent tracks={tracks} showTitle="True North" />
         <GlobalAudioPlayerBar />
       </AudioProvider>,
     );
-    expect(screen.getByTestId('audio-bar').className).toMatch(/(^|\s)hidden sm:block/);
+    expect(screen.getByTestId('audio-bar').className).toMatch(/(^|\s)hidden(\s|$)/);
+    expect(screen.getByTestId('audio-bar').className).not.toMatch(/sm:block/);
     fireEvent.click(screen.getByRole('button', { name: 'Play audio' }));
     expect(screen.getByTestId('audio-bar').className).not.toMatch(/(^|\s)hidden(\s|$)/);
   });

@@ -6,14 +6,17 @@ deleted in SP3 Task 3; the upload routes (`POST /api/files/sign`,
 
 | File | Actions | Permission | Invalidates |
 | --- | --- | --- | --- |
-| `shows.ts` | `createShow`, `updateShow`, `deleteShow`, `setShowTags`, `setFeatured` | `canManageShows` | `invalidateShow(id, slug, previousSlug?)` |
+| `shows.ts` | `createShow`, `updateShow`, `deleteShow`, `previewDeleteShow`, `setShowTags`, `setFeatured` | `canManageShows` | `invalidateShow(id, slug, previousSlug?)` |
 | `tags.ts` | `createTag`, `updateTag`, `deleteTag` | `canManageTags` | `invalidateTags()` |
 | `resources.ts` | `createResource`, `updateResource`, `setResourceActive`, `deleteResource` | `canManageResources` | `invalidateResources()` |
 | `arrangements.ts` | `createArrangement`, `updateArrangement`, `deleteArrangement`, `reorderArrangements`, `setArrangementTags`, `setArrangementPieces` | `canCreateArrangements` / `canEditArrangements` / `canDeleteArrangements` | `invalidateArrangement(id, slug, showSlug, previousSlug?)`; reorder: `invalidateShow` |
 | `pieces.ts` | `listPieces`, `createPiece`, `updatePiece`, `deletePiece` | `canEditArrangements` | `invalidatePieces()` |
-| `files.ts` | `setShowThumbnail`, `attachYouTube`, `deleteFile` | `canManageShows` / `canCreateArrangements` / `canDeleteFiles` | `invalidateShow` / `invalidateFileOwner(file)` |
+| `files.ts` | `setShowThumbnail`, `attachYouTube`, `deleteFile`, `setPerusalScore` | `canManageShows` / `canCreateArrangements` / `canDeleteFiles` / `canUploadFiles` | `invalidateShow` / `invalidateFileOwner(file)` |
 | `uploads.ts` | `signUpload`, `completeUpload` | `canUploadFiles` | (sign: none) / `invalidateFileOwner(file)` |
+| `show-requests.ts` | `updateRequestStatus`, `updateRequestItem`, `retryAttioSync` | `canManageRequests` | (none: not public, not cached) |
 | `admin-users.ts` | `listAdminUsers`, `addAdminUser`, `setAdminUserRole`, `removeAdminUser` | `canManageUsers` | (none: not public) |
+
+Every action in this folder is staff-only; `__tests__/authorization.test.ts` checks each export. The two public actions a director calls from `/build` (`submitShowRequest`, `saveDraft`) are therefore in `lib/build/actions.ts`, with their own checks: strict schema, per-IP rate limit, Turnstile.
 
 ## Writing an action
 
@@ -57,6 +60,10 @@ export async function updateTag(input: UpdateTagInput) {
   on a throw. On success it returns `invalidateRemoved`: call it from your
   `invalidate`, beside the owner's own helper, for the other pages the
   removal touched (cleared show art, the other owner of a shared file).
+  A show owns only its show-level files (`arrangement_id IS NULL`).
+  `deleteShow` also deletes the parts that are on that show only (their
+  files via `removeOwnersFiles`) and keeps parts shared with another show,
+  with their files; see the comment on `runDeleteShow`.
 - **Return JSON-safe data.** The result is serialised to the browser.
 - **Unknown related ids are `invalid`, not `failed`.** Check them inside the
   transaction before writing and throw `InvalidError` (e.g. show tags:
