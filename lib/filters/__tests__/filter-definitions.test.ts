@@ -27,7 +27,7 @@ describe('column fields are derived from the Drizzle table', () => {
     it(`${name}: every scalar field resolves to a real column`, () => {
       const columns = Object.keys(getTableColumns(table));
       const missing = fields
-        .filter(f => f.type !== 'relation')
+        .filter(f => f.type !== 'relation' && !f.virtual)
         .map(f => f.key)
         .filter(k => !columns.includes(k));
       expect(missing).toEqual([]);
@@ -118,6 +118,10 @@ describe('deriveFilterFields', () => {
       'popularity',
       'duration',
       'tags',
+      'showYear',
+      'includes',
+      'parts',
+      'theme',
     ]);
   });
 

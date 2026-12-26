@@ -6,8 +6,8 @@ Writes live in the API routes and in the Server Actions in `lib/actions/`
 
 | File | What it reads |
 | --- | --- |
-| `shows.ts` | Featured shows, collections, the `/api/shows` page, show detail, a show's arrangements and files, slugs, old-slug redirects (`getSlugRedirect`, tagged `shows`), the show index for `/llms.txt` |
-| `arrangements.ts` | The `/api/arrangements` page, `/api/arrangements/[id]`, the `/arrangements/[slug]` page and OG image (`getArrangementBySlug`: one relational query; `getArrangementSlugById` for the numeric-id 308) |
+| `shows.ts` | Featured shows, collections, the `/api/shows` page, the values behind the `/shows` sidebar filters (`getShowFilterOptions`), show detail, a show's arrangements and files, slugs, old-slug redirects (`getSlugRedirect`, tagged `shows`), the show index for `/llms.txt` |
+| `arrangements.ts` | The `/api/arrangements` page, `/api/arrangements/[id]`, the years behind the `/arrangements` Year chips (`getArrangementYears`), the `/arrangements/[slug]` page and OG image (`getArrangementBySlug`: one relational query; `getArrangementSlugById` for the numeric-id 308) |
 | `catalog.ts` | `queryShows` / `queryArrangements`: parse + bound the catalog query, then one paged read (below) |
 | `pieces.ts` | Public source-piece credits; admin piece lists |
 | `resources.ts` | Active resources; one resource by id or slug (`/api/resources/[id]`); admin list including drafts |
@@ -80,7 +80,7 @@ We use `unstable_cache`, not `'use cache'`. Decided once for the whole layer.
 read one page through `queryShows(filters)` / `queryArrangements(filters)`.
 These are not a second cache: they parse and bound the filters, then call
 `getShowsPage` (`shows-page-v2`) or `getArrangementsPage`
-(`arrangements-page-v3`), so there is one cache entry per (entity,
+(`arrangements-page-v6`), so there is one cache entry per (entity,
 serialised filters).
 
 - **Parsing** (`lib/filters/catalog-params.ts`, client-safe): a condition or
