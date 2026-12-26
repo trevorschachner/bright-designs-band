@@ -20,6 +20,7 @@ Writes live in the API routes and in the Server Actions in `lib/actions/`
 | `invalidate.ts` | One invalidation helper per entity |
 | `build-catalog.ts` | The show builder's catalog reads (`/api/build/catalog`, and the re-read on submit) and site search (`searchSite`: `/api/search`, `/search`, the header palette). Uncached |
 | `show-requests.ts` | Show builds: the director's view by token (`getRequestByToken`, no internal notes), the team's (`getRequestForAdmin`), and the `/admin/requests` list. Uncached |
+| `perusal-scores.ts` | A part by slug for `/scores/<slug>`, its perusal score's private path, and the original's bytes (to be stamped). Uncached. Who opened what is in `lib/scores/daily-cap.ts` |
 | `search.ts`, `search-refresh.ts` | Catalog search (`searchCatalog`) and the rebuild of its views |
 
 ## Caching primitive: `unstable_cache`

@@ -48,7 +48,7 @@ const reportError = vi.hoisted(() => vi.fn(async () => {}))
 vi.mock('@/lib/observability/report-error', () => ({ reportError }))
 vi.mock('@/lib/env', async (original) => ({ ...(await original<typeof import('@/lib/env')>()), getPosthogKey: () => 'phc_test' }))
 
-import { GET as view } from '@/app/scores/[arrangementSlug]/route'
+import { GET as view, HEAD as head } from '@/app/scores/[arrangementSlug]/route'
 import { GET as access } from '@/app/api/scores/[arrangementSlug]/access/route'
 import { issueScorePass, SCORE_PASS_COOKIE } from '@/lib/scores/pass'
 
@@ -157,6 +157,10 @@ describe('GET /scores/<slug>', () => {
     expect(track).not.toHaveBeenCalled()
   })
 
+  it('does not count a HEAD request as an open', async () => {
+    expect(head().status).toBe(405)
+  })
+
   it('serves nothing when the cap cannot be checked', async () => {
     await client.exec('drop table perusal_score_views')
     expect((await open('part-1')).status).toBe(500)
@@ -229,6 +233,20 @@ describe('at the cap', () => {
     await expect(runAfters()).resolves.toBeUndefined()
     expect(attioSync).toHaveBeenCalledTimes(1)
     expect(reportError).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('a limit email that failed', () => {
+  it('is tried again at the next refusal that day', async () => {
+    for (let i = 1; i <= 15; i++) await open(`part-${i}`)
+    state.afters = []
+    sendEmail.mockResolvedValueOnce({ success: false, error: 'mail down' })
+    await open('part-16')
+    await runAfters()
+    await open('part-16')
+    await open('part-17')
+    await runAfters()
+    expect(sendEmail).toHaveBeenCalledTimes(2)
   })
 })
 

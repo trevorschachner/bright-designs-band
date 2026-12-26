@@ -69,6 +69,12 @@ describe('stampPerusalScore', () => {
     })
   })
 
+  it('keeps the footer on the paper when the crop box is larger than the page', async () => {
+    const [[, , footer]] = await drawnText(await stampPerusalScore(await score([{ size: [612, 792], crop: [-200, -200, 1012, 1192] }]), holder, DATE))
+    expect(footer.matrix[4]).toBeGreaterThan(0)
+    expect(footer.matrix[5]).toBeGreaterThan(0)
+  })
+
   it('is not thrown off by a page that leaves its coordinate system scaled', async () => {
     const doc = await PDFDocument.create()
     const page = doc.addPage([612, 792])
@@ -85,6 +91,7 @@ describe('stampPerusalScore', () => {
   it('never fails on a name the font cannot show', async () => {
     expect(await stampFor({ name: 'Dana 🎺 Director' })).toContain('Prepared for Dana Director, Rock Canyon HS ·')
     expect(await stampFor({ name: 'Ștefan Dvořák' })).toContain('Prepared for Stefan Dvorák, ')
+    expect(await stampFor({ name: 'Łukasz Đorđević' })).toContain('Prepared for Lukasz Dordevic, ')
     // Decomposed input (e + combining accent) is the same letter.
     expect(await stampFor({ name: 'Jose\u0301' })).toContain('Prepared for José, ')
   })

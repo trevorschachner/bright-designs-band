@@ -9,7 +9,7 @@ import { trackServerEvent } from '@/lib/observability/events'
 import { reportError } from '@/lib/observability/report-error'
 import type { ScorePart } from '@/lib/services/perusal-scores'
 import { SCORE_ROLE_LABELS } from '@/lib/validation/score-request'
-import { scoresOpened, scoresOpenedOn, type OpenedScore } from './daily-cap'
+import { forgetCapHit, scoresOpened, scoresOpenedOn, type OpenedScore } from './daily-cap'
 import type { ScoreViewer } from './pass'
 
 /**
@@ -78,16 +78,27 @@ export async function followUpCapHit(viewer: ScoreViewer, now: Date): Promise<vo
   await Promise.all([
     attempt('scores.limitEmail', async () => {
       const opened = (await scoresOpenedOn(viewer, now)).map(label)
-      const result = await sendEmail({
-        to: TEAM_REPLY_ADDRESS,
-        replyTo: viewer.email,
-        subject: `Perusal score limit reached: ${viewer.name}, ${viewer.school}`,
-        ...generateScoreLimitTemplate({ ...viewer, role: SCORE_ROLE_LABELS[viewer.role], opened }),
-      })
-      if (!result.success) throw new Error(`Limit email failed: ${result.error ?? 'unknown error'}`)
+      const result = await sendLimitEmail(viewer, opened)
+      if (result.success) return
+      // The next refusal today tries again.
+      await forgetCapHit(viewer.email, now)
+      throw new Error(`Limit email failed: ${result.error ?? 'unknown error'}`)
     }),
     attempt('scores.attioLimit', () => syncToAttio(viewer, { hitLimit: true })),
   ])
+}
+
+async function sendLimitEmail(viewer: ScoreViewer, opened: string[]): Promise<{ success: boolean; error?: string }> {
+  try {
+    return await sendEmail({
+      to: TEAM_REPLY_ADDRESS,
+      replyTo: viewer.email,
+      subject: `Perusal score limit reached: ${viewer.name}, ${viewer.school}`,
+      ...generateScoreLimitTemplate({ ...viewer, role: SCORE_ROLE_LABELS[viewer.role], opened }),
+    })
+  } catch (error) {
+    return { success: false, error: error instanceof Error ? error.message : String(error) }
+  }
 }
 
 /**

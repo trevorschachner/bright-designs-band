@@ -3,7 +3,8 @@
  * arrives. One call, `syncSubmissionToAttio`, does all of it:
  *
  * - **Person:** found by email, or created with the submitted name. An
- *   existing person is never edited (Attio may know them better than the form).
+ *   existing person's details are never edited (Attio may know them better than
+ *   the form); only `syncPerusalScoresToAttio` adds its own two fields.
  * - **Company:** linked when exactly one Attio company has the school's name.
  *   Never created: schools are curated by hand, and a typo would make a
  *   duplicate. The note says when no single match was found.
@@ -21,8 +22,8 @@
  * "Score request". What the person then opens goes through
  * `syncPerusalScoresToAttio` (at the end of this file), onto the person.
  *
- * A show build sent from /build goes through `syncShowRequestToAttio` (at the
- * end of this file) under the same rules, with a deal typed Build-your-own or
+ * A show build sent from /build goes through `syncShowRequestToAttio` (below)
+ * under the same rules, with a deal typed Build-your-own or
  * Partial custom and a note listing every movement.
  *
  * Never throws: the result says what happened, so the route can store it and

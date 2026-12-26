@@ -35,9 +35,12 @@ function footerText(holder: ScoreHolder, now: Date, font: PDFFont): string {
   return `Prepared for ${who} · ${scoreDateLabel(now)} · brightdesigns.band · Not for performance or reproduction`
 }
 
+/** Latin letters WinAnsi lacks that Unicode does not treat as a plain letter plus an accent. */
+const PLAIN_LETTERS: Record<string, string> = { Ł: 'L', ł: 'l', Đ: 'D', đ: 'd', Ħ: 'H', ħ: 'h', Ŧ: 'T', ŧ: 't', ı: 'i' }
+
 /**
  * The standard PDF fonts only have the WinAnsi characters, and drawing any
- * other throws. A letter with an accent they lack loses the accent; anything
+ * other throws. A letter with an accent or stroke they lack loses it; anything
  * else they lack (emoji, CJK) is left out.
  */
 function printableIn(font: PDFFont): (text: string) => string {
@@ -48,7 +51,7 @@ function printableIn(font: PDFFont): (text: string) => string {
       .map((char) => {
         if (has(char)) return char
         if (/\s/.test(char)) return ' '
-        const [base] = char.normalize('NFD')
+        const base = PLAIN_LETTERS[char] ?? char.normalize('NFD')[0]
         return has(base) ? base : ''
       })
       .join('')
@@ -56,12 +59,23 @@ function printableIn(font: PDFFont): (text: string) => string {
       .trim()
 }
 
+/** The crop box, less any part of it that hangs off the paper (viewers ignore that part). */
+function visibleBox(page: PDFPage) {
+  const crop = page.getCropBox()
+  const media = page.getMediaBox()
+  const x = Math.max(crop.x, media.x)
+  const y = Math.max(crop.y, media.y)
+  const width = Math.min(crop.x + crop.width, media.x + media.width) - x
+  const height = Math.min(crop.y + crop.height, media.y + media.height) - y
+  return width > 0 && height > 0 ? { x, y, width, height } : media
+}
+
 /**
  * The page as the reader sees it: its width and height after /Rotate, and a
  * map from a point in that view (origin bottom left) to page coordinates.
  */
 function visiblePage(page: PDFPage) {
-  const box = page.getCropBox()
+  const box = visibleBox(page)
   const turn = ((page.getRotation().angle % 360) + 360) % 360
   const sideways = turn === 90 || turn === 270
   const width = sideways ? box.height : box.width

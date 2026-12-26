@@ -52,3 +52,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     return new NextResponse('Something went wrong. Please try again later.', { status: 500, headers: HEADERS })
   }
 }
+
+/** Next would otherwise answer HEAD by running GET, which counts as an open. */
+export function HEAD() {
+  return new NextResponse(null, { status: 405, headers: { ...HEADERS, Allow: 'GET' } })
+}

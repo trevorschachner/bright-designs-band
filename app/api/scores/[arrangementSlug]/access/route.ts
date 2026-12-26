@@ -7,7 +7,9 @@ import { PRIVATE_HEADERS } from '@/lib/utils/api-helpers'
 /**
  * GET /api/scores/<arrangement slug>/access: what the "View perusal score"
  * button should do (#103). The pass cookie is httpOnly, so the browser has to
- * ask. Opens nothing and uses up nothing.
+ * ask. Uses up no score, but call it on the click, not on page load: a
+ * `cap_reached` answer is a visitor being refused, and the first one of the
+ * day emails the team.
  *
  *   200 { access: 'granted', url }          open `url` in a new tab
  *   200 { access: 'no_pass' }               show the form, POST it to

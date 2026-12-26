@@ -17,12 +17,12 @@ Browser events reach PostHog through `/ingest` on our own domain (so ad blockers
 | `show.saved` | `showId`, `slug`, `created` (true on create) | `createShow`, `updateShow` |
 | `arrangement.saved` | `arrangementId`, `showId` (null when the part is on no show) | `createArrangement`, `updateArrangement` |
 | `upload.completed` | `fileId`, `kind`, `isPublic`, `bucket` | `completeUpload` |
-| `contact.received` | `type`, `source` | `app/api/contact/route.ts`, after the row is stored |
+| `contact.received` | `type`, `source` | `app/api/contact/route.ts` and `app/api/scores/request/route.ts` (type `score_request`), after the row is stored |
 | `contact.submitted` (browser) | `type`, `source` | `postContact` in `lib/page-trail.ts`, on a 2xx response. The conversion event for funnels by traffic source |
 | `show_request.submitted` | `requestId`, `lines`, `newCustom`, `changes`, `fromDraft` | `notifyShowRequest` (`lib/build/notify.ts`), after a build is sent |
 | `show_request.draft_saved` | `requestId`, `lines` | `notifyShowRequest`, the first time a draft is saved |
 | `show_request.updated` | `requestId`, `field` (`status` or `line`) | `updateRequestStatus`, `updateRequestItem` |
-| `score.viewed` | `arrangementId`, `arrangementTitle`, `showId`, `showSlug`, `showTitle` (null for a standalone part), `referrer` (path of the page it was opened from) | `GET /scores/<slug>`, every time a stamped perusal score is served. `distinctId` is the visitor's own PostHog id |
+| `score.viewed` | `arrangementId`, `arrangementTitle`, `showId`, `showSlug`, `showTitle` (null for a standalone part), `referrer` (path of the page it was opened from) | `GET /scores/<slug>`, every time a stamped perusal score is served. `distinctId` is the visitor's own PostHog id, or the random browser id in their score pass when it is unknown |
 | `build.line_added` (browser) | `kind` (`arrangement`, `show`, `new_custom`), `source`, `lines` | `cartActions` in `lib/build/use-cart.ts`, on every "Add to show" |
 | `build.submitted`, `build.draft_saved` (browser) | `lines` (and `newCustom`, `changes` on submit) | The builder's review step, on success |
 | `search` (browser) | `query`, `results`, `fuzzy`, `surface` (`palette`, `page`, `catalog`) | The header palette, `/search`, and an empty `/arrangements` search |
@@ -31,7 +31,7 @@ Browser events reach PostHog through `/ingest` on our own domain (so ad blockers
 | `audio.played` (browser) | `title`, `showTitle`, `arrangementId` | `AudioProvider`, the first time a loaded track starts (resuming is not a new play) |
 | `audio.completed` (browser) | `title`, `showTitle`, `arrangementId` | `AudioProvider`, when a track plays to the end |
 
-No PII beyond the staff email as `distinctId`. `contact.received` and `contact.submitted` never carry the submitter's email, name or message; the build events carry counts and ids only. `search` and `zero_results` carry the text typed into the search box, which is the point of them. A director's private link (`/my-show/<token>`) is rewritten to `/my-show/[private]` in every event before it leaves the browser (`lib/observability/redact.ts`).
+No PII beyond the staff email as `distinctId` (`score.viewed` uses the visitor's anonymous id). `contact.received` and `contact.submitted` never carry the submitter's email, name or message; the build events carry counts and ids only. `search` and `zero_results` carry the text typed into the search box, which is the point of them. A director's private link (`/my-show/<token>`) is rewritten to `/my-show/[private]` in every event before it leaves the browser (`lib/observability/redact.ts`).
 
 ## Session replay
 

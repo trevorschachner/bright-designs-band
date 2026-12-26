@@ -11,7 +11,8 @@ import { SCORE_ROLES } from '@/lib/validation/score-request'
  * plus `exp` in epoch ms); the signature is HMAC-SHA256 over it with
  * SCORE_PASS_SECRET. The expiry is read from the signed payload, so keeping
  * the cookie longer than its Max-Age gains nothing. The payload is signed, not
- * encrypted: it holds only what the visitor typed about themselves.
+ * encrypted: it holds only what the visitor typed about themselves, plus the
+ * random browser id and their PostHog id.
  *
  * Without a secret of at least 32 characters, production issues no passes and
  * accepts none. Development and tests fall back to a fixed one.

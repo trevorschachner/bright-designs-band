@@ -34,5 +34,3 @@ export const scoreRequestSchema = contactSubmissionSchema
     role: z.enum(SCORE_ROLES),
     termsAgreed: z.literal(true),
   })
-
-export type ScoreRequest = z.infer<typeof scoreRequestSchema>

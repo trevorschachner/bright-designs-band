@@ -11,7 +11,9 @@ import { scoreDay } from './day'
  *
  * The cap is exact under concurrent requests: each decision holds a Postgres
  * advisory lock on the email and on the browser from before the count until
- * the view is committed, so two requests that share either one take turns.
+ * the view is committed, so two requests that share either one take turns. The
+ * one gap: a view released because its PDF failed (`releaseScoreView`) also
+ * uncounts a re-open of that score served in the same moment.
  * A database failure throws, and the caller must not serve the score.
  */
 
@@ -36,7 +38,7 @@ export const checkScoreView = (reader: ScoreReader, arrangementId: number, now: 
 function decide(reader: ScoreReader, arrangementId: number, now: Date, record: boolean): Promise<CapDecision> {
   const day = scoreDay(now)
   return db.transaction(async (tx): Promise<CapDecision> => {
-    // Always email then browser, so two requests can never wait on each other.
+    // Always email then browser, so two requests cannot deadlock.
     for (const key of [`score-email:${reader.email}`, `score-browser:${reader.browserId}`]) {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
     }
@@ -80,6 +82,13 @@ export async function releaseScoreView(reader: ScoreReader, arrangementId: numbe
         eq(perusalScoreViews.arrangementId, arrangementId)
       )
     )
+}
+
+/** Forgets today's refusal, so that the next one counts as the first again. */
+export async function forgetCapHit(email: string, now: Date): Promise<void> {
+  await db
+    .delete(perusalScoreCapHits)
+    .where(and(eq(perusalScoreCapHits.day, scoreDay(now)), eq(perusalScoreCapHits.email, email)))
 }
 
 export type OpenedScore = { title: string; showTitle: string | null }
