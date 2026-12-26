@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clock, difficultyLabel, durationLabel, ensembleLabel, gradeLabel, leadSentences, playerTime } from '@/lib/display'
+import { clock, difficultyLabel, durationLabel, ensembleLabel, gradeLabel, leadSentences, playerTime, showCredits } from '@/lib/display'
 
 describe('display', () => {
   it('formats lengths', () => {
@@ -43,5 +43,27 @@ describe('leadSentences', () => {
   it('returns text without an ending whole, and empty for nothing', () => {
     expect(leadSentences('A show with no full stop')).toBe('A show with no full stop')
     expect(leadSentences(null)).toBe('')
+  })
+})
+
+describe('showCredits', () => {
+  it('lists every filled credit under its admin label', () => {
+    expect(showCredits({
+      programCoordinator: 'Ryan Wilhite',
+      windArranger: 'Brighton Barrineau, Trevor Schachner',
+      percussionArranger: 'Brady Hartness',
+      soundDesigner: 'Trevor Schachner',
+      drillWriter: 'Brighton Barrineau',
+    })).toEqual([
+      { label: 'Program Coordinator', value: 'Ryan Wilhite' },
+      { label: 'Winds Arranger', value: 'Brighton Barrineau, Trevor Schachner' },
+      { label: 'Percussion Arranger', value: 'Brady Hartness' },
+      { label: 'Sound Designer', value: 'Trevor Schachner' },
+      { label: 'Drill Writer', value: 'Brighton Barrineau' },
+    ])
+  })
+  it('leaves out unset, empty and whitespace-only credits, and trims the rest', () => {
+    expect(showCredits({ programCoordinator: null, windArranger: '', percussionArranger: '  \n ', drillWriter: ' Ryan Wilhite ' }))
+      .toEqual([{ label: 'Drill Writer', value: 'Ryan Wilhite' }])
   })
 })
