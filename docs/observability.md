@@ -4,7 +4,7 @@ PostHog is the single sink. Client-side, `instrumentation-client.ts` loads posth
 
 - `reportError(error, context)` in `lib/observability/report-error.ts`: a swallowed server error becomes a captured exception.
 - `trackClientEvent(name, properties)` in `lib/observability/track.ts`: product events from the browser. Carries the visitor's PostHog identity, so it can be broken down by referrer and UTM source. No-op until posthog-js has initialised.
-- `trackServerEvent(name, properties, distinctId?)` in `lib/observability/events.ts`: product events from the server. Awaits the flush, never throws (failures are `console.error`ed). `distinctId` is the acting staff email when known, otherwise `'server'`. Every event also carries `source: 'server'`.
+- `trackServerEvent(name, properties, distinctId?)` in `lib/observability/events.ts`: product events from the server. Awaits the flush, never throws (failures are `console.error`ed). `distinctId` is the acting staff email when known, the visitor's PostHog id for `score.viewed`, otherwise `'server'`. Every event also carries `source: 'server'`.
 
 Events fire after the write has committed (from a Server Action's `invalidate` closure, or after the insert in the contact route), never inside a transaction. A failed or rejected write fires nothing.
 
@@ -22,6 +22,7 @@ Browser events reach PostHog through `/ingest` on our own domain (so ad blockers
 | `show_request.submitted` | `requestId`, `lines`, `newCustom`, `changes`, `fromDraft` | `notifyShowRequest` (`lib/build/notify.ts`), after a build is sent |
 | `show_request.draft_saved` | `requestId`, `lines` | `notifyShowRequest`, the first time a draft is saved |
 | `show_request.updated` | `requestId`, `field` (`status` or `line`) | `updateRequestStatus`, `updateRequestItem` |
+| `score.viewed` | `arrangementId`, `arrangementTitle`, `showId`, `showSlug`, `showTitle` (null for a standalone part), `referrer` (path of the page it was opened from) | `GET /scores/<slug>`, every time a stamped perusal score is served. `distinctId` is the visitor's own PostHog id |
 | `build.line_added` (browser) | `kind` (`arrangement`, `show`, `new_custom`), `source`, `lines` | `cartActions` in `lib/build/use-cart.ts`, on every "Add to show" |
 | `build.submitted`, `build.draft_saved` (browser) | `lines` (and `newCustom`, `changes` on submit) | The builder's review step, on success |
 | `search` (browser) | `query`, `results`, `fuzzy`, `surface` (`palette`, `page`, `catalog`) | The header palette, `/search`, and an empty `/arrangements` search |
