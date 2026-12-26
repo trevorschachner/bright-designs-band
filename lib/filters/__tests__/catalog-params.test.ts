@@ -123,3 +123,64 @@ describe('enum values are checked against the enum', () => {
     ])
   })
 })
+
+describe('arrangement filter params', () => {
+  const parseArrangements = (qs: string) => parseCatalogQuery(new URLSearchParams(qs), { fields: ARRANGEMENTS_FILTER_FIELDS })
+  const href = (qs: string) => catalogHref('/arrangements', parseArrangements(qs), 24, ARRANGEMENTS_FILTER_FIELDS)
+
+  it('round-trips each one as a flat param', () => {
+    const qs = 'size=small&length=under-90s%2Cover-3m&audio=yes&year=2025%2C2026&from=standalone&sort=-year'
+    expect(href(qs)).toBe(`/arrangements?${qs}`)
+  })
+
+  it('drops unknown values', () => {
+    expect(parseArrangements('size=huge&length=2m&audio=no&year=25&from=album').conditions).toEqual([])
+  })
+
+  it('does not sort by a filter that is not a column', () => {
+    expect(parseArrangements('sort=length,audio').sort).toEqual([])
+    expect(parseArrangements('sort=-partYear,from').sort).toEqual([])
+  })
+
+  it('takes no operator but equals and in from filters=', () => {
+    const filters = JSON.stringify([{ field: 'length', operator: 'notIn', values: ['over-3m'] }])
+    expect(parseArrangements(`filters=${encodeURIComponent(filters)}`).conditions).toEqual([])
+  })
+})
+
+describe('numbers in filters= are checked before they reach SQL', () => {
+  const parseArrangements = (conditions: unknown[]) =>
+    parseCatalogQuery(new URLSearchParams({ filters: JSON.stringify(conditions) }), { fields: ARRANGEMENTS_FILTER_FIELDS }).conditions
+
+  // `year` is there to sort by; filtering by year is `year=`.
+  it('does not filter on the sort-only year column', () => {
+    for (const value of ['abc', 99999, 2025]) {
+      expect(parseArrangements([{ field: 'year', operator: 'equals', value }])).toEqual([])
+    }
+    expect(parseArrangements([{ field: 'year', operator: 'isNull' }])).toEqual([])
+  })
+
+  it.each(['abc', '', 1.5, '1.5', 1e12, '99999999999', true, null])('drops %j on an integer column', (value) => {
+    expect(parseArrangements([{ field: 'durationSeconds', operator: 'equals', value }])).toEqual([])
+  })
+
+  it('keeps numbers and numeric strings in range', () => {
+    expect(parseArrangements([{ field: 'durationSeconds', operator: 'gte', value: '90' }])).toHaveLength(1)
+    expect(parseArrangements([{ field: 'durationSeconds', operator: 'between', values: [0, 180] }])).toHaveLength(1)
+  })
+
+  it('keeps the smallint bounds on shows year', () => {
+    const shows = (value: number) => parse(`filters=${encodeURIComponent(JSON.stringify([{ field: 'year', operator: 'equals', value }]))}`).conditions
+    expect(shows(99999)).toEqual([])
+    expect(shows(2025)).toHaveLength(1)
+  })
+
+  // Each of these threw in the query builder or the driver.
+  it.each([
+    { operator: 'between', values: [1, 'abc'] },
+    { operator: 'between', value: 5 },
+    { operator: 'equals', values: [5] },
+  ])('drops an operand of the wrong shape: %j', (condition) => {
+    expect(parseArrangements([{ field: 'durationSeconds', ...condition }])).toEqual([])
+  })
+})

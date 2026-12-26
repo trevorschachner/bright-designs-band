@@ -20,9 +20,13 @@ interface FilterBarProps {
   defaultLimit?: number;
   /** Enum fields offered as toggle chips, in order (e.g. scene, grade). */
   toggleFields?: string[];
+  /** The years parts have: the Year chips (the field itself allows any year). */
+  years?: number[];
   sortOptions?: SortOption[];
   searchPlaceholder?: string;
 }
+
+const TOGGLE_FIELDS = ['scene', 'grade', 'ensembleSize', 'length', 'audio', 'partYear', 'from'];
 
 function selectedFor(conditions: FilterState['conditions'], field: string): string[] {
   const cond = conditions.find((c) => c.field === field);
@@ -43,7 +47,8 @@ export function FilterBar({
   filterFields,
   resultCount,
   defaultLimit,
-  toggleFields = ['scene', 'grade'],
+  toggleFields = TOGGLE_FIELDS,
+  years = [],
   sortOptions = ARRANGEMENT_SORT_OPTIONS,
   searchPlaceholder = 'Search titles, composers, arrangers...',
 }: FilterBarProps) {
@@ -98,9 +103,13 @@ export function FilterBar({
     setFilterState({ search: undefined, conditions: [], sort: [], page: 1, limit: filterState.limit }, { immediate: true });
   };
 
+  // A year in the URL that no part has still gets a chip, so it can be turned off.
+  const yearValues = [...new Set([...years.map(String), ...selectedFor(filterState.conditions, 'partYear')])].sort().reverse();
   const groups = toggleFields
     .map((key) => filterFields.find((f) => f.key === key))
-    .filter((f): f is FilterField => Boolean(f?.enumValues?.length));
+    .filter((f): f is FilterField => Boolean(f?.enumValues?.length))
+    .map((field) => ({ field, values: field.key === 'partYear' ? yearValues : field.enumValues! }))
+    .filter(({ values }) => values.length > 0);
 
   return (
     <div className="space-y-4">
@@ -144,12 +153,12 @@ export function FilterBar({
 
       {groups.length > 0 && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {groups.map((field) => {
+          {groups.map(({ field, values }) => {
             const selected = selectedFor(filterState.conditions, field.key);
             return (
               <div key={field.key} role="group" aria-label={field.label} className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium mr-1">{field.label}</span>
-                {field.enumValues!.map((value) => {
+                {values.map((value) => {
                   const on = selected.includes(value);
                   return (
                     <button
@@ -162,7 +171,7 @@ export function FilterBar({
                         on ? 'border-action bg-action font-medium text-action-foreground' : 'border-border bg-background hover:bg-muted'
                       )}
                     >
-                      {optionLabel(field.key, value)}
+                      {field.optionLabels?.[value] ?? optionLabel(field.key, value)}
                     </button>
                   );
                 })}

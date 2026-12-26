@@ -114,6 +114,15 @@ function cleanScalar(v: Scalar): Scalar {
   return typeof v === 'string' ? v.slice(0, MAX_VALUE_LENGTH) : v
 }
 
+/** A number, or its decimal spelling, that the column can hold. */
+function fitsNumber(v: Scalar, { integer, min, max }: NonNullable<FilterField['numeric']>): boolean {
+  if (typeof v !== 'number' && !(typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v))) return false
+  const n = Number(v)
+  return n >= min && n <= max && (!integer || Number.isInteger(n))
+}
+
+const LIST_OPERATORS = new Set(['in', 'notIn', 'between'])
+
 /** Keeps a condition only if its field and operator are allowlisted; canonical key order. */
 function cleanCondition(raw: unknown, fields: FilterField[]): FilterCondition | null {
   if (!raw || typeof raw !== 'object') return null
@@ -125,17 +134,26 @@ function cleanCondition(raw: unknown, fields: FilterField[]): FilterCondition | 
   // so the serialised form (and the cache key) has one spelling per filter.
   // An enum operand must be a member: anything else reaches a Postgres enum
   // comparison and fails the whole query ("invalid input value for enum").
-  const member = (v: Scalar) => !def.enumValues || (typeof v === 'string' && def.enumValues.includes(v))
+  // Likewise a number column: 'abc' or an overflow fails the query.
+  const member = (v: Scalar) => {
+    if (def.numeric) return fitsNumber(v, def.numeric)
+    return !def.enumValues || (typeof v === 'string' && def.enumValues.includes(v))
+  }
+  const nullCheck = operator === 'isNull' || operator === 'isNotNull'
   const condition: FilterCondition = { field: def.key, operator: operator as FilterOperator, value: undefined }
-  if (Array.isArray(values)) {
+  if (nullCheck) {
+    condition.value = null
+  } else if (Array.isArray(values)) {
+    // A single-operand operator reads `value`, and would get none.
+    if (!LIST_OPERATORS.has(operator)) return null
     const kept = values.filter(isScalar).slice(0, MAX_VALUES).map(cleanScalar).filter(member)
-    if (kept.length === 0) return null
+    if (kept.length === 0 || (operator === 'between' && kept.length !== 2)) return null
     condition.values = kept
-  } else if (isScalar(value)) {
+  } else if (isScalar(value) && operator !== 'between') {
     const v = cleanScalar(value)
     if (!member(v)) return null
     condition.value = v
-  } else if (operator !== 'isNull' && operator !== 'isNotNull') {
+  } else {
     return null
   }
   return condition
@@ -143,7 +161,7 @@ function cleanCondition(raw: unknown, fields: FilterField[]): FilterCondition | 
 
 /** Fields a list may be ordered by: allowlisted columns, never relations. */
 function sortable(fields: FilterField[]): Set<string> {
-  return new Set(fields.filter((f) => f.type !== 'relation' && f.type !== 'array').map((f) => f.key))
+  return new Set(fields.filter((f) => f.type !== 'relation' && f.type !== 'array' && !f.virtual).map((f) => f.key))
 }
 
 function cleanSort(raw: unknown, allowed: Set<string>): SortCondition | null {

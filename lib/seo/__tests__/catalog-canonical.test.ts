@@ -63,3 +63,17 @@ describe('root layout', () => {
     expect(catalogRobots({ ...base, limit: 12 }, 24)).toEqual(noindex)
   })
 })
+
+describe('filtered arrangement URLs', () => {
+  it.each(['size=large', 'length=over-3m', 'audio=yes', 'year=2026', 'from=standalone', 'sort=-year'])(
+    '?%s is noindex with the base canonical',
+    async (qs) => {
+      const { generateMetadata } = await import('../../../app/arrangements/page')
+      const metadata = await generateMetadata({
+        searchParams: Promise.resolve({ ...Object.fromEntries(new URLSearchParams(qs)), page: '2' }),
+      })
+      expect(metadata.robots).toEqual({ index: false, follow: true })
+      expect(metadata.alternates?.canonical).toBe('https://brightdesigns.band/arrangements')
+    }
+  )
+})

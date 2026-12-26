@@ -31,6 +31,8 @@ export interface TableQueryOptions {
   searchAlso?: ((pattern: string) => SQL)[]
   /** Filter fields that are relations rather than columns, keyed by field name. */
   relations?: Record<string, RelationHandler>
+  /** Filters no one column answers, keyed by field name: they get the chosen values. */
+  virtual?: Record<string, (values: string[]) => SQL | undefined>
   /** Predicates the route adds itself, e.g. a `featured` flag. */
   extra?: SQL[]
   /**
@@ -58,7 +60,7 @@ export function buildTableQuery(
   filterState: FilterState,
   options: TableQueryOptions = {}
 ): TableQueryPlan {
-  const { searchable = [], searchAlso = [], relations = {}, extra = [], defaultOrderBy = [], sortExpressions = {} } = options
+  const { searchable = [], searchAlso = [], relations = {}, virtual = {}, extra = [], defaultOrderBy = [], sortExpressions = {} } = options
   const predicates: SQL[] = []
 
   if (filterState.search && (searchable.length > 0 || searchAlso.length > 0)) {
@@ -70,13 +72,20 @@ export function buildTableQuery(
   }
 
   const conditions = filterState.conditions ?? []
-  const columnConditions = conditions.filter(c => !(c.field in relations))
+  const columnConditions = conditions.filter(c => !(c.field in relations) && !(c.field in virtual))
 
   for (const condition of conditions) {
     const handler = relations[condition.field]
     if (!handler) continue
     const ids = (condition.values ?? [condition.value]).map(Number).filter(n => !Number.isNaN(n))
     if (ids.length > 0) predicates.push(handler(ids))
+  }
+
+  for (const condition of conditions) {
+    const handler = virtual[condition.field]
+    if (!handler) continue
+    const predicate = handler((condition.values ?? [condition.value]).map(String))
+    if (predicate) predicates.push(predicate)
   }
 
   if (columnConditions.length > 0) {
