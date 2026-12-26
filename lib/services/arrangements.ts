@@ -6,6 +6,7 @@
 
 import { db } from '@/lib/database';
 import { mediaProxyUrl } from '@/lib/media/public-url';
+import { isDownloadRoute } from '@/lib/storage';
 import { arrangementPieces, arrangements, arrangementsToTags, files, showArrangements, shows } from '@/lib/database/schema';
 import { and, asc, desc, eq, exists, inArray, sql, count, type SQL } from 'drizzle-orm';
 import { buildTableQuery } from '@/lib/filters/table-query';
@@ -328,6 +329,39 @@ async function fetchArrangementDetail(slug: string): Promise<ArrangementDetail |
 export const getArrangementBySlug = cachedRead('arrangement-detail-v3', fetchArrangementDetail, {
   tags: () => [TAGS.arrangements, TAGS.shows, TAGS.pieces],
   atBuildWithoutDb: null as ArrangementDetail | null,
+});
+
+// ---------------------------------------------------------------------------
+// Which parts have a perusal score (the "View perusal score" button)
+// ---------------------------------------------------------------------------
+
+/** `full-show`: the part's score is one combined PDF that other listed parts carry too. */
+export type PerusalScoreKind = 'part' | 'full-show';
+
+async function fetchPerusalScoreKinds(arrangementIds: number[]): Promise<Record<number, PerusalScoreKind>> {
+  if (arrangementIds.length === 0) return {};
+  const rows = await db
+    .select({ id: arrangements.id, url: files.url, name: files.originalName, size: files.fileSize })
+    .from(arrangements)
+    .innerJoin(files, eq(files.id, arrangements.perusalScoreFileId))
+    .where(and(inArray(arrangements.id, arrangementIds), eq(files.isPublic, false)));
+  // The rule getPerusalScore (./perusal-scores.ts) serves by.
+  const served = rows.filter((row) => isDownloadRoute(row.url));
+  // Each part holds its own file row, so the same name and size is the same PDF.
+  const document = (row: (typeof served)[number]) => `${row.size}:${row.name}`;
+  const copies = new Map<string, number>();
+  for (const row of served) copies.set(document(row), (copies.get(document(row)) ?? 0) + 1);
+  return Object.fromEntries(served.map((row) => [row.id, copies.get(document(row))! > 1 ? 'full-show' : 'part']));
+}
+
+/**
+ * The parts among `arrangementIds` that have a perusal score, and which kind.
+ * Ask with all of a show's parts at once, so a combined score is recognised.
+ * Says nothing about the file itself: safe for a public page.
+ */
+export const getPerusalScoreKinds = cachedRead('perusal-score-kinds-v1', fetchPerusalScoreKinds, {
+  tags: () => [TAGS.arrangements, TAGS.shows],
+  atBuildWithoutDb: {} as Record<number, PerusalScoreKind>,
 });
 
 // ---------------------------------------------------------------------------

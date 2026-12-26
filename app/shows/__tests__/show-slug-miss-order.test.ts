@@ -28,6 +28,7 @@ vi.mock('@/lib/services/shows', () => ({
   getCollectionCounts: vi.fn(async () => ({})),
 }))
 vi.mock('@/lib/services/pieces', () => ({ getPublicPiecesByArrangementIds: vi.fn(async () => new Map()) }))
+vi.mock('@/lib/services/arrangements', () => ({ getPerusalScoreKinds: vi.fn(async () => ({})) }))
 
 vi.mock('next/navigation', () => ({
   notFound: () => {

@@ -132,6 +132,17 @@ The show builder needs two new tables. Apply the migration before the code goes 
 
 No new environment variables: it uses the existing Turnstile, email and `ATTIO_API_KEY` settings. To undo: `drizzle/migrations/2026-12-23_show_requests.rollback.sql` (drops both tables and every stored build).
 
+### Perusal scores (#102)
+
+The request form's endpoint and the stamped score route. Do not ship before the legal pages are signed off (#99).
+
+- [ ] Netlify environment (production): set `SCORE_PASS_SECRET` (`openssl rand -base64 48`) and `SUPABASE_SERVICE_ROLE_KEY`. Without the first no pass is issued or accepted; without the second no score can be read.
+- [ ] `npm run db:migrate:status` → `2026-12-26_perusal_score_views.sql` is pending. `ALLOW_DB_MIGRATE=true npm run db:migrate`.
+- [ ] Attio: add the option `Score request` to Deals → Source; on People, add a text attribute with slug `perusal_scores_opened` and a multi-select with slug `tags` that has the option `hit score limit`. Until then new deals say `Website form` and the other two are written as notes on the person.
+- [ ] Open one real score and time it: it must finish well inside Netlify's 10 s limit.
+
+To undo: `drizzle/migrations/2026-12-26_perusal_score_views.rollback.sql` (drops the record of who opened what).
+
 To add an editor: add them at /admin/users AND invite them in Supabase → Authentication → Users.
 
 `npm run db:migrate:status` lists the hand-written track (`drizzle/migrations/`) only. For drizzle 0002–0004, compare `select created_at from drizzle.__drizzle_migrations order by created_at desc;` with the `when` values in `drizzle/meta/_journal.json` (an entry newer than the latest row is pending). Details per step: `lib/actions/README.md` and `drizzle/README.md` ("Known pending").

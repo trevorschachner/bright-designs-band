@@ -175,7 +175,7 @@ this order: exact slug → `getSlugRedirect` (308) → normalised form (308) →
 
 ## Deploying
 
-The same checklist as the README's "Deploying" section (keep the two in step):
+The same checklist as the README's "Deploying" section (keep the two in step). Later features that add no actions (perusal scores) are only in the README:
 
 **Before merging (Supabase dashboard / SQL editor, production):**
 

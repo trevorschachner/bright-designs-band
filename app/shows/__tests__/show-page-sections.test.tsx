@@ -20,12 +20,16 @@ vi.mock('@/lib/services/shows', () => ({
   getRelatedShows: vi.fn(async () => []),
   getCollectionCounts: vi.fn(async () => ({ 'grade-3-marching-band-shows': 2 })),
 }))
+let scores: Record<number, string> = {}
+const getPerusalScoreKinds = vi.fn(async (_ids: number[]) => scores)
+vi.mock('@/lib/services/arrangements', () => ({ getPerusalScoreKinds }))
 vi.mock('@/lib/services/pieces', () => ({ getPublicPiecesByArrangementIds: vi.fn(async () => ({ 10: [{ title: 'Hungry Like the Wolf', composer: 'Duran Duran' }] })) }))
 
 beforeEach(() => {
   vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://brightdesigns.band')
   current = makeShow(NOTES)
   parts = [wolf]
+  scores = {}
 })
 
 /** The page's markup inside the site-wide audio context, as the root layout renders it. */
@@ -64,6 +68,14 @@ describe('show page', () => {
     expect(html).toContain('Ask about this arrangement')
     expect(html).toContain('/contact?interest=Score%3A%20Hungry%20Like%20the%20Wolf')
     expect(html).not.toContain('Check Availability')
+  })
+  it('offers the perusal score only next to a part that has one', async () => {
+    parts = [wolf, { ...wolf, id: 11, slug: 'howl', title: 'Howl' }]
+    scores = { 11: 'part' }
+    const html = await renderPage()
+    expect(getPerusalScoreKinds).toHaveBeenLastCalledWith([10, 11])
+    expect(html).toContain('aria-label="View perusal score: Howl"')
+    expect(html).not.toContain('perusal score: Hungry Like the Wolf')
   })
   it('says the parts are not posted, instead of "0 arrangements", for a show with none', async () => {
     parts = []

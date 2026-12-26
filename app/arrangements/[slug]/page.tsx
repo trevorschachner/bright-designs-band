@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import Link from "next/link"
 import { AudioPlayerComponent, PlayQueueButton } from "@/components/features/audio-player"
-import { getArrangementBySlug, getArrangementSlugById } from "@/lib/services/arrangements"
+import { getArrangementBySlug, getArrangementSlugById, getPerusalScoreKinds } from "@/lib/services/arrangements"
 import { SourcePieces } from '@/components/features/source-pieces'
 import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
@@ -24,6 +24,7 @@ import { arrangementTitle } from '@/lib/seo/titles'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { ResaleCallout } from '@/components/features/resale-callout'
 import { AddToShowButton } from '@/components/features/build/AddToShowButton'
+import { PerusalScoreButton } from '@/components/features/scores/PerusalScoreButton'
 import { ARRANGEMENT_SCENES, type ArrangementScene } from '@/lib/validation/enums'
 import { ShowParts, type ShowPart } from '@/app/shows/[slug]/show-parts'
 import { getShowArrangements } from '@/lib/services/shows'
@@ -142,21 +143,22 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
     : null;
 
   // The other parts of the show, so a director can hear them without leaving.
-  const siblings: ShowPart[] = parentShow
-    ? (await getShowArrangements(parentShow.id)).map((a) => ({
-        id: a.id,
-        slug: a.slug,
-        title: a.title,
-        composer: a.composer,
-        meta: [a.scene, a.durationSeconds ? durationLabel(a.durationSeconds) : null].filter(Boolean).join(' · '),
-        credits: null,
-        description: null,
-        pieces: [],
-        track: a.audioUrl
-          ? { id: String(a.id), title: a.title, url: a.audioUrl, imageUrl: showImage ?? undefined }
-          : null,
-      }))
-    : [];
+  const showParts = parentShow ? await getShowArrangements(parentShow.id) : []
+  // Asked for all the show's parts at once: a combined score is on several.
+  const scoreKinds = await getPerusalScoreKinds(showParts.length > 0 ? showParts.map((a) => a.id) : [arr.id])
+  const siblings: ShowPart[] = showParts.map((a) => ({
+    id: a.id,
+    slug: a.slug,
+    title: a.title,
+    composer: a.composer,
+    meta: [a.scene, a.durationSeconds ? durationLabel(a.durationSeconds) : null].filter(Boolean).join(' · '),
+    credits: null,
+    description: null,
+    pieces: [],
+    track: a.audioUrl
+      ? { id: String(a.id), title: a.title, url: a.audioUrl, imageUrl: showImage ?? undefined }
+      : null,
+  }));
 
   return (
     <div className="min-h-screen bg-background">
@@ -271,6 +273,15 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
                 }}
                 source="arrangement-page"
                 className="h-11 w-full px-8 sm:w-auto"
+              />
+              <PerusalScoreButton
+                slug={arr.slug}
+                title={arr.title}
+                showTitle={parentShow?.title}
+                kind={scoreKinds[arr.id]}
+                readsQuery
+                size="lg"
+                className="w-full sm:w-auto"
               />
               <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
                 <Link href={arrangementContactHref(arr.title || 'this arrangement')}>Ask about this arrangement</Link>

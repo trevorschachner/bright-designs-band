@@ -4,8 +4,9 @@ import { getPosthogClient } from './client';
  * Server-side product events (see docs/observability.md for the catalogue).
  *
  * Call after the write has committed, never inside a transaction. `distinctId`
- * is the acting staff email when there is one, otherwise 'server' (public
- * routes such as the contact form). Properties carry ids and enums only: no
+ * is the acting staff email when there is one, the visitor's own PostHog id
+ * for `score.viewed`, otherwise 'server' (public routes such as the contact
+ * form). Properties carry ids and enums only: no
  * submitter emails, names or message text.
  *
  * Never throws: observability must not turn a successful write into a failure.
@@ -19,6 +20,15 @@ export type ServerEvents = {
   'show_request.submitted': { requestId: string; lines: number; newCustom: number; changes: number; fromDraft: boolean };
   'show_request.draft_saved': { requestId: string; lines: number };
   'show_request.updated': { requestId: string; field: 'status' | 'line' };
+  /** A stamped perusal score was served (lib/scores/follow-up.ts). `referrer` is the page it was opened from. */
+  'score.viewed': {
+    arrangementId: number;
+    arrangementTitle: string;
+    showId: number | null;
+    showSlug: string | null;
+    showTitle: string | null;
+    referrer: string | null;
+  };
 };
 
 export async function trackServerEvent<N extends keyof ServerEvents>(
