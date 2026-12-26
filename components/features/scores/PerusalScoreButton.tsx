@@ -99,6 +99,8 @@ function ScoreButton({
     const tab = hasPassHint() ? openTab() : null
     try {
       const response = await fetch(`/api/scores/${slug}/access`, { cache: 'no-store' })
+      // 429, 500 and 404 (the score is gone since the page was built).
+      if (!response.ok) throw new Error(`Perusal score access: ${response.status}`)
       const { access } = await response.json()
       if (access === 'granted') return openScore(tab)
       tab?.close()

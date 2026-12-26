@@ -163,6 +163,21 @@ describe('PerusalScoreButton', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Please try again later.')
   })
 
+  it('announces an error for a refused question, whatever it says', async () => {
+    const user = userEvent.setup()
+    fetchMock.mockResolvedValue(reply({ error: 'Too many requests.' }, 429))
+    localStorage.setItem('bdb_has_score_pass', '1')
+    renderButton()
+
+    await user.click(button())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Please try again later.')
+    expect(tabs[0].close).toHaveBeenCalled()
+    expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument()
+    // The pass is still good: a refusal says nothing about it.
+    expect(localStorage.getItem('bdb_has_score_pass')).toBe('1')
+  })
+
   it('returns focus to the button when the dialog closes', async () => {
     const user = userEvent.setup()
     fetchMock.mockResolvedValue(reply({ access: 'no_pass' }))
