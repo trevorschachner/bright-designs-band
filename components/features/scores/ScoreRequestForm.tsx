@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { visitorAttribution } from '@/lib/page-trail'
 import { SCORE_ROLE_LABELS, SCORE_ROLES } from '@/lib/validation/score-request'
-import { openTab, type Tab } from './tab'
+import { openTab } from './tab'
 
 export const SCORE_ERROR = 'Something went wrong. Please try again later.'
 
@@ -42,7 +42,7 @@ const linkClass = 'underline underline-offset-4'
  * then `onGranted` gets the tab opened for the score (null when the browser
  * blocked it).
  */
-export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: string; onGranted: (tab: Tab | null) => void }) {
+export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: string; onGranted: (tab: Window | null) => void }) {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: { name: '', email: '', school: '', role: undefined, termsAgreed: false as unknown as true },
@@ -52,8 +52,11 @@ export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: stri
   const [token, setToken] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Submitted before the spam check answered; said only until it does. */
+  const [noToken, setNoToken] = useState(false)
+  const message = error ?? (noToken && token === null ? VERIFICATION_HELP : null)
 
-  async function send(values: z.output<typeof formSchema>, turnstileToken: string, tab: Tab | null) {
+  async function send(values: z.output<typeof formSchema>, turnstileToken: string, tab: Window | null) {
     try {
       const response = await fetch('/api/scores/request', {
         method: 'POST',
@@ -87,9 +90,10 @@ export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: stri
     event.preventDefault()
     if (sendingRef.current) return
     setError(null)
+    setNoToken(false)
     const parsed = formSchema.safeParse(form.getValues())
     if (!parsed.success) return void form.handleSubmit(() => {})(event)
-    if (token === null) return setError(VERIFICATION_HELP)
+    if (token === null) return setNoToken(true)
     form.clearErrors()
     sendingRef.current = true
     setSending(true)
@@ -98,7 +102,7 @@ export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: stri
 
   return (
     <Form {...form}>
-      <form onSubmit={submit} noValidate className="space-y-4">
+      <form onSubmit={submit} noValidate className="min-w-0 space-y-4">
         <FormField
           control={form.control}
           name="name"
@@ -184,10 +188,11 @@ export function ScoreRequestForm({ submitLabel, onGranted }: { submitLabel: stri
             </FormItem>
           )}
         />
-        <Turnstile ref={turnstileRef} onToken={setToken} />
-        {error && (
+        {/* The widget is 300px: wider than the dialog on the narrowest phones. */}
+        <Turnstile ref={turnstileRef} onToken={setToken} className="max-w-full overflow-x-auto" />
+        {message && (
           <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
+            {message}
           </p>
         )}
         <Button type="submit" size="lg" className="w-full" disabled={sending}>

@@ -118,7 +118,6 @@ export function ShowParts({
                     showTitle={showTitle}
                     kind={part.perusalScore}
                     size="sm"
-                    className="h-11"
                   />
                   <Link href={arrangementContactHref(part.title)} className={linkClass}>
                     Ask about this arrangement

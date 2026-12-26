@@ -1,16 +1,19 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PerusalScoreButton } from '../PerusalScoreButton'
 
-const tokens = vi.hoisted(() => ({ value: 'token' as string | null }))
+const tokens = vi.hoisted(() => ({ value: 'token' as string | null, give: (_t: string) => {} }))
 vi.mock('@/components/forms/turnstile', async () => {
   const { forwardRef, useEffect, useImperativeHandle } = await import('react')
   return {
     Turnstile: forwardRef(function Turnstile({ onToken }: { onToken: (t: string | null) => void }, ref) {
       useImperativeHandle(ref, () => ({ reset: () => onToken(tokens.value) }))
-      useEffect(() => onToken(tokens.value), [onToken])
+      useEffect(() => {
+        tokens.give = onToken
+        onToken(tokens.value)
+      }, [onToken])
       return null
     }),
   }
@@ -230,6 +233,10 @@ describe('the request form', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("We couldn't confirm this came from a person.")
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(open).not.toHaveBeenCalled()
+
+    // A slow widget, not a failed one: the message goes once it answers.
+    act(() => tokens.give('late-token'))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('sends the lead, opens the score in a new tab and closes', async () => {

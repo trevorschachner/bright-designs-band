@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { arrangementContactHref, showContactHref } from '@/lib/contact-link'
 import type { PerusalScoreKind } from '@/lib/services/arrangements'
 import { SCORE_ERROR, ScoreRequestForm } from './ScoreRequestForm'
-import { openTab, showInTab, type Tab } from './tab'
+import { openTab, showInTab } from './tab'
 
 const LABELS: Record<PerusalScoreKind, string> = { part: 'View perusal score', 'full-show': 'Full show score' }
 
@@ -88,7 +88,7 @@ function ScoreButton({
   }, [readsQuery])
 
   /** Shows the score in `tab`, or in a new one; offers the link when neither opens. */
-  function openScore(tab: Tab | null) {
+  function openScore(tab: Window | null) {
     setPassHint(true)
     const target = tab ?? openTab()
     if (!target) return setView('blocked')
