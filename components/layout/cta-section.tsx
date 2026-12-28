@@ -20,8 +20,11 @@ export function CTASection() {
         <h2 className="text-4xl md:text-5xl font-heading font-bold mb-6 text-white leading-tight text-balance">
           {brand.tagline}
         </h2>
-        <p className="mx-auto max-w-2xl text-lg md:text-xl mb-10 text-white/80 leading-relaxed">
+        <p className="mx-auto max-w-2xl text-lg md:text-xl mb-4 text-white/80 leading-relaxed">
           {brand.timeliness}
+        </p>
+        <p className="mx-auto max-w-2xl text-base md:text-lg mb-10 text-white/70 leading-relaxed">
+          {brand.firstCall}
         </p>
         <Button
           size="lg"

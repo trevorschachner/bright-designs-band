@@ -6,7 +6,8 @@ export type AboutContent = {
     /** The story under the headline, one string per paragraph. */
     story: string[];
   };
-  team: { heading: string; intro: string; bioLabel: string };
+  /** `label` is the small section name above each `heading`. */
+  team: { label: string; heading: string; intro: string; bioLabel: string };
   pullQuote: {
     /** Author of a testimonial in lib/data/testimonials.ts. */
     author: string;
@@ -14,7 +15,8 @@ export type AboutContent = {
     firstSentenceOnly: boolean;
   };
   colleagues: { heading: string; intro: string };
-  schools: { heading: string; intro: string };
+  /** In `heading`, {bands} and {states} are counted from the client list. `intro` is the link to /contact. */
+  schools: { label: string; heading: string; intro: string };
 };
 
 export const aboutContent: AboutContent = {
@@ -29,8 +31,9 @@ export const aboutContent: AboutContent = {
     ],
   },
   team: {
-    heading: 'Our team',
-    intro: 'Most of the bands we write for have been with us four or five years. Once we’ve heard your students play and watched them rehearse, we have a much better idea of what to write next year.',
+    label: 'Our team',
+    heading: 'Most of the bands we write for have been with us four or five years.',
+    intro: 'They tend to stick around. By the second year we’ve heard your students play and watched them rehearse, so we know what to write for them.',
     bioLabel: 'Read bio',
   },
   pullQuote: {
@@ -42,7 +45,8 @@ export const aboutContent: AboutContent = {
     intro: 'These are the people we work with on percussion, sound design and guard choreography.',
   },
   schools: {
-    heading: 'Bands we work with',
-    intro: 'Become a part of our exclusive programs.',
+    label: 'Bands we work with',
+    heading: '{bands} bands in {states} states',
+    intro: 'Ask if we have room for next season',
   },
 };

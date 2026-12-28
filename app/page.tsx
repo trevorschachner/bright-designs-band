@@ -10,6 +10,8 @@ import { getFeaturedShows } from "@/lib/services/shows"
 import { BrowseByLinks } from "@/components/features/catalog/BrowseByLinks"
 import { brand, serviceGroups } from "@/lib/content/brand"
 import { homeContent as copy } from "@/lib/content/home"
+import { clients } from "@/lib/data/clients"
+import { clientReach, fillReach } from "@/lib/about-display"
 
 export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/" })
 
@@ -49,7 +51,7 @@ export default async function HomePage() {
       {/* Featured shows */}
       <section id="shows" aria-labelledby="shows-h" className="pb-16 md:pb-24">
         <div className={WRAP}>
-          <SectionHead id="shows-h" heading={featured.heading}>
+          <SectionHead id="shows-h" label={featured.label} heading={featured.heading}>
             <p className={LEAD}>{featured.intro}</p>
           </SectionHead>
 
@@ -79,8 +81,9 @@ export default async function HomePage() {
       {/* Services */}
       <section id="services" aria-labelledby="services-h" className="bg-muted/30 py-16 md:py-24">
         <div className={WRAP}>
-          <SectionHead id="services-h" heading={services.heading}>
+          <SectionHead id="services-h" label={services.label} heading={services.heading}>
             <p className={LEAD}>{services.intro}</p>
+            <p className={`${LEAD} mt-3`}>{fillReach(services.reach, clientReach(clients))}</p>
           </SectionHead>
           <dl className="grid gap-x-12 md:grid-cols-2">
             {homeServices.map(({ title, description, href }) => (

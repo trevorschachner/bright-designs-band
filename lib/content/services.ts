@@ -13,7 +13,9 @@ export const servicesContent = {
   menuLabel: "Services on this page",
   music: {
     heading: "Music",
-    intro: "Brighton and Trevor write like an author and an editor. One of us writes the first draft, the other tears it apart, and we swap from piece to piece.",
+    /** The sentence shown as the section heading; `heading` is the small label above it and the menu name. */
+    statement: "Two sets of eyes before it ever gets to your desk.",
+    intro: "Every great author has a great editor. Sometimes Trevor writes the first draft and sometimes Brighton does. Then the other one tears it apart, sometimes for a week, and sends it back.",
     paths: [
       {
         id: "custom-music",
@@ -50,7 +52,8 @@ export const servicesContent = {
   },
   visual: {
     heading: "Visual design",
-    intro: "We teach visual too, so we know what a 14-year-old can do compared with a 17-year-old senior. One warning: nobody ever likes the color guard staging. It’s a running joke with every drill writer we know. We’ll get it as close as we can.",
+    statement: "We write music and we teach visual.",
+    intro: "Teaching it is how we know what a 14-year-old can do compared with a 17-year-old senior. One warning: nobody ever likes the color guard staging. It’s a running joke with every drill writer we know. We’ll get it as close as we can.",
     rows: [
       {
         id: "drill",
@@ -88,9 +91,41 @@ export const servicesContent = {
       "If you’re putting together a panel for a marching band competition, send us the event date, location and caption you need covered.",
     cta: { label: "Ask about judging", href: "/contact?interest=Judging" },
   },
+  /** What we turn down, so a director can tell early whether we fit. */
+  limits: {
+    id: "limits",
+    heading: "Limits",
+    statement: "What we don’t do",
+    items: [
+      {
+        name: "We don’t try to do a million schools.",
+        why: "We keep a pretty compact list and work with directors who want the same things we want. All of us have day jobs. A short list is how nothing has ever gone out late.",
+      },
+      {
+        name: "We don’t use ghostwriters.",
+        why: "Brighton and Trevor write your wind book, and they’re the ones on the call when you want to go through the score. When somebody else writes your percussion, sound design or choreography, you’ll know their name. They’re on our About page.",
+      },
+      {
+        name: "We’re not the right fit for every band.",
+        why: "Our sweet spot is a band that’s regionally competitive and looking at its state championship or a first Bands of America regional. Our drill works best for bands of 50 to 125. If we’re not the right fit for yours, we have a list of people we’d trust fully and we’ll bring one in. If it doesn’t work out with them, that’s on us.",
+      },
+    ],
+  },
+  /** The story behind the timeliness line in lib/content/brand.ts. */
+  onTime: {
+    id: "on-time",
+    heading: "Timeliness",
+    statement: "We’ve never delivered anything late.",
+    paragraphs: [
+      "Ever. It’s the thing we stand on.",
+      "Picture spring camp. The whole wind book is on the stands and your students read the show down for the first time. You hear right away which part is too hard and which section goes on too long. Tell us that week. Nobody has it memorized yet, so we can still water it down or rewrite it.",
+      "That only works if the music shows up early, which is why we don’t try to do a million schools. And when we bring in a percussion writer and they run late, that’s on us. We’ll take the blame.",
+    ],
+  },
   process: {
     heading: "Design schedule",
-    intro: "We start with two questions. When will your students read the music? When will they learn the first set?",
+    statement: "We start with two questions.",
+    intro: "When will your students read the music? When will they learn the first set?",
     columns: { step: "Step", what: "What happens", get: "You get" },
     getPrefix: "You get",
     steps: [
@@ -132,6 +167,17 @@ export const servicesContent = {
         { label: "FAQs", href: "/faqs" },
       ],
     },
+  },
+  /** What the first call is, so a director knows what they are signing up for. */
+  firstCall: {
+    id: "first-call",
+    heading: "First call",
+    statement: "We show up to the first call with a ton of questions.",
+    paragraphs: [
+      "You’re in the room with your students every day and we’re not, so the first call is us trying to catch up. Who’s coming back? Who can you hand a solo to and know they’ll get it right? Where do you want the band to be in three to five years? We work backwards from your answers.",
+      "We won’t shovel all the logistics at you at once. After the call you’ll get a strengths and weaknesses chart for your band, and a draft agreement with the price on it so you have something to show your boosters.",
+    ],
+    cta: { label: "Request a call", href: "/contact" },
   },
   inbox: {
     heading: "Rehearsal materials",

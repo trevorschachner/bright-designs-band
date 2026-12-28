@@ -59,3 +59,16 @@ export function parseEmphasis(text: string): RichPart[] {
   if (last < text.length) parts.push({ text: text.slice(last), emphasis: false });
   return parts;
 }
+
+/** How many bands are on the client list, and how many states they are in (a band with no location adds no state). */
+export function clientReach(clients: readonly { location: string }[]): { bands: number; states: number } {
+  const states = new Set(
+    clients.map((c) => c.location.split(',')[1]?.trim()).filter((state): state is string => Boolean(state)),
+  );
+  return { bands: clients.length, states: states.size };
+}
+
+/** Fill {bands} and {states} in a line of copy. */
+export function fillReach(text: string, reach: { bands: number; states: number }): string {
+  return text.replace('{bands}', String(reach.bands)).replace('{states}', String(reach.states));
+}

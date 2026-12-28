@@ -36,6 +36,10 @@ export const brand = {
   timeliness:
     'We pride ourselves on our timeliness and responsiveness. You don’t have to worry about another designer ghosting you.',
 
+  /** What happens when a director contacts us, under the timeliness line at the foot of every page. */
+  firstCall:
+    'We show up to the first call with a ton of questions about your students. Afterwards you get a draft agreement to show your boosters.',
+
   /** What we are, in a few words. */
   category: 'Marching band show design',
 

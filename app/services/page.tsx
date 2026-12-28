@@ -47,7 +47,7 @@ function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }
 }
 
 export default function ServicesPage() {
-  const { hero, music, visual, coordination, judging, process, inbox } = copy
+  const { hero, music, visual, coordination, judging, limits, onTime, process, firstCall, inbox } = copy
   return (
     <div className="text-brand-midnight">
       <PageHero title={hero.headline} subtitle={hero.body}>
@@ -64,7 +64,7 @@ export default function ServicesPage() {
           ))}
         </nav>
         <section id="music" aria-labelledby="music-h" className="scroll-mt-20 py-14 md:py-20">
-          <SectionHead id="music-h" heading={music.heading}>
+          <SectionHead id="music-h" label={music.heading} heading={music.statement}>
             <p className={LEAD}>{music.intro}</p>
           </SectionHead>
           <div className="grid gap-10 lg:grid-cols-3 lg:gap-7">
@@ -89,7 +89,7 @@ export default function ServicesPage() {
       </div>
       <section id="visual" aria-labelledby="visual-h" className="scroll-mt-16 bg-muted/30 py-14 md:py-20">
         <div className={WRAP}>
-          <SectionHead id="visual-h" heading={visual.heading}>
+          <SectionHead id="visual-h" label={visual.heading} heading={visual.statement}>
             <p className={LEAD}>{visual.intro}</p>
           </SectionHead>
           {visual.rows.map((row) => (
@@ -118,8 +118,30 @@ export default function ServicesPage() {
             </section>
           ))}
         </div>
+        <section id={limits.id} aria-labelledby="limits-h" className="scroll-mt-24 pb-16 md:pb-24">
+          <SectionHead id="limits-h" label={limits.heading} heading={limits.statement} />
+          <dl>
+            {limits.items.map((item) => (
+              <div key={item.name} className="grid gap-3 border-t py-6 md:grid-cols-[1fr_2fr] md:gap-12">
+                <dt className={H3}>{item.name}</dt>
+                <dd className="max-w-[65ch] leading-relaxed">{item.why}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section id={onTime.id} aria-labelledby="on-time-h" className="scroll-mt-24 pb-16 md:pb-24">
+          <SectionHead id="on-time-h" label={onTime.heading} heading={onTime.statement}>
+            <div className="space-y-4">
+              {onTime.paragraphs.map((paragraph) => (
+                <p key={paragraph} className={LEAD}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </SectionHead>
+        </section>
         <section id="process" aria-labelledby="season-h" className="scroll-mt-24 pb-10">
-          <SectionHead id="season-h" heading={process.heading}>
+          <SectionHead id="season-h" label={process.heading} heading={process.statement}>
             <p className={LEAD}>{process.intro}</p>
           </SectionHead>
           <ProcessSheet process={process} />
@@ -129,6 +151,20 @@ export default function ServicesPage() {
             <p className={LEAD}>{inbox.intro}</p>
           </SectionRow>
         </div>
+        <section id={firstCall.id} aria-labelledby="first-call-h" className="scroll-mt-24 border-t py-16 md:py-24">
+          <SectionHead id="first-call-h" label={firstCall.heading} heading={firstCall.statement}>
+            <div className="space-y-4">
+              {firstCall.paragraphs.map((paragraph) => (
+                <p key={paragraph} className={LEAD}>
+                  {paragraph}
+                </p>
+              ))}
+              <Button variant="outline" asChild>
+                <Link href={firstCall.cta.href}>{firstCall.cta.label}</Link>
+              </Button>
+            </div>
+          </SectionHead>
+        </section>
         <section
           aria-label={copy.testimonials.label}
           className="grid gap-10 border-t py-16 md:grid-cols-2 md:gap-16 md:py-24"

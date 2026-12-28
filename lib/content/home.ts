@@ -9,17 +9,22 @@ export const homeContent = {
   },
 
   featured: {
-    heading: 'Featured shows',
-    intro:
-      'We lean toward shows that are fun to perform, because that’s what gets students into it. Each one comes with the wind book, percussion book and sound design.',
+    /** The small label above the heading. */
+    label: 'Featured shows',
+    heading: 'We lean toward shows that are fun to perform.',
+    intro: 'We couldn’t tell you what place we got in high school. We can tell you every show we marched. So yes, a show can have layers, but we want your students to enjoy performing it and the audience to walk out humming something. Each one comes with the wind book, percussion book and sound design.',
     cta: { label: 'View all shows', href: '/shows' } as Cta,
     /** Shown when no show is marked as featured. */
     empty: { text: 'No featured shows right now.', cta: { label: 'Browse all shows', href: '/shows' } as Cta },
   },
 
   services: {
-    heading: 'Design services',
-    intro: 'We keep our list of bands short so each one gets our full attention. Hire us for the whole show or just the parts your staff isn’t writing.',
+    label: 'Design services',
+    heading: 'The whole show, or just the parts your staff isn’t writing.',
+    intro:
+      'Some directors want the whole show from us. Some already have a percussion writer or a drill writer they like, and that’s great. We love meeting new people. We don’t try to do a million schools, so we have time for either.',
+    /** {bands} and {states} are counted from the client list (lib/data/clients.ts). */
+    reach: 'We’ve written for {bands} bands in {states} states.',
     cta: { label: 'See our services', href: '/services' } as Cta,
   },
 } as const;

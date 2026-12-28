@@ -42,12 +42,15 @@ export function SectionRow({
 export function SectionHead({
   id,
   heading,
+  label,
   children,
   rule = false,
   className = "",
 }: {
   id: string
   heading: string
+  /** The section's short name, shown small above a heading that is a full sentence. */
+  label?: string
   children?: React.ReactNode
   /** Draw a rule under the head. Leave it off when the content below starts with its own rule. */
   rule?: boolean
@@ -57,9 +60,12 @@ export function SectionHead({
     <div
       className={`mb-7 grid grid-cols-1 items-end gap-3 md:mb-10 lg:grid-cols-2 lg:gap-12 ${rule ? "border-b border-border pb-7 md:pb-9" : ""} ${className}`}
     >
-      <h2 id={id} className={`${H2} max-w-[20ch]`}>
-        {heading}
-      </h2>
+      <div>
+        {label ? <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-brand-metal">{label}</p> : null}
+        <h2 id={id} className={`${H2} ${label ? "max-w-[24ch]" : "max-w-[20ch]"}`}>
+          {heading}
+        </h2>
+      </div>
       {children ? <div>{children}</div> : null}
     </div>
   )

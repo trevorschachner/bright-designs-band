@@ -6,7 +6,7 @@ import { team, type TeamMember } from "@/lib/data/team"
 import { colleagues } from "@/lib/data/colleagues"
 import { clients } from "@/lib/data/clients"
 import { testimonials } from "@/lib/data/testimonials"
-import { firstSentence, initials, schoolPlace, shortSchoolName, splitRole } from "@/lib/about-display"
+import { clientReach, fillReach, firstSentence, initials, schoolPlace, shortSchoolName, splitRole } from "@/lib/about-display"
 
 import PageHero from "@/components/layout/page-hero"
 import { SectionHead, WRAP } from "@/components/layout/section-head"
@@ -60,7 +60,7 @@ export default function AboutPage() {
       </section>
       <section aria-labelledby="team-h" className="pb-16">
         <div className={WRAP}>
-          <SectionHead id="team-h" heading={copy.team.heading}>
+          <SectionHead id="team-h" label={copy.team.label} heading={copy.team.heading}>
             <p className="text-lg text-muted-foreground">{copy.team.intro}</p>
           </SectionHead>
           <div className="grid items-start gap-x-10 lg:grid-cols-2">
@@ -119,7 +119,7 @@ export default function AboutPage() {
       {/* Schools */}
       <section aria-labelledby="perf-h" className="pb-[88px] pt-16 md:pb-[120px] md:pt-24">
         <div className={WRAP}>
-          <SectionHead id="perf-h" heading={copy.schools.heading}>
+          <SectionHead id="perf-h" label={copy.schools.label} heading={fillReach(copy.schools.heading, clientReach(clients))}>
             <Link href="/contact" className="text-lg underline underline-offset-4">
               {copy.schools.intro}
             </Link>
