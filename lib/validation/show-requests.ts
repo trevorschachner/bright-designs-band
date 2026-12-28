@@ -51,7 +51,7 @@ export const STAFF_STATUSES = ['submitted', 'in_review', 'quoted', 'accepted', '
 /** How each status reads to the director on their private page, and to the team in admin. */
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, { label: string; director: string }> = {
   draft: { label: 'Draft', director: 'This is a saved draft. We have not seen it yet: send it when you are ready.' },
-  submitted: { label: 'Sent', director: 'We have your build. You will hear from us within 24 hours.' },
+  submitted: { label: 'Sent', director: 'We have your build. One of us will write back with questions or a quote.' },
   in_review: { label: 'In review', director: 'We are going through each movement now.' },
   quoted: { label: 'Quoted', director: 'We sent you a quote. Reply to that email with any questions.' },
   accepted: { label: 'Accepted', director: 'You are on our calendar. We will be in touch about next steps.' },

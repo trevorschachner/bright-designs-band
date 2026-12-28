@@ -198,7 +198,7 @@ export function ReviewStep({
           Send it to us
         </h2>
         <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Sending is not an order and costs nothing. We read every movement and write back within 24 hours with questions
+          Sending is not an order and costs nothing. We read every movement and write back with questions
           or a quote. The price depends on the music you chose, the changes you asked for, your band size and the
           services you need.
         </p>

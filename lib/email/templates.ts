@@ -649,7 +649,7 @@ export interface ShowRequestDirectorEmail {
 const DIRECTOR_COPY = {
   submitted: {
     heading: (name: string | null) => (name ? `We have your build, ${name}` : 'We have your build'),
-    intro: 'Thanks for building a show with us. We are going through each movement now, and one of us will write back within 24 hours with questions or a quote.',
+    intro: 'Thanks for building a show with us. We are going through each movement now, and one of us will write back with questions or a quote.',
     listLabel: 'Your movements',
     cta: 'View your build',
     after: 'That link is private to you and it does not expire. It shows where each movement stands as we work through it, so keep this email where you can find it.',

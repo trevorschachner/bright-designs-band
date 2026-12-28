@@ -108,7 +108,7 @@ export function Builder() {
         <h1 className="plus-h1">Build your own show</h1>
         <p className="plus-body-lg mt-4">
           Pick movements from any of our shows, ask for changes to any one of them, and add new music you want written.
-          Send it to us and we will write back within 24 hours with a quote.
+          Send it to us and we will write back with a quote.
         </p>
       </header>
 
