@@ -118,6 +118,10 @@ describe('deriveFilterFields', () => {
       'popularity',
       'duration',
       'tags',
+      'showYear',
+      'includes',
+      'parts',
+      'theme',
     ]);
   });
 

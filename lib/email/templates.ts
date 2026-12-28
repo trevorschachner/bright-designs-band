@@ -83,9 +83,9 @@ const REFERRAL_LABELS: Record<string, string> = {
 };
 
 const ABILITY_LEVEL_LABELS: Record<string, string> = {
-  '1-2': 'Grades 1-2',
-  '3-4': 'Grades 3-4',
-  '5-6+': 'Grades 5-6+',
+  '1-2': 'Grade 2 and under',
+  '3-4': 'Grade 3–4',
+  '5-6+': 'Grade 5+',
 };
 
 const additionalNotesLabel = 'Additional Notes or Questions';

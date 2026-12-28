@@ -9,7 +9,7 @@
 import { db } from '@/lib/database';
 import { mediaProxyUrl } from '@/lib/media/public-url';
 import { shows, showsToTags, showArrangements, files, tags, slugRedirects } from '@/lib/database/schema';
-import { and, desc, eq, exists, gte, ilike, inArray, ne, sql, count, type SQL } from 'drizzle-orm';
+import { and, desc, eq, exists, gte, ilike, inArray, ne, or, sql, count, type SQL } from 'drizzle-orm';
 import { likePattern } from '@/lib/filters/admin-search';
 import { buildTableQuery } from '@/lib/filters/table-query';
 import type { FilterCondition, SortCondition } from '@/lib/filters/types';
@@ -17,7 +17,7 @@ import { toPublicUrl } from '@/lib/media/show-art';
 import { TAGS } from '@/lib/cache-tags';
 import { collections, matchesFilter } from '@/lib/collections';
 import { cachedRead, toIso, REVALIDATE_SECONDS, SEARCH_REVALIDATE_SECONDS } from './cache';
-import type { EnsembleSize } from '@/lib/validation/enums';
+import { SHOW_INCLUDE_PARAMS, type EnsembleSize } from '@/lib/validation/enums';
 import { PG_UNDEFINED_TABLE, postgresCode } from '@/lib/database/errors';
 
 // ---------------------------------------------------------------------------
@@ -478,6 +478,31 @@ export const SHOWS_DEFAULT_ORDER: SQL[] = [
   desc(shows.id),
 ];
 
+/** How many parts a show has. */
+const partCount = () =>
+  db.select({ n: count() }).from(showArrangements).where(eq(showArrangements.showId, shows.id));
+
+/** A theme tag as `theme=` spells it: "Theme: Dark & Haunted" is `dark-haunted`. */
+const THEME_SLUG = sql<string>`trim(both '-' from regexp_replace(lower(regexp_replace(${tags.name}, '^Theme: ', '')), '[^a-z0-9]+', '-', 'g'))`;
+
+/** The catalog filters no one column answers (SHOWS_FILTER_FIELDS `virtual`). */
+const VIRTUAL_FILTERS: Record<string, (values: string[]) => SQL | undefined> = {
+  showYear: (values) => inArray(shows.year, values.map(Number)),
+  parts: (values) => inArray(sql`(${partCount()})`, values.map(Number)),
+  // `queryShows` has already dropped slugs that name no theme.
+  theme: (values) =>
+    exists(
+      db
+        .select({ one: sql`1` })
+        .from(showsToTags)
+        .innerJoin(tags, eq(tags.id, showsToTags.tagId))
+        .where(and(eq(showsToTags.showId, shows.id), eq(tags.kind, 'theme'), inArray(THEME_SLUG, values)))
+    ),
+  // `includes` is stored as "winds, sound design"; any chosen item matches.
+  includes: (values) =>
+    or(...values.map((v) => sql`${v.replace(/-/g, ' ')} = any(regexp_split_to_array(trim(${shows.includes}), '\\s*,\\s*'))`)),
+};
+
 /**
  * One page of the catalog. Throws UnknownFilterFieldError for a filter naming
  * a field shows does not have; the route turns that into a 400. `price` is
@@ -507,6 +532,7 @@ async function fetchShowsRows(
               .where(and(eq(showsToTags.showId, shows.id), inArray(showsToTags.tagId, tagIds)))
           ),
       },
+      virtual: VIRTUAL_FILTERS,
       extra: [
         ...(featured ? [eq(shows.featured, true)] : []),
         ...(titleQuery ? [ilike(shows.title, likePattern(titleQuery))] : []),
@@ -582,6 +608,45 @@ export const getShowsPage = cachedRead('shows-page-v7', fetchShowsPage, {
   tags: LIST_TAGS,
   atBuildWithoutDb: { data: [] as ShowListItem[], total: 0 },
   revalidate: (params) => (params.search ? SEARCH_REVALIDATE_SECONDS : REVALIDATE_SECONDS),
+});
+
+export type ShowFilterOptions = {
+  /** The values at least one show has, by filter field key. */
+  values: { showYear: string[]; includes: string[]; parts: string[]; theme: string[] };
+  themeLabels: Record<string, string>;
+};
+
+async function fetchShowFilterOptions(): Promise<ShowFilterOptions> {
+  const [rows, counts, themes] = await Promise.all([
+    db.select({ year: shows.year, includes: shows.includes }).from(shows),
+    db.select({ n: count() }).from(showArrangements).groupBy(showArrangements.showId),
+    db
+      .select({
+        value: THEME_SLUG,
+        name: tags.name,
+        used: sql<boolean>`exists (select 1 from shows_to_tags st where st.tag_id = tags.id)`,
+      })
+      .from(tags)
+      .where(eq(tags.kind, 'theme'))
+      .orderBy(tags.name),
+  ]);
+  const has = new Set(rows.flatMap((r) => (r.includes ?? '').split(',').map((item) => item.trim().replace(/ /g, '-'))));
+  const numbers = (list: (number | null)[]) => [...new Set(list.filter((n): n is number => n !== null))];
+  return {
+    values: {
+      showYear: numbers(rows.map((r) => r.year)).sort((a, b) => b - a).map(String),
+      includes: SHOW_INCLUDE_PARAMS.filter((v) => has.has(v)),
+      parts: numbers(counts.map((r) => Number(r.n))).sort((a, b) => a - b).map(String),
+      theme: [...new Set(themes.filter((t) => t.used).map((t) => t.value))],
+    },
+    themeLabels: Object.fromEntries(themes.map((t) => [t.value, t.name.replace(/^Theme: /, '')])),
+  };
+}
+
+/** What the `/shows` sidebar offers for the filters whose values come from the data. */
+export const getShowFilterOptions = cachedRead('show-filter-options-v1', fetchShowFilterOptions, {
+  tags: LIST_TAGS,
+  atBuildWithoutDb: { values: { showYear: [], includes: [], parts: [], theme: [] }, themeLabels: {} } as ShowFilterOptions,
 });
 
 /**

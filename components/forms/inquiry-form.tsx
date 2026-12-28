@@ -253,7 +253,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
                       <FormControl>
                         <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="1-2" />
                       </FormControl>
-                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 1–2</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 2 and under</FormLabel>
                     </FormItem>
                     <FormItem className="flex min-h-10 items-center space-x-3 space-y-0">
                       <FormControl>
@@ -265,7 +265,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
                       <FormControl>
                         <RadioGroupItem className="border-muted-foreground text-brand-midnight" value="5-6+" />
                       </FormControl>
-                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 5–6</FormLabel>
+                      <FormLabel className="flex-1 cursor-pointer py-2 font-normal">Grade 5+</FormLabel>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>

@@ -60,7 +60,7 @@ describe('show page', () => {
   it('credits winds and percussion, and links an inquiry and the score per part', async () => {
     const html = await renderPage()
     expect(html).toContain('Winds: Brighton Barrineau · Percussion: Brady Hartness')
-    expect(html).toContain('Opener · Grade 3-4 · 1:20')
+    expect(html).toContain('Opener · Grade 3–4 · 1:20')
     expect(html).toContain('Ask about this arrangement')
     expect(html).toContain('/contact?interest=Score%3A%20Hungry%20Like%20the%20Wolf')
     expect(html).not.toContain('Check Availability')

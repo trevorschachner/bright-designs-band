@@ -49,7 +49,7 @@ export function ActiveFilterChips({
               set({ ...filterState, conditions: filterState.conditions.filter((_, i) => i !== index), page: 1 })
             }
           >
-            {conditionLabel(condition)}
+            {conditionLabel(condition, filterFields.find((f) => f.key === condition.field)?.optionLabels)}
             <span className="ml-2">×</span>
           </Button>
         );

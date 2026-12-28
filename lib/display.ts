@@ -22,9 +22,9 @@ export function playerTime(seconds: number): string {
   return Number.isFinite(seconds) ? clock(Math.max(0, seconds)) : '0:00'
 }
 
-const GRADE_LABELS: Record<string, string> = { '1_2': 'Grade 1-2', '3_4': 'Grade 3-4', '5_plus': 'Grade 5+' }
+const GRADE_LABELS: Record<string, string> = { '1_2': 'Grade 2 and under', '3_4': 'Grade 3–4', '5_plus': 'Grade 5+' }
 
-/** `grade_band` → "Grade 1-2" / "Grade 3-4" / "Grade 5+"; null when unset. */
+/** `grade_band` → "Grade 2 and under" / "Grade 3–4" / "Grade 5+"; null when unset. */
 export function gradeLabel(grade: string | null | undefined): string | null {
   return grade ? GRADE_LABELS[grade] ?? null : null
 }

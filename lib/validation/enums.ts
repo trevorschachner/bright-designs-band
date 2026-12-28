@@ -24,3 +24,5 @@ export type TagKind = (typeof TAG_KINDS)[number]
 
 export const SHOW_INCLUDES = ['winds', 'percussion', 'sound design', 'drill', 'choreography', 'props', 'graphic'] as const
 export type ShowInclude = (typeof SHOW_INCLUDES)[number]
+/** `includes=` in a URL: each SHOW_INCLUDES entry without its spaces. */
+export const SHOW_INCLUDE_PARAMS = SHOW_INCLUDES.map((item) => item.replace(/ /g, '-'))
