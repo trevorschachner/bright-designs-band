@@ -7,7 +7,9 @@ import {
   BLOG_POSTS,
   CASE_STUDIES,
   formatDate,
+  type BlogPost,
 } from '@/lib/blog/posts'
+import { publishedArticles } from '@/lib/content/articles'
 import { absoluteUrl, createBreadcrumbSchema } from '@/lib/seo/structured-data'
 
 export const metadata: Metadata = buildMetadata({
@@ -27,6 +29,21 @@ export const metadata: Metadata = buildMetadata({
   path: '/blog',
 })
 
+/** Dated articles from content/articles, in the card shape the index renders. Drafts are not listed. */
+const ARTICLE_POSTS: BlogPost[] = publishedArticles().map((article) => ({
+  slug: article.slug,
+  title: article.title,
+  description: article.description,
+  excerpt: article.description,
+  author: article.author,
+  datePublished: article.datePublished ?? '',
+  dateModified: article.dateModified ?? undefined,
+  category: 'guide',
+  tags: [],
+  readingTime: article.readingTime,
+  href: article.href,
+}))
+
 const blogListSchema = {
   '@context': 'https://schema.org',
   '@type': 'Blog',
@@ -42,7 +59,7 @@ const blogListSchema = {
       url: absoluteUrl('/logos/brightdesignslogo-main.svg'),
     },
   },
-  blogPost: [...BLOG_POSTS, ...CASE_STUDIES].map((post) => ({
+  blogPost: [...ARTICLE_POSTS, ...BLOG_POSTS, ...CASE_STUDIES].map((post) => ({
     '@type': 'BlogPosting',
     headline: post.title,
     description: post.description,
@@ -61,9 +78,9 @@ const breadcrumbSchema = createBreadcrumbSchema([
   { name: 'Blog', url: '/blog' },
 ])
 
-// Guides are listed once; the case-study overview post is the same content as
+// Published articles from content/articles come first. Guides are listed once; the case-study overview post is the same content as
 // the case-study list below, so it is not repeated here.
-const articles = BLOG_POSTS.filter((p) => p.category !== 'case-study')
+const articles = [...ARTICLE_POSTS, ...BLOG_POSTS.filter((p) => p.category !== 'case-study')]
 
 function PostRow({ title, href, date, excerpt, meta }: { title: string; href: string; date?: string; excerpt: string; meta?: string }) {
   return (
