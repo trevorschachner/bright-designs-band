@@ -5,7 +5,9 @@ import { useMemo } from 'react'
 import { Pause, Play } from 'lucide-react'
 import { useAudioActions, useAudioState } from '@/components/features/audio/AudioProvider'
 import { toPlayable, type AudioTrack } from '@/components/features/audio-player'
+import { AddToShowButton } from '@/components/features/build/AddToShowButton'
 import { SourcePieces } from '@/components/features/source-pieces'
+import type { BuildArrangement } from '@/lib/build/types'
 import type { PublicPiece } from '@/lib/pieces/credits'
 import { arrangementContactHref, contactHref } from '@/lib/contact-link'
 import { cn } from '@/lib/utils'
@@ -23,6 +25,8 @@ export type ShowPart = {
   pieces: readonly PublicPiece[]
   /** The playable track, or null when the part has no audio. */
   track: AudioTrack | null
+  /** The part as the show builder takes it; with it the row offers "Add to show". */
+  build?: BuildArrangement
 }
 
 const linkClass =
@@ -102,7 +106,8 @@ export function ShowParts({
               {!compact && <SourcePieces part={part} pieces={part.pieces} className="mt-1" />}
               {!compact && part.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground max-w-prose">{part.description}</p>}
               {!compact && (
-                <div className="mt-1 flex flex-wrap gap-x-5">
+                <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1">
+                  {part.build && <AddToShowButton arrangement={part.build} source="show-page" />}
                   <Link href={arrangementContactHref(part.title)} className={linkClass}>
                     Ask about this arrangement
                   </Link>

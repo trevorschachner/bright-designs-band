@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { sendEmail } from '@/lib/email/service';
+import { getAdminRecipients, TEAM_REPLY_ADDRESS } from '@/lib/email/recipients';
 import { generateContactEmailTemplate, generateCustomerConfirmationTemplate } from '@/lib/email/templates';
 import { db } from '@/lib/database';
 import { contactSubmissions } from '@/lib/database/schema';
@@ -19,17 +20,7 @@ import { FREE_SHOW_PUBLIC_NAME, FREE_SHOW_TITLE, FREE_SHOW_TYPE, freeShowMessage
 
 const RATE_LIMIT = { limit: 5, windowMinutes: 10 };
 
-const ADMIN_EMAIL_FALLBACK = 'hello@brightdesigns.band';
-const ADMIN_EMAIL_ADDRESS = 'hello@brightdesigns.band';
-const getAdminRecipients = (): string[] => {
-  const env = getEnv();
-  if (env.ADMIN_EMAIL_ADDRESSES) return env.ADMIN_EMAIL_ADDRESSES;
-
-  return (env.ADMIN_EMAIL ?? ADMIN_EMAIL_FALLBACK)
-    .split(',')
-    .map(email => email.trim())
-    .filter(Boolean);
-};
+const ADMIN_EMAIL_ADDRESS = TEAM_REPLY_ADDRESS;
 
 type SendEmailPayload = Parameters<typeof sendEmail>[0];
 

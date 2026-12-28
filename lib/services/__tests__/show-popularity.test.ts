@@ -22,6 +22,20 @@ describe('scoreShows', () => {
     expect(scores.get(2)).toBe(15)
   })
 
+  it('adds score viewers (by show slug) with the same weight as listeners', () => {
+    const scores = scoreShows(
+      [
+        { keyType: 'slug', key: 'fast-lane', people: 26 },
+        { keyType: 'title', key: 'Fast Lane', people: 12 },
+        { keyType: 'score', key: 'fast-lane', people: 5 },
+        { keyType: 'score', key: 'quiet', people: 2 },
+      ],
+      shows,
+    )
+    expect(scores.get(1)).toBe(43)
+    expect(scores.get(3)).toBe(2)
+  })
+
   it('gives 0 to a show with no traffic, so an old score is cleared', () => {
     expect(scoreShows([], shows).get(3)).toBe(0)
   })
@@ -43,6 +57,16 @@ describe('parseEndpointResponse', () => {
     expect(parseEndpointResponse({ results: [{ key_type: 'title', key: 'Gargoyle', people: 8 }] })).toEqual([
       { keyType: 'title', key: 'Gargoyle', people: 8 },
     ])
+  })
+
+  it('reads score-viewer rows', () => {
+    expect(parseEndpointResponse({ results: [{ key_type: 'score', key: 'fast-lane', people: 5 }] })).toEqual([
+      { keyType: 'score', key: 'fast-lane', people: 5 },
+    ])
+  })
+
+  it('throws on a key type it does not know', () => {
+    expect(() => parseEndpointResponse({ results: [{ key_type: 'video', key: 'x', people: 1 }] })).toThrow(/key_type/)
   })
 
   it('throws on a response without results rather than zeroing every show', () => {

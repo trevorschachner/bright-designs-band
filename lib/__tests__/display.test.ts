@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { clock, difficultyLabel, durationLabel, ensembleLabel, gradeLabel, leadSentences, playerTime } from '@/lib/display'
+import { clock, difficultyLabel, durationLabel, ensembleLabel, gradeLabel, leadSentences, playerTime, showCredits } from '@/lib/display'
 
 describe('display', () => {
   it('formats lengths', () => {
@@ -13,7 +13,8 @@ describe('display', () => {
   })
 
   it('labels grade bands, ensemble sizes and difficulty', () => {
-    expect(gradeLabel('1_2')).toBe('Grade 1-2')
+    expect(gradeLabel('1_2')).toBe('Grade 2 and under')
+    expect(gradeLabel('3_4')).toBe('Grade 3–4')
     expect(gradeLabel('5_plus')).toBe('Grade 5+')
     expect(gradeLabel(null)).toBeNull()
     expect(ensembleLabel('large')).toBe('Large Ensemble')
@@ -43,5 +44,27 @@ describe('leadSentences', () => {
   it('returns text without an ending whole, and empty for nothing', () => {
     expect(leadSentences('A show with no full stop')).toBe('A show with no full stop')
     expect(leadSentences(null)).toBe('')
+  })
+})
+
+describe('showCredits', () => {
+  it('lists every filled credit under its admin label', () => {
+    expect(showCredits({
+      programCoordinator: 'Ryan Wilhite',
+      windArranger: 'Brighton Barrineau, Trevor Schachner',
+      percussionArranger: 'Brady Hartness',
+      soundDesigner: 'Trevor Schachner',
+      drillWriter: 'Brighton Barrineau',
+    })).toEqual([
+      { label: 'Program coordinator', value: 'Ryan Wilhite' },
+      { label: 'Winds arranger', value: 'Brighton Barrineau, Trevor Schachner' },
+      { label: 'Percussion arranger', value: 'Brady Hartness' },
+      { label: 'Sound designer', value: 'Trevor Schachner' },
+      { label: 'Drill writer', value: 'Brighton Barrineau' },
+    ])
+  })
+  it('leaves out unset, empty and whitespace-only credits, and trims the rest', () => {
+    expect(showCredits({ programCoordinator: null, windArranger: '', percussionArranger: '  \n ', drillWriter: ' Ryan Wilhite ' }))
+      .toEqual([{ label: 'Drill writer', value: 'Ryan Wilhite' }])
   })
 })

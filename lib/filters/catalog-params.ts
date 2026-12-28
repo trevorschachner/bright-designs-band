@@ -114,6 +114,23 @@ function cleanScalar(v: Scalar): Scalar {
   return typeof v === 'string' ? v.slice(0, MAX_VALUE_LENGTH) : v
 }
 
+/** A number, or its decimal spelling, that the column can hold. */
+function fitsNumber(v: Scalar, { integer, min, max }: NonNullable<FilterField['numeric']>): boolean {
+  if (typeof v !== 'number' && !(typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v))) return false
+  const n = Number(v)
+  return n >= min && n <= max && (!integer || Number.isInteger(n))
+}
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+/** Whether an enum field may carry this value. */
+function isMember(field: FilterField, v: Scalar): boolean {
+  if (typeof v !== 'string') return false
+  return field.openValues ? SLUG.test(v) : field.enumValues!.includes(v)
+}
+
+const LIST_OPERATORS = new Set(['in', 'notIn', 'between'])
+
 /** Keeps a condition only if its field and operator are allowlisted; canonical key order. */
 function cleanCondition(raw: unknown, fields: FilterField[]): FilterCondition | null {
   if (!raw || typeof raw !== 'object') return null
@@ -125,25 +142,49 @@ function cleanCondition(raw: unknown, fields: FilterField[]): FilterCondition | 
   // so the serialised form (and the cache key) has one spelling per filter.
   // An enum operand must be a member: anything else reaches a Postgres enum
   // comparison and fails the whole query ("invalid input value for enum").
-  const member = (v: Scalar) => !def.enumValues || (typeof v === 'string' && def.enumValues.includes(v))
+  // Likewise a number column: 'abc' or an overflow fails the query.
+  const member = (v: Scalar) => {
+    if (def.numeric) return fitsNumber(v, def.numeric)
+    return !def.enumValues || isMember(def, v)
+  }
+  const nullCheck = operator === 'isNull' || operator === 'isNotNull'
   const condition: FilterCondition = { field: def.key, operator: operator as FilterOperator, value: undefined }
-  if (Array.isArray(values)) {
+  if (nullCheck) {
+    condition.value = null
+  } else if (Array.isArray(values)) {
+    // A single-operand operator reads `value`, and would get none.
+    if (!LIST_OPERATORS.has(operator)) return null
     const kept = values.filter(isScalar).slice(0, MAX_VALUES).map(cleanScalar).filter(member)
-    if (kept.length === 0) return null
+    if (kept.length === 0 || (operator === 'between' && kept.length !== 2)) return null
     condition.values = kept
-  } else if (isScalar(value)) {
+  } else if (isScalar(value) && operator !== 'between') {
     const v = cleanScalar(value)
     if (!member(v)) return null
     condition.value = v
-  } else if (operator !== 'isNull' && operator !== 'isNotNull') {
+  } else {
     return null
   }
   return condition
 }
 
+/**
+ * For a field with `maxValues`: one condition, that many distinct values. Repeated
+ * `filters=` entries would otherwise get past the limit.
+ */
+function capConditions(conditions: FilterCondition[], fields: FilterField[]): FilterCondition[] {
+  const seen = new Set<string>()
+  return conditions.flatMap((condition) => {
+    const max = fields.find((f) => f.key === condition.field)?.maxValues
+    if (!max) return [condition]
+    if (seen.has(condition.field)) return []
+    seen.add(condition.field)
+    return [condition.values ? { ...condition, values: [...new Set(condition.values)].slice(0, max) } : condition]
+  })
+}
+
 /** Fields a list may be ordered by: allowlisted columns, never relations. */
 function sortable(fields: FilterField[]): Set<string> {
-  return new Set(fields.filter((f) => f.type !== 'relation' && f.type !== 'array').map((f) => f.key))
+  return new Set(fields.filter((f) => f.type !== 'relation' && f.type !== 'array' && !f.virtual).map((f) => f.key))
 }
 
 function cleanSort(raw: unknown, allowed: Set<string>): SortCondition | null {
@@ -165,7 +206,7 @@ export function flatParamName(field: FilterField): string {
 /** Enum fields that get a flat `name=a,b` param. */
 function flatFields(fields: FilterField[]): FilterField[] {
   return fields.filter(
-    (f) => f.type === 'enum' && f.enumValues && f.enumValues.length > 0 && !RESERVED_PARAMS.has(flatParamName(f))
+    (f) => f.type === 'enum' && (f.openValues || f.enumValues?.length) && !RESERVED_PARAMS.has(flatParamName(f))
   )
 }
 
@@ -177,7 +218,9 @@ function flatValues(raw: string, field: FilterField): string[] {
       .map((v) => v.trim().toLowerCase())
       .filter(Boolean)
   )
-  return (field.enumValues ?? []).filter((v) => wanted.has(v.toLowerCase()))
+  // Sorted, so one set of open values is one cache entry.
+  if (field.openValues) return [...wanted].filter((v) => isMember(field, v)).sort().slice(0, MAX_VALUES)
+  return (field.enumValues ?? []).filter((v) => wanted.has(v.toLowerCase())).slice(0, field.maxValues)
 }
 
 /** A flat-param condition: an enum field, `in` or `equals`, every value a member. */
@@ -185,7 +228,7 @@ function isFlatCondition(condition: FilterCondition, field: FilterField | undefi
   if (!field || !flatFields([field]).length) return false
   if (condition.operator !== 'in' && condition.operator !== 'equals') return false
   const vals = condition.operator === 'in' ? condition.values ?? [] : [condition.value]
-  return vals.length > 0 && vals.every((v) => typeof v === 'string' && field.enumValues!.includes(v))
+  return vals.length > 0 && vals.every((v) => isMember(field, v as Scalar))
 }
 
 /** `sort=-popularity,title` (flat) or the older JSON array. */
@@ -219,12 +262,15 @@ export function parseCatalogQuery(input: QueryInput, options: ParseOptions): Cat
   }
   const flatKeys = new Set(flat.map((c) => c.field))
 
-  const conditions = [
-    ...flat,
-    ...parseJsonArray(get('filters'))
-      .map((c) => cleanCondition(c, fields))
-      .filter((c): c is FilterCondition => c !== null && !flatKeys.has(c.field)),
-  ].slice(0, MAX_CONDITIONS)
+  const conditions = capConditions(
+    [
+      ...flat,
+      ...parseJsonArray(get('filters'))
+        .map((c) => cleanCondition(c, fields))
+        .filter((c): c is FilterCondition => c !== null && !flatKeys.has(c.field)),
+    ],
+    fields
+  ).slice(0, MAX_CONDITIONS)
   const sort = parseSortParam(get('sort'), allowedSort)
 
   const filters: CatalogFilters = {
@@ -259,7 +305,7 @@ export function serializeCatalogQuery(
     const field = fields.find((f) => f.key === condition.field)
     if (isFlatCondition(condition, field)) {
       const vals = (condition.operator === 'in' ? condition.values! : [condition.value]) as string[]
-      const ordered = field.enumValues!.filter((v) => vals.includes(v))
+      const ordered = field.openValues ? [...vals].sort() : field.enumValues!.filter((v) => vals.includes(v))
       params.set(flatParamName(field), ordered.map((v) => v.toLowerCase()).join(','))
     } else {
       rest.push(condition)

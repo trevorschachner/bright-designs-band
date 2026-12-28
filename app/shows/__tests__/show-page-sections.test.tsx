@@ -60,7 +60,7 @@ describe('show page', () => {
   it('credits winds and percussion, and links an inquiry and the score per part', async () => {
     const html = await renderPage()
     expect(html).toContain('Winds: Brighton Barrineau · Percussion: Brady Hartness')
-    expect(html).toContain('Opener · Grade 3-4 · 1:20')
+    expect(html).toContain('Opener · Grade 3–4 · 1:20')
     expect(html).toContain('Ask about this arrangement')
     expect(html).toContain('/contact?interest=Score%3A%20Hungry%20Like%20the%20Wolf')
     expect(html).not.toContain('Check Availability')
@@ -70,5 +70,18 @@ describe('show page', () => {
     const html = await renderPage()
     expect(html).not.toMatch(/0 (arrangements|Movements)/i)
     expect(html).toContain('aren&#x27;t posted here yet')
+  })
+  it('credits the show\'s filled roles, with no row for a blank one', async () => {
+    Object.assign(current.show, { programCoordinator: 'Ryan Wilhite', windArranger: 'Brighton Barrineau, Trevor Schachner', percussionArranger: 'Brady Hartness', soundDesigner: '   ', drillWriter: null })
+    const html = await renderPage()
+    expect(html).toMatch(/<dt[^>]*>Program coordinator:<\/dt>\s*<dd[^>]*>Ryan Wilhite<\/dd>/)
+    expect(html).toMatch(/<dt[^>]*>Winds arranger:<\/dt>\s*<dd[^>]*>Brighton Barrineau, Trevor Schachner<\/dd>/)
+    expect(html).toMatch(/<dt[^>]*>Percussion arranger:<\/dt>\s*<dd[^>]*>Brady Hartness<\/dd>/)
+    expect(html).not.toContain('Sound designer')
+    expect(html).not.toContain('Drill writer')
+  })
+  it('renders no credits list for a show with none on file', async () => {
+    const html = await renderPage()
+    expect(html).not.toContain('<dl')
   })
 })

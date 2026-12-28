@@ -51,4 +51,43 @@ describe('root layout', () => {
     const source = readFileSync(join(process.cwd(), 'app/layout.tsx'), 'utf8')
     expect(source).not.toMatch(/<meta name="(robots|googlebot)"/)
   })
+
+  it('keeps filtered, searched and sorted views out of the index but lets their links be followed (#83)', async () => {
+    const { catalogRobots } = await import('@/lib/seo/metadata')
+    const noindex = { index: false, follow: true }
+    expect(catalogRobots(base, 24)).toBeUndefined()
+    expect(catalogRobots({ ...base, page: 3 }, 24)).toBeUndefined()
+    expect(catalogRobots({ ...base, search: 'tango' }, 24)).toEqual(noindex)
+    expect(catalogRobots({ ...base, conditions: [{ field: 'grade', operator: 'in', value: undefined, values: ['3_4'] }] }, 24)).toEqual(noindex)
+    expect(catalogRobots({ ...base, sort: [{ field: 'title', direction: 'asc' }] }, 24)).toEqual(noindex)
+    expect(catalogRobots({ ...base, limit: 12 }, 24)).toEqual(noindex)
+  })
+})
+
+describe('filtered arrangement URLs', () => {
+  it.each(['size=large', 'length=over-3m', 'audio=yes', 'year=2026', 'from=standalone', 'sort=-year'])(
+    '?%s is noindex with the base canonical',
+    async (qs) => {
+      const { generateMetadata } = await import('../../../app/arrangements/page')
+      const metadata = await generateMetadata({
+        searchParams: Promise.resolve({ ...Object.fromEntries(new URLSearchParams(qs)), page: '2' }),
+      })
+      expect(metadata.robots).toEqual({ index: false, follow: true })
+      expect(metadata.alternates?.canonical).toBe('https://brightdesigns.band/arrangements')
+    }
+  )
+})
+
+describe('filtered show URLs', () => {
+  it.each(['year=2025', 'includes=winds', 'parts=4', 'theme=space'])(
+    '?%s is noindex with the base canonical',
+    async (qs) => {
+      const { generateMetadata } = await import('../../../app/shows/page')
+      const metadata = await generateMetadata({
+        searchParams: Promise.resolve({ ...Object.fromEntries(new URLSearchParams(qs)), page: '2' }),
+      })
+      expect(metadata.robots).toEqual({ index: false, follow: true })
+      expect(metadata.alternates?.canonical).toBe('https://brightdesigns.band/shows')
+    }
+  )
 })

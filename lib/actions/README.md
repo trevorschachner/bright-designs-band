@@ -13,7 +13,10 @@ deleted in SP3 Task 3; the upload routes (`POST /api/files/sign`,
 | `pieces.ts` | `listPieces`, `createPiece`, `updatePiece`, `deletePiece` | `canEditArrangements` | `invalidatePieces()` |
 | `files.ts` | `setShowThumbnail`, `attachYouTube`, `deleteFile`, `setPerusalScore` | `canManageShows` / `canCreateArrangements` / `canDeleteFiles` / `canUploadFiles` | `invalidateShow` / `invalidateFileOwner(file)` |
 | `uploads.ts` | `signUpload`, `completeUpload` | `canUploadFiles` | (sign: none) / `invalidateFileOwner(file)` |
+| `show-requests.ts` | `updateRequestStatus`, `updateRequestItem`, `retryAttioSync` | `canManageRequests` | (none: not public, not cached) |
 | `admin-users.ts` | `listAdminUsers`, `addAdminUser`, `setAdminUserRole`, `removeAdminUser` | `canManageUsers` | (none: not public) |
+
+Every action in this folder is staff-only; `__tests__/authorization.test.ts` checks each export. The two public actions a director calls from `/build` (`submitShowRequest`, `saveDraft`) are therefore in `lib/build/actions.ts`, with their own checks: strict schema, per-IP rate limit, Turnstile.
 
 ## Writing an action
 

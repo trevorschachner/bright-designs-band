@@ -13,6 +13,7 @@ const LINKS: { href: string; label: string; ownerOnly?: boolean }[] = [
   { href: '/admin/pieces', label: 'Pieces' },
   { href: '/admin/tags', label: 'Tags' },
   { href: '/admin/resources', label: 'Resources' },
+  { href: '/admin/requests', label: 'Show requests' },
   { href: '/admin/inquiries', label: 'Inquiries' },
   { href: '/admin/users', label: 'Users', ownerOnly: true },
 ]

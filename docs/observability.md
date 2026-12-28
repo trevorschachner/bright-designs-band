@@ -19,10 +19,18 @@ Browser events reach PostHog through `/ingest` on our own domain (so ad blockers
 | `upload.completed` | `fileId`, `kind`, `isPublic`, `bucket` | `completeUpload` |
 | `contact.received` | `type`, `source` | `app/api/contact/route.ts`, after the row is stored |
 | `contact.submitted` (browser) | `type`, `source` | `postContact` in `lib/page-trail.ts`, on a 2xx response. The conversion event for funnels by traffic source |
+| `show_request.submitted` | `requestId`, `lines`, `newCustom`, `changes`, `fromDraft` | `notifyShowRequest` (`lib/build/notify.ts`), after a build is sent |
+| `show_request.draft_saved` | `requestId`, `lines` | `notifyShowRequest`, the first time a draft is saved |
+| `show_request.updated` | `requestId`, `field` (`status` or `line`) | `updateRequestStatus`, `updateRequestItem` |
+| `build.line_added` (browser) | `kind` (`arrangement`, `show`, `new_custom`), `source`, `lines` | `cartActions` in `lib/build/use-cart.ts`, on every "Add to show" |
+| `build.submitted`, `build.draft_saved` (browser) | `lines` (and `newCustom`, `changes` on submit) | The builder's review step, on success |
+| `search` (browser) | `query`, `results`, `fuzzy`, `surface` (`palette`, `page`, `catalog`) | The header palette, `/search`, and an empty `/arrangements` search |
+| `zero_results` (browser) | `query`, `surface` | The same places, when nothing matched: the songs to arrange next |
+| `filter_applied` (browser) | `catalog`, `field`, `value` | A filter chip or checkbox turned on, on `/shows` or `/arrangements` |
 | `audio.played` (browser) | `title`, `showTitle`, `arrangementId` | `AudioProvider`, the first time a loaded track starts (resuming is not a new play) |
 | `audio.completed` (browser) | `title`, `showTitle`, `arrangementId` | `AudioProvider`, when a track plays to the end |
 
-No PII beyond the staff email as `distinctId`. `contact.received` and `contact.submitted` never carry the submitter's email, name or message.
+No PII beyond the staff email as `distinctId`. `contact.received` and `contact.submitted` never carry the submitter's email, name or message; the build events carry counts and ids only. `search` and `zero_results` carry the text typed into the search box, which is the point of them. A director's private link (`/my-show/<token>`) is rewritten to `/my-show/[private]` in every event before it leaves the browser (`lib/observability/redact.ts`).
 
 ## Session replay
 

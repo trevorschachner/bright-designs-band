@@ -47,6 +47,8 @@ export const siteConfig: SiteConfig = {
   //   { label: "API Docs", href: "/docs/api" },
   // ],
   ctas: {
+    // The show builder. The header swaps the label for "Your show (n)" once the cart has items.
+    primary: { label: "Build a show", href: "/build" },
     secondary: { label: "Contact us", href: "/contact" },
   },
   footer: {
@@ -66,6 +68,7 @@ export const siteConfig: SiteConfig = {
           { label: "Show catalog", href: "/shows" },
           { label: "Shows by grade and theme", href: "/collections" },
           { label: "Arrangements", href: "/arrangements" },
+          { label: "Build a show", href: "/build" },
         ],
       },
       {

@@ -10,7 +10,7 @@ email-previews/
 # Next.js
 .next/
 out/
-build
+/build
 
 # Production
 dist

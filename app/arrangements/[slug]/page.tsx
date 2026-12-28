@@ -23,6 +23,8 @@ import { isIndexableArrangement } from '@/lib/seo/indexable'
 import { arrangementTitle } from '@/lib/seo/titles'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { ResaleCallout } from '@/components/features/resale-callout'
+import { AddToShowButton } from '@/components/features/build/AddToShowButton'
+import { ARRANGEMENT_SCENES, type ArrangementScene } from '@/lib/validation/enums'
 import { ShowParts, type ShowPart } from '@/app/shows/[slug]/show-parts'
 import { getShowArrangements } from '@/lib/services/shows'
 import { arrangementContactHref, contactHref } from '@/lib/contact-link'
@@ -254,7 +256,23 @@ export default async function ArrangementDetailPage({ params }: { params: Promis
               {track && (
                 <PlayQueueButton tracks={[track]} showTitle={parentShow?.title} label="Play" className="w-full sm:w-auto" />
               )}
-              <Button size="lg" variant={track ? "outline" : "default"} className="w-full sm:w-auto" asChild>
+              <AddToShowButton
+                arrangement={{
+                  id: arr.id,
+                  slug: arr.slug,
+                  title: arr.title || 'Arrangement',
+                  scene: (ARRANGEMENT_SCENES as readonly string[]).includes(arr.scene ?? '') ? (arr.scene as ArrangementScene) : null,
+                  durationSeconds: arr.durationSeconds,
+                  composer: arr.composer,
+                  audioUrl,
+                  showId: parentShow?.id ?? null,
+                  showTitle: parentShow?.title ?? null,
+                  showSlug: parentShow?.slug ?? null,
+                }}
+                source="arrangement-page"
+                className="h-11 w-full px-8 sm:w-auto"
+              />
+              <Button size="lg" variant="outline" className="w-full sm:w-auto" asChild>
                 <Link href={arrangementContactHref(arr.title || 'this arrangement')}>Ask about this arrangement</Link>
               </Button>
               <Link

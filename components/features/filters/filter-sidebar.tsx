@@ -13,6 +13,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { FilterField, FilterState } from '@/lib/filters/types';
 import { useCatalogUrlState } from '@/lib/hooks/use-catalog-url-state';
 import { normalizeSearch } from '@/lib/filters/catalog-params';
+import { trackClientEvent } from '@/lib/observability/track';
 import { optionLabel, SHOW_SORT_OPTIONS, sortValue, type SortOption } from '@/lib/filters/labels';
 
 interface FilterSidebarProps {
@@ -27,10 +28,14 @@ interface FilterSidebarProps {
   isMobile?: boolean;
   /** The orders offered in the Sort menu. */
   sortOptions?: SortOption[];
+  /** The values shows have, for the DATA_FIELDS groups (lib/services/shows.ts getShowFilterOptions). */
+  values?: Record<string, string[]>;
 }
 
 /** Enum fields offered as checkbox groups, in this order. */
-const CHECKBOX_FIELDS = ['difficulty', 'ensembleSize'];
+const CHECKBOX_FIELDS = ['difficulty', 'ensembleSize', 'showYear', 'includes', 'parts', 'theme'];
+/** Groups that offer only the values passed in, never every value the field allows. */
+const DATA_FIELDS = new Set(['showYear', 'includes', 'parts', 'theme']);
 /** Used when a field definition carries no enum members (tests, older callers). */
 const FALLBACK_VALUES: Record<string, string[]> = { difficulty: ['Beginner', 'Intermediate', 'Advanced'] };
 
@@ -55,6 +60,7 @@ export function FilterSidebar({
   defaultLimit,
   isMobile = false,
   sortOptions = SHOW_SORT_OPTIONS,
+  values: dataValues = {},
 }: FilterSidebarProps) {
   const { filterState, setFilterState, isPending, hasPendingChange } = useCatalogUrlState({ filterFields, defaultLimit });
   const [searchValue, setSearchValue] = useState(filterState.search || '');
@@ -102,7 +108,10 @@ export function FilterSidebar({
   const toggleOption = (field: string, value: string) => {
     const current = new Set(selectedFor(filterState.conditions, field));
     if (current.has(value)) current.delete(value);
-    else current.add(value);
+    else {
+      current.add(value);
+      trackClientEvent('filter_applied', { catalog: 'shows', field, value });
+    }
     const others = filterState.conditions.filter((c) => c.field !== field);
     const next = current.size > 0 ? [...others, { field, operator: 'in' as const, value: undefined, values: [...current] }] : others;
     setFilterState({ ...filterState, conditions: next, page: 1 }, { immediate: true });
@@ -120,9 +129,17 @@ export function FilterSidebar({
 
   const activeFilterCount = filterState.conditions.length + (filterState.search ? 1 : 0) + filterState.sort.length;
   const currentSort = sortValue(filterState.sort);
-  const groups = CHECKBOX_FIELDS.map((key) => filterFields.find((f) => f.key === key)).filter(
-    (f): f is FilterField => Boolean(f)
-  );
+  const groups = CHECKBOX_FIELDS.map((key) => filterFields.find((f) => f.key === key))
+    .filter((f): f is FilterField => Boolean(f))
+    .map((field) => {
+      const selected = selectedFor(filterState.conditions, field.key);
+      const offered = DATA_FIELDS.has(field.key)
+        ? (dataValues[field.key] ?? [])
+        : (field.enumValues ?? FALLBACK_VALUES[field.key] ?? []);
+      // A value in the URL that nothing has still gets a box, so it can be turned off.
+      return { field, selected, values: [...new Set([...offered, ...selected])] };
+    })
+    .filter(({ values }) => values.length > 0);
 
   // Held as an element, not declared as a component. Declaring it as a component
   // here gave it a new function identity on every render, so React saw a new
@@ -164,14 +181,12 @@ export function FilterSidebar({
         </div>
       </div>
 
-      {groups.map((field) => {
-        const values = field.enumValues ?? FALLBACK_VALUES[field.key] ?? [];
-        const selected = selectedFor(filterState.conditions, field.key);
+      {groups.map(({ field, values, selected }) => {
         return (
           <fieldset key={field.key} className="space-y-3">
             <legend className="text-sm font-medium">{field.label}</legend>
             {field.key === 'difficulty' && (
-              <p className="text-xs text-muted-foreground -mt-1">Beginner is grade 1–2, Intermediate 3–4, Advanced 5+.</p>
+              <p className="text-xs text-muted-foreground -mt-1">Beginner is grade 2 and under, Intermediate 3–4, Advanced 5+.</p>
             )}
             <div className="grid grid-cols-1 gap-2">
               {values.map((value) => {
@@ -189,7 +204,7 @@ export function FilterSidebar({
                       onCheckedChange={() => toggleOption(field.key, value)}
                     />
                     <label htmlFor={ids.option(field.key, value)} className="flex-1 select-none cursor-pointer">
-                      {optionLabel(field.key, value)}
+                      {field.optionLabels?.[value] ?? optionLabel(field.key, value)}
                     </label>
                   </div>
                 );

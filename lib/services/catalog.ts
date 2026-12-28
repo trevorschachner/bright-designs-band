@@ -27,7 +27,7 @@ import {
   type QueryInput,
 } from '@/lib/filters/catalog-params';
 import type { FilteredResponse } from '@/lib/filters/types';
-import { getShowsPage, type ShowListItem, type ShowsPageParams } from './shows';
+import { getShowFilterOptions, getShowsPage, type ShowListItem, type ShowsPageParams } from './shows';
 import { getArrangementsPage, type ArrangementListItem } from './arrangements';
 
 export type { CatalogFilters } from '@/lib/filters/catalog-params';
@@ -153,9 +153,25 @@ const arrangementsPageOnce = cache(async (key: string) => {
   return toPage(first.data, first.total, params.page, params.limit);
 });
 
+/**
+ * Drops `theme` slugs that name no theme (and the condition, if none is left), so
+ * a made-up one reads, and is cached, as if it were not there. The rest are
+ * sorted and deduplicated: one set of themes is one cache entry.
+ */
+async function knownThemesOnly(filters: CatalogFilters): Promise<CatalogFilters> {
+  if (!filters.conditions?.some((c) => c.field === 'theme')) return filters;
+  const { themeLabels } = await getShowFilterOptions();
+  const conditions = filters.conditions.flatMap((c) => {
+    if (c.field !== 'theme') return [c];
+    const values = [...new Set((c.values ?? [c.value]).map(String))].filter((v) => Object.hasOwn(themeLabels, v)).sort();
+    return values.length > 0 ? [{ field: 'theme', operator: 'in' as const, value: undefined, values }] : [];
+  });
+  return { ...filters, conditions };
+}
+
 /** One page of shows. Throws UnknownFilterFieldError only for unparsed input naming a missing column. */
-export function queryShows(filters: CatalogFilters): Promise<CatalogPage<ShowListItem>> {
-  return showsPageOnce(JSON.stringify(canonicalShowsParams(filters)));
+export async function queryShows(filters: CatalogFilters): Promise<CatalogPage<ShowListItem>> {
+  return showsPageOnce(JSON.stringify(canonicalShowsParams(await knownThemesOnly(filters))));
 }
 
 /** One page of arrangements. */

@@ -36,6 +36,19 @@ export interface FilterField {
   description?: string; // Human-readable definition/explanation of the field
   /** The flat URL param for an enum field (`size` for ensembleSize). Defaults to the key. */
   param?: string;
+  /** What each enum value reads as; defaults to `optionLabel` (./labels.ts). */
+  optionLabels?: Record<string, string>;
+  /** Names no column: the read supplies its predicate (lib/filters/table-query.ts `virtual`). Never sortable. */
+  virtual?: boolean;
+  /**
+   * The values come from the data (theme names), so a URL may carry any
+   * slug-shaped one; the read ignores those that name nothing.
+   */
+  openValues?: boolean;
+  /** How many values a URL may carry for this field, so combinations cannot multiply cache keys. */
+  maxValues?: number;
+  /** What a number column can hold; an operand outside it never reaches SQL. */
+  numeric?: { integer: boolean; min: number; max: number };
 }
 
 export interface FilterCondition {
