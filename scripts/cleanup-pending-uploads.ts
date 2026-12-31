@@ -10,8 +10,9 @@
  *   npx tsx scripts/cleanup-pending-uploads.ts           # dry run: print what would go
  *   npx tsx scripts/cleanup-pending-uploads.ts --apply   # remove objects + rows
  *
+ * Runs daily with --apply from .github/workflows/cleanup-pending-uploads.yml.
  * Not run by agents. Needs DATABASE_URL, NEXT_PUBLIC_SUPABASE_URL and
- * SUPABASE_SERVICE_ROLE_KEY in .env.local.
+ * SUPABASE_SERVICE_ROLE_KEY (in .env.local by hand, repo secrets in the workflow).
  */
 import { connect, hasFlag, objectExists, serviceClient } from './_common'
 
