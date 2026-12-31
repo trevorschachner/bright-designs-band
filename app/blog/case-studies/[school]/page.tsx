@@ -266,7 +266,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: 'Home', url: '/' },
     { name: 'Blog', url: '/blog' },
-    { name: 'Success Stories', url: '/blog/case-studies' },
+    { name: 'Case studies', url: '/blog/case-studies' },
     { name: study.school, url: study.href },
   ])
 

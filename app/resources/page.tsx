@@ -1,5 +1,5 @@
 import { Metadata } from "next"
-import { canonicalFor } from "@/lib/seo/metadata"
+import { generateMetadata as buildMetadata } from "@/lib/seo/metadata"
 import PageHero from "@/components/layout/page-hero"
 import { SectionRow, WRAP } from "@/components/layout/section-head"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -11,12 +11,12 @@ import Image from "next/image"
 import { getActiveResources } from "@/lib/services/resources"
 import { resourcesContent as copy } from "@/lib/content/blog"
 
-export const metadata: Metadata = {
-  title: "Marching Band Director Resources - Free Guides & Tools | Bright Designs",
-  description: "Free resources, guides, and tools for marching band directors and educators. Show design tips, arrangement guides, competition prep, and more.",
-  keywords: "marching band director resources, marching band show design guide, band director tools, competitive marching band tips, BOA preparation, marching band arrangements guide",
-  alternates: { canonical: canonicalFor("/resources") },
-}
+export const metadata: Metadata = buildMetadata({
+  title: "Free Guides for Marching Band Directors | Bright Designs",
+  description:
+    "Free guides and downloads for band directors and their staff, including how to choose a marching band show designer.",
+  path: "/resources",
+})
 
 // Copy lives in lib/content/blog.ts.
 

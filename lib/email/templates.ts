@@ -649,15 +649,15 @@ export interface ShowRequestDirectorEmail {
 const DIRECTOR_COPY = {
   submitted: {
     heading: (name: string | null) => (name ? `We have your build, ${name}` : 'We have your build'),
-    intro: 'Thanks for building a show with us. We are going through each movement now, and one of us will write back with questions or a quote.',
+    intro: 'Thanks for building a show with us. We’re going through each movement now, and one of us will write back with questions or a quote.',
     listLabel: 'Your movements',
     cta: 'View your build',
-    after: 'That link is private to you and it does not expire. It shows where each movement stands as we work through it, so keep this email where you can find it.',
+    after: 'That link is private to you and it doesn’t expire. It shows where each movement stands as we work through it, so keep this email where you can find it.',
     closing: 'If anything changes before you hear from us, reply to this email.',
   },
   draft: {
     heading: (name: string | null) => (name ? `Your build is saved, ${name}` : 'Your build is saved'),
-    intro: 'Here is the link to the show you are building. Open it on any device to keep going.',
+    intro: 'Here’s the link to the show you’re building. Open it on any device to keep going.',
     listLabel: 'In it so far',
     cta: 'Keep building',
     after: 'We have not seen this yet. Nothing reaches us until you send it from that page.',

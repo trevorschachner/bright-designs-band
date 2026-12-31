@@ -72,7 +72,7 @@ function CustomPieceForm({
       <DialogHeader>
         <DialogTitle>{editing ? 'Edit this custom piece' : 'Add a new custom piece'}</DialogTitle>
         <DialogDescription>
-          Music that is not in our catalog yet. We write it for your band and quote it with the rest of your show.
+          Music that isn’t in our catalog yet. We write it for your band and quote it with the rest of your show.
         </DialogDescription>
       </DialogHeader>
       <Field id="custom-song" label="Song or piece" error={errors.songTitle}>

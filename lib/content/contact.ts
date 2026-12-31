@@ -17,7 +17,7 @@
 export const contactContent = {
   hero: {
     headline: 'Contact us',
-    body: 'If you have a show in mind, include the title and your circuit so we can check availability. For custom work, tell us what you’d like us to write. We’ll reply by email.',
+    body: 'A rough roster and a song your students love is plenty to start. If you have a catalog show in mind, add the title and your circuit and we’ll check that it’s available. One of us will write back by email.',
   },
   /** The line and address under the lead. */
   direct: { label: 'Or email us at', after: '.' },

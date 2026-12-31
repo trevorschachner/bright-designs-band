@@ -6,10 +6,11 @@ import { team, type TeamMember } from "@/lib/data/team"
 import { colleagues } from "@/lib/data/colleagues"
 import { clients } from "@/lib/data/clients"
 import { testimonials } from "@/lib/data/testimonials"
-import { clientReach, fillReach, firstSentence, initials, schoolPlace, shortSchoolName, splitRole } from "@/lib/about-display"
+import { clientReach, fillReach, initials, schoolPlace, sentenceAt, shortSchoolName, splitRole } from "@/lib/about-display"
 
 import PageHero from "@/components/layout/page-hero"
 import { SectionHead, WRAP } from "@/components/layout/section-head"
+import { QuoteRotator, type RotatingQuote } from "@/components/features/quote-rotator"
 
 function Member({ member }: { member: TeamMember }) {
   const { title, crafts } = splitRole(member.role)
@@ -43,8 +44,11 @@ function Member({ member }: { member: TeamMember }) {
 }
 
 export default function AboutPage() {
-  const quote = testimonials.find((t) => t.author === copy.pullQuote.author)
-  const quoteText = quote && (copy.pullQuote.firstSentenceOnly ? firstSentence(quote.content) : quote.content)
+  const quotes: RotatingQuote[] = copy.pullQuotes.flatMap((pick) => {
+    const t = testimonials.find((testimonial) => testimonial.author === pick.author)
+    if (!t) return []
+    return [{ text: sentenceAt(t.content, pick.sentence), author: t.author, credit: `${t.title}, ${t.school}, ${t.state}` }]
+  })
 
   return (
     <div className="bg-white text-brand-midnight">
@@ -71,19 +75,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Pull quote */}
-      {quote && (
-        <figure className="mx-2 rounded-[20px] bg-brand-midnight py-16 text-white md:mx-4 md:rounded-3xl md:py-[104px]">
+      {/* Pull quotes */}
+      {quotes.length > 0 && (
+        <div className="mx-2 rounded-[20px] bg-brand-midnight py-16 text-white md:mx-4 md:rounded-3xl md:py-[104px]">
           <div className={WRAP}>
-            <blockquote className="max-w-[30ch] font-heading text-[clamp(28px,3.4vw,48px)] font-semibold leading-[1.2] tracking-[-0.025em]">
-              &ldquo;{quoteText}&rdquo;
-            </blockquote>
-            <figcaption className="mt-8 text-base">
-              <span className="block font-heading text-[19px] font-semibold">{quote.author}</span>
-              {quote.title}, {quote.school}
-            </figcaption>
+            <QuoteRotator quotes={quotes} />
           </div>
-        </figure>
+        </div>
       )}
 
       {/* Colleagues roll */}
@@ -119,7 +117,8 @@ export default function AboutPage() {
       {/* Schools */}
       <section aria-labelledby="perf-h" className="pb-[88px] pt-16 md:pb-[120px] md:pt-24">
         <div className={WRAP}>
-          <SectionHead id="perf-h" label={copy.schools.label} heading={fillReach(copy.schools.heading, clientReach(clients))}>
+          <SectionHead id="perf-h" label={copy.schools.label} heading={copy.schools.heading}>
+            <p className="mb-3 text-lg text-muted-foreground">{fillReach(copy.schools.body, clientReach(clients))}</p>
             <Link href="/contact" className="text-lg underline underline-offset-4">
               {copy.schools.intro}
             </Link>

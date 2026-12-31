@@ -404,7 +404,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
         {/* Parts and video on the left; What's Included beside them on desktop, last on mobile. */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-8 mb-12">
           <section className="min-w-0 lg:col-span-2" id="listen" aria-labelledby="parts-heading">
-            <h2 id="parts-heading" className="text-2xl sm:text-3xl font-heading font-bold text-foreground mb-4">Show Arrangements</h2>
+            <h2 id="parts-heading" className="text-2xl sm:text-3xl font-heading font-bold text-foreground mb-4">Arrangements in this show</h2>
             {parts.length > 0 ? (
               <ShowParts parts={parts} showTitle={show.title} />
             ) : (

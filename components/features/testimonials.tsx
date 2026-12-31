@@ -45,7 +45,7 @@ export default function Testimonials() {
                           {testimonial.title}
                         </div>
                         <div className="text-sm text-white/70">
-                          {testimonial.school}
+                          {testimonial.school}, {testimonial.state}
                         </div>
                       </div>
                     </CardContent>

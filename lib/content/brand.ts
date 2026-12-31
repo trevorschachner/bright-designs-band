@@ -40,6 +40,10 @@ export const brand = {
   firstCall:
     'We show up to the first call with a ton of questions about your students. Afterwards you get a draft agreement to show your boosters.',
 
+  /** The same spot on catalog pages (shows, arrangements, collections, the builder), where the reader is buying a show, not commissioning one. */
+  catalogNext:
+    'Tell us the show and your circuit, and we’ll check that it’s available for your season.',
+
   /** What we are, in a few words. */
   category: 'Marching band show design',
 

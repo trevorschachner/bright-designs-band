@@ -35,12 +35,11 @@ export const siteConfig: SiteConfig = {
     name: "Bright Designs",
   },
   navigation: [
-    { label: "Show catalog", href: "/shows" },
+    { label: "Home", href: "/" },
+    { label: "Shows", href: "/shows" },
     { label: "Services", href: "/services" },
-    { label: "Process", href: "/process" },
-    { label: "About", href: "/about" },
     { label: "Blog", href: "/blog" },
-    { label: "FAQs", href: "/faqs" },
+    { label: "About", href: "/about" },
   ],
   // resources: [
   //   { label: "Theme Guide", href: "/docs/features/theme-system" },

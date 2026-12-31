@@ -39,7 +39,7 @@ const steps: ProcessPageStep[] = servicesContent.process.steps.map((step) => {
 export const processContent = {
   hero: {
     headline: 'How a show comes together',
-    body: 'You’ll talk directly with the people writing your show. We plan for music before summer and drill before Labor Day.',
+    body: 'A call every week or two while the show takes shape, with the people writing it. Music before summer, drill before Labor Day.',
   },
   /** Screen-reader label for the list of steps. */
   stepsLabel: 'The design process, step by step',

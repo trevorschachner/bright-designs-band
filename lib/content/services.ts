@@ -7,7 +7,7 @@ const ART = "https://yibokqolsyxosftcupgz.supabase.co/storage/v1/object/public/B
 export const servicesContent = {
   hero: {
     headline: "Design services",
-    body: "Some directors want the whole show from us. Some already have a drill writer or a percussion writer and need the rest. Either works. You get music before summer and drill before Labor Day, and if there’s a piece we can’t do ourselves, we’ll find somebody who can.",
+    body: "The whole show, or the parts your staff isn’t writing. You get music before summer and drill before Labor Day. If there’s a piece we can’t do ourselves, we’ll find somebody who can.",
     primary: { label: "Request a call", href: "/contact" },
   },
   menuLabel: "Services on this page",
@@ -15,16 +15,16 @@ export const servicesContent = {
     heading: "Music",
     /** The sentence shown as the section heading; `heading` is the small label above it and the menu name. */
     statement: "Two sets of eyes before it ever gets to your desk.",
-    intro: "Every great author has a great editor. Sometimes Trevor writes the first draft and sometimes Brighton does. Then the other one tears it apart, sometimes for a week, and sends it back.",
+    intro: "One of us writes the first draft. The other tears it apart, sometimes for a week, and sends it back.",
     paths: [
       {
         id: "custom-music",
         name: "Custom music",
         short: "A new book for your band.",
         summary:
-          "A new book for the students you have this year: winds, percussion and sound design, or just the winds if your staff writes percussion. Fall may be a long way off, but we’re ready to write today.",
+          "A new book for the students you have this year: winds, percussion and sound design, or just the winds if your staff writes percussion.",
         detail:
-          "We’ll have opinions about what works, and we’re open to healthy debate. If a part is too much for your students, we’ll get on a call and go through the score with you. The music is exclusive to your program.",
+          "We’ll have opinions, and we’re open to healthy debate. If a part is too hard for your students, we’ll go through the score with you. The music is exclusive to your program.",
         show: "the-night-circus",
         cta: { label: "Ask about custom music", href: "/contact?interest=Custom%20music" },
       },
@@ -53,7 +53,7 @@ export const servicesContent = {
   visual: {
     heading: "Visual design",
     statement: "We write music and we teach visual.",
-    intro: "Teaching it is how we know what a 14-year-old can do compared with a 17-year-old senior. One warning: nobody ever likes the color guard staging. It’s a running joke with every drill writer we know. We’ll get it as close as we can.",
+    intro: "Teaching it is how we know what a 14-year-old can do compared with a 17-year-old senior.",
     rows: [
       {
         id: "drill",
@@ -71,7 +71,7 @@ export const servicesContent = {
         id: "aesthetic",
         name: "Aesthetic design",
         short: "We design uniforms, flags, props and floors.",
-        how: "We like to settle the look while we’re still writing the music, so the props and uniforms have time to matter in the show. That’s why we’ll ask you about props in February.",
+        how: "We settle the look while we’re still writing the music. That’s why we’ll ask you about props in February.",
       },
     ],
   },
@@ -80,7 +80,7 @@ export const servicesContent = {
     heading: "Program coordination",
     short: "We schedule the work and lead calls with your designers.",
     intro:
-      "We’re your one point of contact for the whole show: the concept, the music, the props and the uniforms. Some directors bring us an idea, some want a few options to choose from, and some want us to just tell them the show. Any of those works.",
+      "One point of contact for the whole show: concept, music, props and uniforms. Bring us an idea, ask for a few options, or have us tell you the show.",
     cta: { label: "Ask about coordination", href: "/contact?interest=Program%20coordination" },
   },
   judging: {
@@ -99,15 +99,15 @@ export const servicesContent = {
     items: [
       {
         name: "We don’t try to do a million schools.",
-        why: "We keep a pretty compact list and work with directors who want the same things we want. All of us have day jobs. A short list is how nothing has ever gone out late.",
+        why: "A short list is how the music gets to you early.",
       },
       {
         name: "We don’t use ghostwriters.",
-        why: "Brighton and Trevor write your wind book, and they’re the ones on the call when you want to go through the score. When somebody else writes your percussion, sound design or choreography, you’ll know their name. They’re on our About page.",
+        why: "Brighton and Trevor write your wind book and take your calls about it. If somebody else writes your percussion, sound design or choreography, you’ll know their name.",
       },
       {
         name: "We’re not the right fit for every band.",
-        why: "Our sweet spot is a band that’s regionally competitive and looking at its state championship or a first Bands of America regional. Our drill works best for bands of 50 to 125. If we’re not the right fit for yours, we have a list of people we’d trust fully and we’ll bring one in. If it doesn’t work out with them, that’s on us.",
+        why: "Our sweet spot is a regionally competitive band looking at its state championship or a first Bands of America regional. Our drill works best for bands of 50 to 125. If we’re not the fit, we’ll bring in someone we trust, and if that doesn’t work out, that’s on us.",
       },
     ],
   },
@@ -115,11 +115,10 @@ export const servicesContent = {
   onTime: {
     id: "on-time",
     heading: "Timeliness",
-    statement: "We’ve never delivered anything late.",
+    statement: "We send the music early enough to change it.",
     paragraphs: [
-      "Ever. It’s the thing we stand on.",
-      "Picture spring camp. The whole wind book is on the stands and your students read the show down for the first time. You hear right away which part is too hard and which section goes on too long. Tell us that week. Nobody has it memorized yet, so we can still water it down or rewrite it.",
-      "That only works if the music shows up early, which is why we don’t try to do a million schools. And when we bring in a percussion writer and they run late, that’s on us. We’ll take the blame.",
+      "Picture spring camp. Your students read the whole show down for the first time, and you hear right away which part is too hard. Tell us that week. Nobody has it memorized yet, so we can still water it down or rewrite it.",
+      "If a percussion writer we bring in runs late, that’s on us.",
     ],
   },
   process: {
@@ -174,8 +173,8 @@ export const servicesContent = {
     heading: "First call",
     statement: "We show up to the first call with a ton of questions.",
     paragraphs: [
-      "You’re in the room with your students every day and we’re not, so the first call is us trying to catch up. Who’s coming back? Who can you hand a solo to and know they’ll get it right? Where do you want the band to be in three to five years? We work backwards from your answers.",
-      "We won’t shovel all the logistics at you at once. After the call you’ll get a strengths and weaknesses chart for your band, and a draft agreement with the price on it so you have something to show your boosters.",
+      "You’re in the room with your students every day and we’re not, so we ask. Who’s coming back? Who can you hand a solo to? Where do you want the band to be in three to five years?",
+      "After the call you get a strengths and weaknesses chart for your band and a draft agreement with the price on it, to show your boosters.",
     ],
     cta: { label: "Request a call", href: "/contact" },
   },

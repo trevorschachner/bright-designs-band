@@ -33,7 +33,7 @@ export const team: TeamMember[] = [
     bio: [
       'Trevor writes wind parts and drill for high school bands. He plans the two together from the first draft.',
       'He grew up in Spartanburg, South Carolina, and played mellophone for four summers with Carolina Crown. He’s taught music and visual at high schools across the country.',
-      'Trevor lives in Arlington, Virginia, and works as a forward deployed engineer at CollegeVine.',
+      'Trevor lives in Arlington, Virginia.',
     ],
   },
   {
@@ -55,9 +55,9 @@ export const team: TeamMember[] = [
     accent: 'turf',
     tagline: 'Assistant Visual Caption Head, Spirit of Atlanta.',
     bio: [
-      'Ryan Wilhite is a marching arts educator, program coordinator and visual choreographer. His work centers on theatrical clarity, staging and student-centered performance. As a designer, clinician and consultant, Ryan has served on instructional and design teams for Bands of America (BOA) Regional Finalists and Grand National Semifinalists, including Kennesaw Mountain High School, Alpharetta High School and Timber Creek High School. Whether he’s building a concept from the ground up or tightening pacing late in the season, his focus is the same: performers who take the field with confidence, grow over the season and deliver a show audiences remember.',
-      'Ryan’s background spans drum corps as both a performer and an instructor. He marched three seasons with Carolina Crown (2012, 2014 and 2015), then taught with Legends, The Cavaliers and Spirit of Atlanta, where he most recently served as Assistant Visual Caption Head. A Florida native, Ryan earned his bachelor’s degree in psychology from Florida State University, where he marched four seasons in the FSU Marching Chiefs, including an appearance at the Rose Bowl.',
-      'As a program coordinator, Ryan connects the music, the visual program and the show’s theme so the story holds together from opener to closer. He draws on a wide network of arrangers, drill writers and visual technicians to build the right design team for each program, with shows that succeed on the scoresheet and stay with audiences. Ryan is an active adjudicator and clinician across regional circuits. He lives in Cumming, Georgia, with his partner, Josh, and their dog, Sulley.',
+      'Ryan coordinates programs and writes visual choreography. He’s been on the instructional and design teams for Bands of America regional finalists and Grand National semifinalists, including Kennesaw Mountain, Alpharetta and Timber Creek.',
+      'He marched three seasons with Carolina Crown (2012, 2014 and 2015), then taught with Legends, The Cavaliers and Spirit of Atlanta, where he was most recently Assistant Visual Caption Head. He’s from Florida and studied psychology at Florida State, where he marched four seasons in the Marching Chiefs, including an appearance at the Rose Bowl.',
+      'As program coordinator, Ryan makes sure the music, the visual program and the theme tell one story. He puts together the design team for each band from the arrangers, drill writers and visual technicians he knows. He also judges and leads clinics on regional circuits. Ryan lives in Cumming, Georgia, with his partner, Josh, and their dog, Sulley.',
     ],
   },
   {

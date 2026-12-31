@@ -16,7 +16,7 @@ export interface SEOConfig {
 }
 
 export const defaultSEOConfig: SEOConfig = {
-  title: "Marching Band Show Design: Custom Shows and Shows for Sale | Bright Designs",
+  title: "Marching Band Show Design and Shows for Sale | Bright Designs",
   description: `${brand.oneLine} Based in ${brand.location}.`,
   keywords: [
     "marching band shows",

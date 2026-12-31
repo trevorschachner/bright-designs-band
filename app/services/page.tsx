@@ -12,7 +12,7 @@ import { ProcessSheet } from "@/components/features/services/process-sheet"
 import { FOCUS, ShowImage, showArt } from "@/components/features/services/shared"
 
 export const metadata: Metadata = buildMetadata({
-  title: "Marching Band Music, Drill, Visual Design and Judging | Bright Designs",
+  title: "Marching Band Music, Drill and Visual Design | Bright Designs",
   description:
     "Custom music, catalog shows, drill, choreography, aesthetic design, program coordination and judging for high school marching bands.",
   path: "/services",

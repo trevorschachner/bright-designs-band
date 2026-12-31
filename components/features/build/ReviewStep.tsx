@@ -30,7 +30,7 @@ function failureMessage(failure: Failure): string {
       return `That is a lot of tries in a short time. Wait ${minutes} minute${minutes === 1 ? '' : 's'} and try again. Your show is still saved in this browser.`
     }
     case 'verification':
-      return 'We could not confirm you are a person. Wait for the check below to finish, then try again.'
+      return 'We couldn’t confirm you’re a person. Wait for the check below to finish, then try again.'
     case 'already_sent':
       return 'This build was already sent to us. Open your private link to see where it stands.'
     default:
@@ -85,7 +85,7 @@ export function ReviewStep({
     setError(null)
     setSaved(null)
     if (turnstileToken === null) {
-      setError('One moment: we are still checking that you are a person. Try again in a few seconds.')
+      setError('One moment. We’re still checking that you’re a person. Try again in a few seconds.')
       return
     }
     setBusy(mode)
@@ -198,7 +198,7 @@ export function ReviewStep({
           Send it to us
         </h2>
         <p className="mt-2 max-w-prose text-sm text-muted-foreground">
-          Sending is not an order and costs nothing. We read every movement and write back with questions
+          Sending isn’t an order and costs nothing. We read every movement and write back with questions
           or a quote. The price depends on the music you chose, the changes you asked for, your band size and the
           services you need.
         </p>
@@ -213,7 +213,7 @@ export function ReviewStep({
         )}
         {saved && (
           <p role="status" className="mt-4 rounded-md bg-success/10 p-3 text-sm text-success">
-            Saved. {saved.emailed ? `We are emailing the link to ${plan.email.trim()}. Keep it somewhere safe in case the email does not arrive.` : 'Your link is the same as before.'}{' '}
+            Saved. {saved.emailed ? `We’re emailing the link to ${plan.email.trim()}. Keep it somewhere safe in case the email doesn’t arrive.` : 'Your link is the same as before.'}{' '}
             <Link href={`/my-show/${saved.token}`} className="font-medium underline underline-offset-4">
               Open your saved build
             </Link>

@@ -18,7 +18,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'Is there a limit on revisions?',
-        answer: 'We don’t set a number of rounds. We send drafts as we write, so you can flag a range problem or ask for more time in a transition while we’re still working on the book.',
+        answer: 'No. If a section is too hard for your students, we’ll redo it. Send your notes as one list by email so nothing gets lost. Swapping out a piece we’ve already arranged is a bigger conversation, which is why we agree on the cut track first.',
       },
       {
         question: 'Can we make changes once the band is on the field?',
@@ -68,7 +68,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'Is custom music exclusive to our band?',
-        answer: 'Yes. We write and reserve your custom music for your program.',
+        answer: 'Yes. We write it for your students and it stays with your program. Share the score with your staff or a clinician. If it needs to go further than that, ask us first.',
       },
     ],
   },
@@ -85,15 +85,15 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         question: 'Who handles music licensing?',
-        answer: 'We can handle licensing or help your school do it. Tell us which pieces you’re considering and where you plan to compete.',
+        answer: 'Most schools or their boosters already have a licensing account. You request the pieces there and we sign the arranger paperwork. We can put the request in for you if you’d like. Tell us the pieces early, because permission can take a while.',
       },
       {
         question: 'Do you work with bands outside South Carolina?',
-        answer: 'Yes. We work with directors across the country by video call and share scores, recordings and documents online.',
+        answer: 'Yes. Trevor is in Virginia, Brighton is in South Carolina and Mark is in Indiana. Most of the work happens on video calls and in a shared folder.',
       },
       {
         question: 'Which circuits have you written for?',
-        answer: 'We’ve written for groups that compete in Bands of America, WGI and state and regional circuits.',
+        answer: 'Bands of America, WGI and state and regional circuits. Most of our bands are regionally competitive and looking at their state championship or a first Bands of America regional.',
       },
     ],
   },

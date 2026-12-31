@@ -49,13 +49,13 @@ describe('show page', () => {
     expect(html).toContain('Duran Duran')
     expect(html).toContain('"duration":"PT7M30S"')
     expect(html).toContain('/collections/grade-3-marching-band-shows')
-    expect(html).toContain('What&#x27;s Included')
+    expect(html).toContain('What’s included')
   })
   it('renders What\'s Included once, after the arrangements (last on mobile)', async () => {
     const html = await renderPage()
-    const included = html.indexOf('What&#x27;s Included')
-    expect(html.lastIndexOf('What&#x27;s Included')).toBe(included)
-    expect(included).toBeGreaterThan(html.indexOf('Show Arrangements'))
+    const included = html.indexOf('What’s included')
+    expect(html.lastIndexOf('What’s included')).toBe(included)
+    expect(included).toBeGreaterThan(html.indexOf('Arrangements in this show'))
   })
   it('credits winds and percussion, and links an inquiry and the score per part', async () => {
     const html = await renderPage()

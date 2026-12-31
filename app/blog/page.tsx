@@ -9,7 +9,7 @@ import { BLOG_POSTS, CASE_STUDIES, formatDate } from "@/lib/blog/posts"
 import { absoluteUrl, createBreadcrumbSchema } from "@/lib/seo/structured-data"
 
 export const metadata: Metadata = buildMetadata({
-  title: "Blog & Resources for Marching Band Directors | Bright Designs",
+  title: "Marching Band Design Articles and Case Studies | Bright Designs",
   description: copy.hero.body,
   keywords: [
     "marching band director blog",

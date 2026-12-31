@@ -44,6 +44,12 @@ export function firstSentence(text: string): string {
   return match ? match[0] : text;
 }
 
+/** Sentence `index` of a quote (0 is the first). Falls back to the whole text. */
+export function sentenceAt(text: string, index: number): string {
+  const sentences = text.match(/[^.!?]+[.!?]+(?=\s|$)/g)?.map((s) => s.trim()) ?? [];
+  return sentences[index] ?? text;
+}
+
 export type RichPart = { text: string; emphasis: boolean };
 
 /** Splits "a **b** c" into plain and emphasized parts. Unpaired ** stays literal. */

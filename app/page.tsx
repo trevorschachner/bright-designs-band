@@ -10,8 +10,6 @@ import { getFeaturedShows } from "@/lib/services/shows"
 import { BrowseByLinks } from "@/components/features/catalog/BrowseByLinks"
 import { brand, serviceGroups } from "@/lib/content/brand"
 import { homeContent as copy } from "@/lib/content/home"
-import { clients } from "@/lib/data/clients"
-import { clientReach, fillReach } from "@/lib/about-display"
 
 export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/" })
 
@@ -23,7 +21,7 @@ export const revalidate = 3600;
 export default async function HomePage() {
   // Fetch cached featured shows from the service layer
   const featuredShows = await getFeaturedShows();
-  const { hero, featured, services } = copy
+  const { hero, paths, featured, services } = copy
 
   // The same four groups, in the same order, as /services (lib/content/brand.ts).
   const homeServices = serviceGroups.map(({ id, name, summary }) => ({
@@ -55,7 +53,14 @@ export default async function HomePage() {
       <PageHero
         wide
         title={<span className="block first-line:text-brand-sky-deep">{brand.idea}</span>}
-        subtitle={hero.body}
+        subtitle={
+          <>
+            {hero.body}
+            <Link href="/about#perf-h" className="mt-4 block text-base font-medium text-brand-midnight underline underline-offset-4">
+              {hero.results}
+            </Link>
+          </>
+        }
       >
         <Button variant="outline" size="lg" className="flex-1 sm:flex-none" asChild>
           <Link href={hero.secondary.href}>{hero.secondary.label}</Link>
@@ -64,6 +69,24 @@ export default async function HomePage() {
           <Link href={hero.primary.href}>{hero.primary.label}</Link>
         </Button>
       </PageHero>
+
+      {/* The two ways in: a catalog show or a custom one */}
+      <section aria-labelledby="paths-h" className="pb-16 md:pb-24">
+        <div className={WRAP}>
+          <h2 id="paths-h" className="sr-only">{paths.heading}</h2>
+          <div className="grid gap-x-12 md:grid-cols-2">
+            {paths.items.map(({ title, body, cta }) => (
+              <div key={title} className="border-t border-border py-7">
+                <h3 className={H3}>{title}</h3>
+                <p className="mt-3 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">{body}</p>
+                <Link href={cta.href} className="mt-4 inline-block text-base font-medium text-brand-midnight underline underline-offset-4">
+                  {cta.label}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Featured shows */}
       <section id="shows" aria-labelledby="shows-h" className="pb-16 md:pb-24">
@@ -134,7 +157,6 @@ export default async function HomePage() {
         <div className={WRAP}>
           <SectionHead id="services-h" label={services.label} heading={services.heading}>
             <p className={LEAD}>{services.intro}</p>
-            <p className={`${LEAD} mt-3`}>{fillReach(services.reach, clientReach(clients))}</p>
           </SectionHead>
           <dl className="grid gap-x-12 md:grid-cols-2">
             {homeServices.map(({ title, description, href }) => (

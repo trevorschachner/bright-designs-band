@@ -4,6 +4,7 @@ import {
   initials,
   parseEmphasis,
   schoolPlace,
+  sentenceAt,
   shortSchoolName,
   splitRole,
 } from '@/lib/about-display';
@@ -52,8 +53,20 @@ describe('about display helpers', () => {
 });
 
 describe('about content', () => {
-  it('quotes a testimonial that exists', () => {
-    expect(testimonials.some((t) => t.author === aboutContent.pullQuote.author)).toBe(true);
+  it('quotes testimonials that exist, one sentence each', () => {
+    expect(aboutContent.pullQuotes.length).toBeGreaterThan(1);
+    for (const pick of aboutContent.pullQuotes) {
+      const testimonial = testimonials.find((t) => t.author === pick.author);
+      expect(testimonial, pick.author).toBeDefined();
+      const sentence = sentenceAt(testimonial!.content, pick.sentence);
+      expect(sentence).not.toBe(testimonial!.content);
+      expect(testimonial!.content).toContain(sentence);
+    }
+  });
+
+  it('picks a sentence by position', () => {
+    expect(sentenceAt('One. Two! Three?', 1)).toBe('Two!');
+    expect(sentenceAt('One. Two.', 5)).toBe('One. Two.');
   });
 
   it('gives every team member a role title and a bio', () => {

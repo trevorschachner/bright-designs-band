@@ -51,7 +51,7 @@ export default function FaqsPage() {
                     <AccordionTrigger className="gap-4 py-4 text-left font-heading text-[17px] font-semibold hover:no-underline">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="max-w-[68ch] pb-5 text-base leading-relaxed text-muted-foreground">
+                    <AccordionContent forceMount className="max-w-[68ch] pb-5 text-base leading-relaxed text-muted-foreground">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>

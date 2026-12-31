@@ -16,7 +16,7 @@ type ResaleCalloutProps =
 const copy = {
   show: {
     heading: 'Buy this show or build your own',
-    body: 'Every show here is for sale. Take this one as written, with its wind book, percussion book and sound design. Or pick movements from it and from other shows in our library, and we make them one show for your band. We can write a new movement or two if the show needs it.',
+    body: 'Take this show as written, or pick movements from it and other shows and we’ll make them one show for your band. One band per circuit each season, so tell us yours.',
     cta: 'Ask about this show',
   },
   arrangement: {

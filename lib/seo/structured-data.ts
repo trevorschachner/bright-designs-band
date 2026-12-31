@@ -339,7 +339,6 @@ export const localBusinessSchema: Schema = {
   email: CONTACT_EMAIL,
   address: { '@type': 'PostalAddress', addressRegion: 'SC', addressCountry: 'US' },
   areaServed: AREA_SERVED,
-  parentOrganization: organizationRef(),
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Marching band design services',

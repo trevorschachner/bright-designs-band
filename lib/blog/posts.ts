@@ -41,11 +41,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'case-studies',
-    title: 'Success Stories: Travelers Rest, Dorman & Alpharetta',
+    title: 'Case Studies: Travelers Rest, Dorman and Alpharetta',
     description:
-      'See how our custom designs helped these programs achieve State Medalist and BOA Finalist status through strategic show design.',
+      'How we handled staging at Travelers Rest, balance at Dorman and solo features at Alpharetta.',
     excerpt:
-      'Real results from real programs — from 14th place to State Medalist, and from regional to national-caliber competition.',
+      'How we handled staging at Travelers Rest, balance at Dorman and solo features at Alpharetta.',
     author: 'Bright Designs',
     datePublished: '2024-10-01',
     dateModified: '2026-12-01',

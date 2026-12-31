@@ -8,7 +8,7 @@ import { H3, WRAP } from "@/components/layout/section-head"
 import { FOCUS, Rich } from "@/components/features/services/shared"
 
 export const metadata: Metadata = buildMetadata({
-  title: "Our Design Process - How We Build Your Marching Band Show | Bright Designs",
+  title: "Marching Band Show Design Process | Bright Designs",
   description:
     "How a custom Bright Designs show comes together, from the first call to adjustments during your season.",
   path: "/process",
