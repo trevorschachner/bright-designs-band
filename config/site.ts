@@ -32,7 +32,7 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   brand: {
-    name: "Bright Designs Band",
+    name: "Bright Designs",
   },
   navigation: [
     { label: "Home", href: "/" },
@@ -56,13 +56,16 @@ export const siteConfig: SiteConfig = {
         title: "Company",
         links: [
           { label: "About", href: "/about" },
-          { label: "FAQ", href: "/faqs" },
+          { label: "Services", href: "/services" },
+          { label: "Design process", href: "/process" },
+          { label: "FAQs", href: "/faqs" },
         ],
       },
       {
-        title: "Explore",
+        title: "Music",
         links: [
-          { label: "Shows", href: "/shows" },
+          { label: "Show catalog", href: "/shows" },
+          { label: "Shows by grade and theme", href: "/collections" },
           { label: "Arrangements", href: "/arrangements" },
           { label: "Build a show", href: "/build" },
         ],
@@ -71,9 +74,9 @@ export const siteConfig: SiteConfig = {
         title: "Resources",
         links: [
           { label: "Blog", href: "/blog" },
-          { label: "Free Guides", href: "/resources" },
-          { label: "Design Guide", href: "/blog/how-to-choose-a-designer" },
-          { label: "Success Stories", href: "/blog/case-studies" },
+          { label: "Guides and downloads", href: "/resources" },
+          { label: "Choosing a designer", href: "/blog/how-to-choose-a-designer" },
+          { label: "Case studies", href: "/blog/case-studies" },
         ],
       },
     ],

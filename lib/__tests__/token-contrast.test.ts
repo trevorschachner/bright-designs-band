@@ -74,6 +74,8 @@ function contrast(a: RGB, b: RGB) {
 
 const bg = color("background")
 const midnight = color("brand-midnight")
+const lampshade = color("brand-lampshade")
+const raised = color("brand-midnight-raised")
 
 // [label, foreground, background, minimum]. Keep in step with DESIGN.md "Colour roles".
 const PAIRS: [string, RGB, RGB, number][] = [
@@ -81,6 +83,8 @@ const PAIRS: [string, RGB, RGB, number][] = [
   ["muted-foreground on background", color("muted-foreground"), bg, 4.5],
   ["muted-foreground on muted/30 (band)", color("muted-foreground"), over(color("muted"), 0.3, bg), 4.5],
   ["brand-midnight on background", midnight, bg, 4.5],
+  ["brand-midnight on Lampshade panel", midnight, lampshade, 4.5],
+  ["brand-midnight/80 on Lampshade panel", over(midnight, 0.8, lampshade), lampshade, 4.5],
   ["action-foreground on action (yellow button)", color("action-foreground"), color("action"), 4.5],
   ["secondary-foreground on secondary (Midnight button)", color("secondary-foreground"), color("secondary"), 4.5],
   ["accent-foreground on accent (Clear Sky hover)", color("accent-foreground"), color("accent"), 4.5],
@@ -92,7 +96,10 @@ const PAIRS: [string, RGB, RGB, number][] = [
   ["success-foreground on success", color("success-foreground"), color("success"), 4.5],
   ["brand-sky-deep on background (large text only)", color("brand-sky-deep"), bg, 3],
   ["white on Midnight", color("white"), midnight, 4.5],
+  ["white/80 on Midnight", over(color("white"), 0.8, midnight), midnight, 4.5],
   ["white/70 on Midnight", over(color("white"), 0.7, midnight), midnight, 4.5],
+  ["white on midnight-raised", color("white"), raised, 4.5],
+  ["white/80 on midnight-raised", over(color("white"), 0.8, raised), raised, 4.5],
   ["brand-sky on Midnight", color("brand-sky"), midnight, 4.5],
   ["brand-electric on Midnight", color("brand-electric"), midnight, 4.5],
   ["ring (focus) on background, non-text", color("ring"), bg, 3],

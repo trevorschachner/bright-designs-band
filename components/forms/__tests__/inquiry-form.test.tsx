@@ -27,7 +27,7 @@ describe('InquiryForm', () => {
     const onSubmit = vi.fn()
     render(<InquiryForm onSubmit={onSubmit} isLoading={false} isGeneralInquiry />)
 
-    const submit = screen.getByRole('button', { name: /submit inquiry/i })
+    const submit = screen.getByRole('button', { name: /send it to us/i })
     expect(submit).toBeEnabled()
 
     await fillRequired(user)
@@ -45,7 +45,7 @@ describe('InquiryForm', () => {
     await user.tab()
     expect(screen.queryByText('Enter your name.')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: /submit inquiry/i }))
+    await user.click(screen.getByRole('button', { name: /send it to us/i }))
     expect(await screen.findByText('Enter your name.')).toBeInTheDocument()
     expect(screen.getByText('Enter your school or organization.')).toBeInTheDocument()
     // Unpicked radio groups: zod v4 has no `required_error`, so these come

@@ -46,7 +46,7 @@ export function buildLlmsTxt(shows: ShowIndexEntry[], collections: CollectionCon
     '',
     '## Shows',
     '',
-    'Every show is for sale as-is, as arrangements to build your own, or as the start of a partial custom show.',
+    'Every show is for sale as a complete show (wind book, percussion book and sound design), or as movements for a show you build from our library.',
     '',
     ...shows.map((show) => showLine(show, root, firstSentence(show.description))),
     '',

@@ -5,8 +5,9 @@ import { showContactHref } from '@/lib/contact-link'
 
 /**
  * Every show and every arrangement on the site is for sale, priced by
- * conversation. Three ways to buy: the full show as-is, build your own from
- * existing arrangements, or partial custom (new pieces plus existing ones).
+ * conversation. The words match /services: a full show as written (full show
+ * resale), or build your own show from movements in our library, with a new
+ * movement or two written if the show needs it. No prices and no reply times.
  */
 type ResaleCalloutProps =
   | { kind: 'show' | 'arrangement'; title: string; className?: string }
@@ -14,8 +15,8 @@ type ResaleCalloutProps =
 
 const copy = {
   show: {
-    heading: 'Like this show? Use it as-is, swap parts, or mix in new music.',
-    body: 'Every show here is available. Take it as written, trade a movement for an arrangement from another show, or have us write a few new pieces around the parts you like.',
+    heading: 'Buy this show or build your own',
+    body: 'Take this show as written, or pick movements from it and other shows and we’ll make them one show for your band. One band per circuit each season, so tell us yours.',
     cta: 'Ask about this show',
   },
   arrangement: {
@@ -45,7 +46,7 @@ export function ResaleCallout({ kind, title, className }: ResaleCalloutProps) {
       <div className="flex-1">
         <h2 className="text-xl font-heading font-bold text-foreground mb-1">{text.heading}</h2>
         <p className="text-sm text-muted-foreground">
-          {text.body} The price depends on how you buy, your band size and which services you need. {kind === 'show' ? 'Tell us what you\u2019re looking at' : 'Send us your build'} and we&apos;ll send a quote within 24 hours.
+          {text.body} The price depends on how you buy, your band size and which services you need. {kind === 'show' ? 'Tell us what you\u2019re looking at' : 'Send us your build'} and we&apos;ll send a quote.
         </p>
       </div>
       <Button asChild className="shrink-0">

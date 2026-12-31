@@ -327,7 +327,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
               {displayDifficulty && <Badge variant="secondary" className="text-sm">{displayDifficulty}</Badge>}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-heading font-bold mb-4 text-foreground">{show.title}</h1>
+            <h1 className="text-3xl sm:text-4xl font-heading font-bold tracking-[-0.03em] mb-4 text-brand-midnight">{show.title}</h1>
             {show.description && (
               <p className="text-base sm:text-lg text-muted-foreground mb-6 max-w-prose">{show.description}</p>
             )}
@@ -404,7 +404,7 @@ export default async function ShowDetailBySlugPage({ params }: { params: Promise
         {/* Parts and video on the left; What's Included beside them on desktop, last on mobile. */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-8 mb-12">
           <section className="min-w-0 lg:col-span-2" id="listen" aria-labelledby="parts-heading">
-            <h2 id="parts-heading" className="text-2xl sm:text-3xl font-heading font-bold text-foreground mb-4">Show Arrangements</h2>
+            <h2 id="parts-heading" className="text-2xl sm:text-3xl font-heading font-bold text-foreground mb-4">Arrangements in this show</h2>
             {parts.length > 0 ? (
               <ShowParts parts={parts} showTitle={show.title} />
             ) : (

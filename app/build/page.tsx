@@ -10,7 +10,7 @@ import { generateMetadata as seo } from '@/lib/seo/metadata'
 export const metadata: Metadata = seo({
   title: 'Build Your Own Marching Band Show | Bright Designs',
   description:
-    'Pick movements from any Bright Designs show, ask for changes, add new music, and send it to us for a quote within 24 hours.',
+    'Pick movements from any Bright Designs show, ask for changes, add new music, and send it to us for a quote.',
   path: '/build',
   noindex: true,
 })

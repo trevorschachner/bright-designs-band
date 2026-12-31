@@ -23,6 +23,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Turnstile, type TurnstileHandle } from "@/components/forms/turnstile"
+import { INQUIRY_SERVICES } from "@/lib/content/contact"
 
 const inquiryFormSchema = z.object({
   name: z.string().trim().min(1, "Enter your name."),
@@ -57,16 +58,8 @@ interface InquiryFormProps {
   submitError?: string | null
 }
 
-const serviceItems = [
-  { id: "wind-arranging", label: "Custom Wind Arranging" },
-  { id: "program-coordination", label: "Full Program Coordination" },
-  { id: "drill", label: "Drill and Visual Design" },
-  { id: "choreography", label: "Choreography" },
-  { id: "copyright", label: "Copyright Acquisition" },
-  { id: "percussion", label: "Percussion Writing/Right-Sizing" },
-  { id: "solos", label: "Solo Adjustments" },
-  { id: "other", label: "Other (tell us in the notes)" },
-]
+// The eight services as named on /services, plus "Other" (lib/content/contact.ts).
+const serviceItems = INQUIRY_SERVICES
 
 // Shown when the spam check never produced a token (blocked by a privacy
 // browser, an ad blocker or a school network) or the server rejected it.
@@ -242,7 +235,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
             name="abilityLevel"
             render={({ field }) => (
               <FormItem className="space-y-3">
-                <FormLabel>Music difficulty your band plays well</FormLabel>
+                <FormLabel>What grade of music fits your band?</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={field.onChange}
@@ -282,7 +275,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
               <div className="mb-6 pt-6 border-t">
                 <FormLabel className="text-lg">Services (optional)</FormLabel>
                 <FormDescription className="mt-2 text-muted-foreground">
-                  Pick any you might want. Not sure yet? Leave them blank.
+                  Check any that apply.
                 </FormDescription>
               </div>
               {serviceItems.map(item => (
@@ -331,7 +324,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
               <FormLabel>Notes or questions (optional)</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Share instrumentation context, logistics, timelines, or anything else we should know."
+                  placeholder="Which show are you considering? What would you like to ask us?"
                   className="resize-none"
                   {...field}
                 />
@@ -407,7 +400,7 @@ export function InquiryForm({ showTitle, onSubmit, isLoading, isGeneralInquiry, 
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...
               </span>
             ) : (
-              "Submit inquiry"
+              "Send it to us"
             )}
           </Button>
           <p className="mt-3 text-center text-sm text-muted-foreground">

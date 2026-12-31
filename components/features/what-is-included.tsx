@@ -12,13 +12,13 @@ const included = [
 ]
 
 const separately = [
-  'Drill design (we connect you with a drill designer)',
+  'Drill, written new for your band',
   'Wind choreography videos',
   'Color guard choreography: flag, weapon and dance',
   'Prop and flag design',
 ]
 
-export function WhatIsIncluded({ title = "What's Included" }: { title?: string } = {}) {
+export function WhatIsIncluded({ title = "What’s included" }: { title?: string } = {}) {
   return (
     <section aria-labelledby="included-heading" className="rounded-lg border bg-card p-6">
       <h2 id="included-heading" className="text-xl font-heading font-bold text-foreground mb-3">{title}</h2>

@@ -1,15 +1,19 @@
 import { Button } from "@/components/ui/button"
 import { ShowCard } from "@/components/features/shows/ShowCard"
 import Testimonials from "@/components/features/testimonials"
-import { JsonLd } from "@/components/features/seo/JsonLd"
 import PageHero from "@/components/layout/page-hero"
+import { H3, LEAD, SectionHead, WRAP } from "@/components/layout/section-head"
 import Link from "next/link"
 import { Metadata } from "next"
 import { generateMetadata as buildMetadata, defaultSEOConfig } from "@/lib/seo/metadata"
-import { marchingBandSchemas } from "@/lib/seo/structured-data"
 import { getFeaturedShows } from "@/lib/services/shows"
+import { BrowseByLinks } from "@/components/features/catalog/BrowseByLinks"
+import { brand, serviceGroups } from "@/lib/content/brand"
+import { homeContent as copy } from "@/lib/content/home"
 
 export const metadata: Metadata = buildMetadata({ ...defaultSEOConfig, path: "/" })
+
+// Copy lives in lib/content/home.ts.
 
 // Revalidate every hour - service layer also caches for 1 hour
 export const revalidate = 3600;
@@ -17,30 +21,14 @@ export const revalidate = 3600;
 export default async function HomePage() {
   // Fetch cached featured shows from the service layer
   const featuredShows = await getFeaturedShows();
+  const { hero, paths, featured, services } = copy
 
-  // Music and drill are separate services; a band can book either one on its own.
-  const homeServices = [
-    {
-      title: "Full show design",
-      description:
-        "Concept, music, drill and visual design as one show, built around what your students already do well.",
-    },
-    {
-      title: "Music",
-      description:
-        "Custom wind, percussion and sound design written for your band's size and skill level. Start from a blank page or from movements we have already arranged.",
-    },
-    {
-      title: "Drill",
-      description:
-        "Drill and choreography your students can learn, clean and perform with confidence.",
-    },
-    {
-      title: "Program coordination",
-      description:
-        "One point of contact for the whole design team, from the first call to the end of the season.",
-    },
-  ]
+  // The same four groups, in the same order, as /services (lib/content/brand.ts).
+  const homeServices = serviceGroups.map(({ id, name, summary }) => ({
+    title: name,
+    description: summary,
+    href: `/services#${id}`,
+  }))
 
   // The three things a director does in the show builder (/build).
   const buildSteps = [
@@ -60,85 +48,69 @@ export default async function HomePage() {
   ]
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Section */}
+    <div className="min-h-screen text-brand-midnight">
+      {/* Hero */}
       <PageHero
-        title={<>Student centered <span className="text-brand-sky-deep">marching band design.</span></>}
+        wide
+        title={<span className="block first-line:text-brand-sky-deep">{brand.idea}</span>}
         subtitle={
-          "We design marching band shows that help students shine. More than 100 shows performed nationwide, in every competitive circuit."
+          <>
+            {hero.body}
+            <Link href="/about#perf-h" className="mt-4 block text-base font-medium text-brand-midnight underline underline-offset-4">
+              {hero.results}
+            </Link>
+          </>
         }
       >
-        <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto">
-          <Button variant="outline" size="lg" asChild>
-            <Link href="/contact">Contact us</Link>
-          </Button>
-          <Button size="lg" asChild>
-            <Link href="/shows">View our shows</Link>
-          </Button>
-        </div>
+        <Button variant="outline" size="lg" className="flex-1 sm:flex-none" asChild>
+          <Link href={hero.secondary.href}>{hero.secondary.label}</Link>
+        </Button>
+        <Button size="lg" className="flex-1 sm:flex-none" asChild>
+          <Link href={hero.primary.href}>{hero.primary.label}</Link>
+        </Button>
       </PageHero>
 
-      {/* Stats Section */}
-      <section className="py-16 sm:py-20 border-y border-border bg-muted/30">
-        <div className="plus-container">
-          <div className="grid grid-cols-2 gap-8 sm:gap-12 lg:grid-cols-4 lg:gap-16">
-            <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">10+</div>
-              <div className="text-sm sm:text-base text-muted-foreground font-medium">Years Experience</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">50+</div>
-              <div className="text-sm sm:text-base text-muted-foreground font-medium">Ensembles Served</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">75+</div>
-              <div className="text-sm sm:text-base text-muted-foreground font-medium">Custom Shows</div>
-            </div>
-            <div className="text-center">
-              <div className="text-4xl sm:text-5xl font-heading font-bold tracking-tight text-brand-midnight mb-3">250+</div>
-              <div className="text-sm sm:text-base text-muted-foreground font-medium">Arrangements</div>
-            </div>
-          </div>
-          <div className="text-center mt-8">
-            <Button variant="outline" asChild>
-              <Link href="/services#process">See our design process</Link>
-            </Button>
+      {/* The two ways in: a catalog show or a custom one */}
+      <section aria-labelledby="paths-h" className="pb-16 md:pb-24">
+        <div className={WRAP}>
+          <h2 id="paths-h" className="sr-only">{paths.heading}</h2>
+          <div className="grid gap-x-12 md:grid-cols-2">
+            {paths.items.map(({ title, body, cta }) => (
+              <div key={title} className="border-t border-border py-7">
+                <h3 className={H3}>{title}</h3>
+                <p className="mt-3 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">{body}</p>
+                <Link href={cta.href} className="mt-4 inline-block text-base font-medium text-brand-midnight underline underline-offset-4">
+                  {cta.label}
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <Testimonials />
+      {/* Featured shows */}
+      <section id="shows" aria-labelledby="shows-h" className="pb-16 md:pb-24">
+        <div className={WRAP}>
+          <SectionHead id="shows-h" label={featured.label} heading={featured.heading}>
+            <p className={LEAD}>{featured.intro}</p>
+          </SectionHead>
 
-      {/* Show Catalog Preview */}
-      <section id="shows" className="plus-section bg-background">
-        <div className="plus-container">
-          <div className="text-center mb-16">
-            <h2 className="plus-h2 mb-4">Featured Shows</h2>
-            <p className="plus-body-lg max-w-2xl mx-auto">
-              Recent shows from our catalog. Press play to hear a preview.
-            </p>
-          </div>
-
-          {/* Show Grid - Featured Shows Only */}
           {featuredShows.length > 0 ? (
             <div className="plus-grid-3">
               {featuredShows.map((show) => (
-              <ShowCard key={show.id} item={show} featured />
-            ))}
-          </div>
-          ) : (
-            <div className="text-center py-12">
-              <p className="plus-body-lg text-muted-foreground mb-6">No featured shows right now.</p>
-              <Button variant="outline" asChild>
-                <Link href="/shows">Browse all shows</Link>
-              </Button>
+                <ShowCard key={show.id} item={show} featured />
+              ))}
             </div>
+          ) : (
+            <p className={LEAD}>{featured.empty.text}</p>
           )}
 
-          <div className="text-center mt-12">
-            <Button variant="outline" size="lg" asChild>
-              <Link href="/shows">View all shows</Link>
+          <div className="mt-10 flex flex-col gap-5 border-t border-border pt-6 min-[1100px]:flex-row min-[1100px]:items-center min-[1100px]:justify-between">
+            <BrowseByLinks />
+            <Button variant="outline" size="lg" className="self-start" asChild>
+              <Link href={featuredShows.length > 0 ? featured.cta.href : featured.empty.cta.href}>
+                {featuredShows.length > 0 ? featured.cta.label : featured.empty.cta.label}
+              </Link>
             </Button>
           </div>
         </div>
@@ -178,30 +150,38 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <Testimonials />
+
       {/* Services */}
-      <section id="services" className="plus-section bg-muted/30">
-        <div className="plus-container">
-          <div className="max-w-4xl">
-            <h2 className="plus-h2 mb-10">Design services</h2>
-            <dl className="grid gap-x-12 sm:grid-cols-2">
-              {homeServices.map(({ title, description }) => (
-                <div key={title} className="border-t border-border py-6">
-                  <dt className="plus-h4 mb-2">{title}</dt>
-                  <dd className="text-base leading-7 text-muted-foreground">{description}</dd>
-                </div>
-              ))}
-            </dl>
-            <Button size="lg" variant="outline" className="mt-6" asChild>
-              <Link href="/services">See our services</Link>
-            </Button>
-          </div>
+      <section id="services" aria-labelledby="services-h" className="bg-muted/30 py-16 md:py-24">
+        <div className={WRAP}>
+          <SectionHead id="services-h" label={services.label} heading={services.heading}>
+            <p className={LEAD}>{services.intro}</p>
+          </SectionHead>
+          <dl className="grid gap-x-12 md:grid-cols-2">
+            {homeServices.map(({ title, description, href }) => (
+              <div key={title} className="border-t border-border py-7">
+                <dt className={H3}>
+                  <Link
+                    href={href}
+                    className="rounded-sm underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {title}
+                  </Link>
+                </dt>
+                <dd className="mt-2 max-w-[52ch] text-base text-muted-foreground">{description}</dd>
+              </div>
+            ))}
+          </dl>
+          <Button size="lg" variant="outline" className="mt-6" asChild>
+            <Link href={services.cta.href}>{services.cta.label}</Link>
+          </Button>
         </div>
       </section>
 
-      {/* Structured data. The show-design and arrangement service schemas
-          live on the /shows and /arrangements layouts; the FAQPage schema lives
-          on /faqs, which renders that copy (this page has no FAQ section). */}
-      <JsonLd data={[marchingBandSchemas.drillService, marchingBandSchemas.programCoordination]} />
+      {/* Structured data for this page comes from the root layout (Organization,
+          WebSite and the business with its service catalog). Each service's own
+          Service node lives on /services. */}
     </div>
   );
 }

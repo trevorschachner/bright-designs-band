@@ -1,221 +1,179 @@
-import type { Metadata } from 'next'
-import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
-import { MessageSquare, Lightbulb, FileText, PenTool, CheckCircle, Headphones, Music, Eye, Calendar, Users, Play, ArrowRight, Sparkles, Layers, GraduationCap } from "lucide-react"
-
-export const metadata: Metadata = buildMetadata({ title: "Custom Marching Band Show Design, Drill and Arrangements | Bright Designs", description: "Custom music, drill, choreography and program coordination for competitive high school bands. Clear timelines, music by May 1, drill by Labor Day.", path: '/services' })
-import { SpotlightCard } from "@/components/ui/spotlight-card"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import PageHero from "@/components/layout/page-hero"
+import type { Metadata } from "next"
 import Link from "next/link"
+import { generateMetadata as buildMetadata } from "@/lib/seo/metadata"
+import { servicesContent as copy } from "@/lib/content/services"
+import { serviceGroups } from "@/lib/content/brand"
+import { testimonials } from "@/lib/data/testimonials"
+import { quoteSentences, splitHighlight } from "@/lib/services-display"
+import PageHero from "@/components/layout/page-hero"
+import { H3, LEAD, SectionHead, SectionRow, WRAP } from "@/components/layout/section-head"
+import { Button } from "@/components/ui/button"
+import { ProcessSheet } from "@/components/features/services/process-sheet"
+import { FOCUS, ShowImage, showArt } from "@/components/features/services/shared"
+
+export const metadata: Metadata = buildMetadata({
+  title: "Marching Band Music, Drill and Visual Design | Bright Designs",
+  description:
+    "Custom music, catalog shows, drill, choreography, aesthetic design, program coordination and judging for high school marching bands.",
+  path: "/services",
+})
+
+function Quote({ choice }: { choice: (typeof copy.testimonials.quotes)[number] }) {
+  const t = testimonials.find((x) => x.author === choice.author)
+  if (!t) return null
+  const text = quoteSentences(t.content, choice.from ?? 0, choice.sentences)
+  const parts = splitHighlight(text, choice.highlight)
+  return (
+    <figure>
+      <blockquote className="font-heading text-[clamp(22px,2.1vw,28px)] font-semibold leading-[1.32] tracking-[-0.02em]">
+        &ldquo;
+        {parts ? (
+          <>
+            {parts.before}
+            <mark className="bg-brand-lampshade text-inherit">{parts.mark}</mark>
+            {parts.after}
+          </>
+        ) : (
+          text
+        )}
+        &rdquo;
+      </blockquote>
+      <figcaption className="mt-5 text-[15px] text-brand-metal">
+        <span className="block font-heading text-[17px] font-semibold text-brand-midnight">{t.author}</span>
+        {t.title}, {t.school}
+      </figcaption>
+    </figure>
+  )
+}
 
 export default function ServicesPage() {
-  
+  const { hero, music, visual, coordination, judging, limits, onTime, process, firstCall, inbox } = copy
   return (
-    <div className="min-h-screen bg-background">
-      {/* Hero */}
-      <PageHero
-        title={<span className="text-brand-midnight">Our Services</span>}
-        subtitle="From full show design packages to standalone consultation and teaching—we provide comprehensive design solutions tailored to your ensemble&apos;s unique needs, competitive goals, and program vision."
-      />
-
-      {/* Featured Service: Custom Show Design */}
-      <section className="py-16 lg:py-24 bg-brand-midnight text-white relative overflow-hidden my-4 mx-4 rounded-3xl">
-        {/* Decorative Background */}
-        <div className="absolute top-0 right-0 w-full h-full opacity-10 pointer-events-none">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-brand-electric rounded-full blur-3xl" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-brand-sky rounded-full blur-3xl" />
-        </div>
-
-        <div className="plus-container relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-electric/20 text-brand-electric text-sm font-medium mb-6">
-                <Sparkles className="w-4 h-4" />
-                Most Popular
-              </div>
-              <h2 className="text-4xl lg:text-5xl font-heading font-bold mb-6">Custom Show Design</h2>
-              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-                Our flagship service. We build a complete production from the ground up, tailored specifically to your students&apos; strengths and your competitive goals. From concept to championship, we are your design partners.
-              </p>
-              <ul className="space-y-4 mb-8">
-                {[
-                  "Concept development & storyboard",
-                  "Custom wind & percussion arrangement",
-                  "Drill design & visual coordination",
-                  "Sound design & electronics",
-                  "Ongoing consultation throughout the season"
-                ].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3">
-                    <CheckCircle className="w-5 h-5 text-brand-electric shrink-0" />
-                    <span className="text-gray-200">{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button size="lg" className="bg-brand-electric text-brand-midnight hover:bg-brand-electric/90" asChild>
-                <Link href="/contact">Start Your Design</Link>
-              </Button>
-            </div>
-            <div className="relative">
-              <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-white/10 bg-white/5 backdrop-blur-sm aspect-video flex items-center justify-center group">
-                 {/* Abstract visual representation of a show design */}
-                 <div className="text-center p-8">
-                    <Layers className="w-24 h-24 text-brand-sky mx-auto mb-4 opacity-80 group-hover:scale-110 transition-transform duration-500" />
-                    <p className="text-brand-sky font-heading text-xl">Comprehensive Design Package</p>
-                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Core Components Grid */}
-      <section className="py-16">
-        <div className="plus-container">
-          <div className="text-center mb-16">
-            <h2 className="plus-h2 mb-4 text-brand-midnight">A La Carte Design</h2>
-            <p className="plus-body-lg max-w-2xl mx-auto">
-              Need specific components? We offer high-quality design elements to complete your production.
-            </p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <SpotlightCard className="h-full border-t-4 border-t-brand-electric bg-card">
-              <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-brand-electric/10 flex items-center justify-center mb-4">
-                  <Music className="w-6 h-6 text-brand-electric" />
+    <div className="text-brand-midnight">
+      <PageHero title={hero.headline} subtitle={hero.body}>
+        <Button asChild>
+          <Link href={hero.primary.href}>{hero.primary.label}</Link>
+        </Button>
+      </PageHero>
+      <div className={WRAP}>
+        <nav aria-label={copy.menuLabel} className="flex flex-wrap gap-x-7 gap-y-3 border-y py-5">
+          {serviceGroups.map((group) => (
+            <Link key={group.id} href={`#${group.id}`} className={`${FOCUS} font-medium underline underline-offset-4`}>
+              {group.name}
+            </Link>
+          ))}
+        </nav>
+        <section id="music" aria-labelledby="music-h" className="scroll-mt-20 py-14 md:py-20">
+          <SectionHead id="music-h" label={music.heading} heading={music.statement}>
+            <p className={LEAD}>{music.intro}</p>
+          </SectionHead>
+          <div className="grid gap-10 lg:grid-cols-3 lg:gap-7">
+            {music.paths.map((path) => (
+              <article key={path.id} id={path.id} className="flex scroll-mt-24 flex-col">
+                <ShowImage slug={path.show} sizes="(min-width: 1024px) 380px, 100vw" rounded="rounded-lg" />
+                <h3 className={`${H3} mt-6`}>{path.name}</h3>
+                <p className="mt-4 leading-relaxed">{path.summary}</p>
+                <p className="mb-6 mt-3 leading-relaxed text-muted-foreground">{path.detail}</p>
+                <div className="mt-auto flex flex-wrap items-center gap-4">
+                  <Button variant="outline" asChild>
+                    <Link href={path.cta.href}>{path.cta.label}</Link>
+                  </Button>
+                  <Link className={`${FOCUS} text-sm underline underline-offset-4`} href={showArt(path.show).href}>
+                    {showArt(path.show).title}
+                  </Link>
                 </div>
-                <CardTitle className="text-xl">Music Design</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Wind, percussion, and sound design for ensembles of all skill levels. We write to your band&apos;s specific instrumentation and ability.
-                </p>
-              </CardContent>
-            </SpotlightCard>
-
-            <SpotlightCard className="h-full border-t-4 border-t-brand-sky bg-card">
-              <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-brand-sky/10 flex items-center justify-center mb-4">
-                  <Eye className="w-6 h-6 text-brand-sky" />
-                </div>
-                <CardTitle className="text-xl">Visual Design</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Coordinated staging and drill design that amplifies musical moments. Clear, teachable, and effective visual packages.
-                </p>
-              </CardContent>
-            </SpotlightCard>
-
-            <SpotlightCard className="h-full border-t-4 border-t-brand-turf bg-card">
-              <CardHeader>
-                <div className="w-12 h-12 rounded-lg bg-brand-turf/10 flex items-center justify-center mb-4">
-                  <Users className="w-6 h-6 text-brand-turf" />
-                </div>
-                <CardTitle className="text-xl">Choreography</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-muted-foreground">
-                  Wind and guard choreography packages to elevate visual impact. We create movement that enhances the music and is achievable for students.
-                </p>
-              </CardContent>
-            </SpotlightCard>
-          </div>
-        </div>
-      </section>
-
-      {/* Program Support & Education - Alternating Sections */}
-      <section className="py-16 bg-muted/30">
-        <div className="plus-container">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
-            <div className="order-2 lg:order-1 grid grid-cols-2 gap-4">
-               <Card className="bg-white shadow-sm border-none p-6">
-                  <Calendar className="w-8 h-8 text-brand-midnight mb-3" />
-                  <h3 className="font-bold text-lg mb-2">Coordination</h3>
-                  <p className="text-sm text-muted-foreground">One point of contact and clear timelines.</p>
-               </Card>
-               <Card className="bg-white shadow-sm border-none p-6 mt-8">
-                  <Play className="w-8 h-8 text-brand-electric mb-3" />
-                  <h3 className="font-bold text-lg mb-2">Judging</h3>
-                  <p className="text-sm text-muted-foreground">Feedback to help you prepare for competition.</p>
-               </Card>
-               <Card className="bg-white shadow-sm border-none p-6">
-                  <Lightbulb className="w-8 h-8 text-brand-sky mb-3" />
-                  <h3 className="font-bold text-lg mb-2">Build Your Show</h3>
-                  <p className="text-sm text-muted-foreground">Custom production from existing arrangements.</p>
-               </Card>
-               <Card className="bg-white shadow-sm border-none p-6 mt-8">
-                  <GraduationCap className="w-8 h-8 text-brand-turf mb-3" />
-                  <h3 className="font-bold text-lg mb-2">Clinics</h3>
-                  <p className="text-sm text-muted-foreground">On-site or virtual expert guidance.</p>
-               </Card>
-            </div>
-            <div className="order-1 lg:order-2">
-              <h2 className="plus-h2 mb-6 text-brand-midnight">Support Beyond Design</h2>
-              <p className="plus-body-lg mb-6">
-                A great show is just the beginning. We offer comprehensive support services to help you teach, refine, and perfect your production throughout the season.
-              </p>
-              <div className="space-y-4">
-                <div className="flex gap-4">
-                  <div className="w-12 h-12 rounded-full bg-brand-midnight/10 flex items-center justify-center shrink-0">
-                    <Users className="w-6 h-6 text-brand-midnight" />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-lg text-brand-midnight">Consultation & Teaching</h3>
-                    <p className="text-muted-foreground">Expert guidance on show design, program development, and competitive strategy available as one-time sessions or ongoing support.</p>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-8">
-                <Button variant="outline" asChild>
-                  <Link href="/contact">Request Support</Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Process Teaser */}
-      <section id="process" className="plus-section bg-background">
-        <div className="plus-container">
-          <div className="text-center mb-12">
-            <h2 className="plus-h2 mb-4 text-brand-midnight">Our Design Process</h2>
-            <p className="plus-body-lg max-w-2xl mx-auto">
-              A proven, collaborative approach — from first consultation to opening night.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-10">
-            {[
-              { n: 1, label: 'Consultation', icon: MessageSquare, color: 'text-brand-electric' },
-              { n: 2, label: 'Contracts', icon: FileText, color: 'text-brand-sky' },
-              { n: 3, label: 'Design Concepts', icon: Lightbulb, color: 'text-brand-turf' },
-              { n: 4, label: 'Drafts', icon: PenTool, color: 'text-brand-electric' },
-              { n: 5, label: 'Completion', icon: CheckCircle, color: 'text-brand-sky' },
-              { n: 6, label: 'Support', icon: Headphones, color: 'text-brand-turf' },
-            ].map(({ n, label, icon: Icon, color }) => (
-              <div key={n} className="flex flex-col items-center text-center gap-2 p-4 rounded-xl border bg-card">
-                <div className="w-9 h-9 rounded-full bg-brand-midnight text-white flex items-center justify-center font-bold text-sm shrink-0">
-                  {n}
-                </div>
-                <Icon className={`w-5 h-5 ${color}`} />
-                <span className="text-sm font-medium text-brand-midnight leading-tight">{label}</span>
-              </div>
+              </article>
             ))}
           </div>
-
-          <div className="text-center">
-            <Button variant="outline" size="lg" asChild>
-              <Link href="/process" className="inline-flex items-center gap-2">
-                See the full process
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-          </div>
+        </section>
+      </div>
+      <section id="visual" aria-labelledby="visual-h" className="scroll-mt-16 bg-muted/30 py-14 md:py-20">
+        <div className={WRAP}>
+          <SectionHead id="visual-h" label={visual.heading} heading={visual.statement}>
+            <p className={LEAD}>{visual.intro}</p>
+          </SectionHead>
+          {visual.rows.map((row) => (
+            <article
+              id={row.id}
+              key={row.id}
+              className="grid scroll-mt-20 gap-3 border-t py-6 md:grid-cols-[1fr_2fr] md:gap-12"
+            >
+              <h3 className={H3}>{row.name}</h3>
+              <p className="max-w-[65ch] leading-relaxed">
+                {row.short} {row.how}
+              </p>
+            </article>
+          ))}
         </div>
       </section>
+      <div className={WRAP}>
+        <div className="grid gap-12 py-16 md:grid-cols-2 md:py-24">
+          {[coordination, judging].map((service) => (
+            <section key={service.id} id={service.id} className="flex scroll-mt-24 flex-col items-start">
+              <h2 className={H3}>{service.heading}</h2>
+              <p className={`${LEAD} mb-6 mt-4 max-w-[50ch]`}>{service.intro}</p>
+              <Button variant="outline" className="mt-auto" asChild>
+                <Link href={service.cta.href}>{service.cta.label}</Link>
+              </Button>
+            </section>
+          ))}
+        </div>
+        <section id={limits.id} aria-labelledby="limits-h" className="scroll-mt-24 pb-16 md:pb-24">
+          <SectionHead id="limits-h" label={limits.heading} heading={limits.statement} />
+          <dl>
+            {limits.items.map((item) => (
+              <div key={item.name} className="grid gap-3 border-t py-6 md:grid-cols-[1fr_2fr] md:gap-12">
+                <dt className={H3}>{item.name}</dt>
+                <dd className="max-w-[65ch] leading-relaxed">{item.why}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section id={onTime.id} aria-labelledby="on-time-h" className="scroll-mt-24 pb-16 md:pb-24">
+          <SectionHead id="on-time-h" label={onTime.heading} heading={onTime.statement}>
+            <div className="space-y-4">
+              {onTime.paragraphs.map((paragraph) => (
+                <p key={paragraph} className={LEAD}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+          </SectionHead>
+        </section>
+        <section id="process" aria-labelledby="season-h" className="scroll-mt-24 pb-10">
+          <SectionHead id="season-h" label={process.heading} heading={process.statement}>
+            <p className={LEAD}>{process.intro}</p>
+          </SectionHead>
+          <ProcessSheet process={process} />
+        </section>
+        <div id="inbox" className="scroll-mt-24">
+          <SectionRow id="inbox-h" heading={inbox.heading}>
+            <p className={LEAD}>{inbox.intro}</p>
+          </SectionRow>
+        </div>
+        <section id={firstCall.id} aria-labelledby="first-call-h" className="scroll-mt-24 border-t py-16 md:py-24">
+          <SectionHead id="first-call-h" label={firstCall.heading} heading={firstCall.statement}>
+            <div className="space-y-4">
+              {firstCall.paragraphs.map((paragraph) => (
+                <p key={paragraph} className={LEAD}>
+                  {paragraph}
+                </p>
+              ))}
+              <Button variant="outline" asChild>
+                <Link href={firstCall.cta.href}>{firstCall.cta.label}</Link>
+              </Button>
+            </div>
+          </SectionHead>
+        </section>
+        <section
+          aria-label={copy.testimonials.label}
+          className="grid gap-10 border-t py-16 md:grid-cols-2 md:gap-16 md:py-24"
+        >
+          {copy.testimonials.quotes.map((choice) => (
+            <Quote key={choice.author} choice={choice} />
+          ))}
+        </section>
+      </div>
     </div>
   )
 }

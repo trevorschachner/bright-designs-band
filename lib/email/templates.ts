@@ -46,12 +46,22 @@ const OWNER_NAMES = 'Trevor, Brighton & Ryan';
 const TRACK_RECORD = 'Designing marching band shows since 2017, with 100+ shows performed nationwide.';
 
 const SERVICE_LABELS: Record<string, string> = {
+  // The inquiry form's options, named as on /services (lib/content/contact.ts).
+  'custom-music': 'Custom music',
+  'build-your-own': 'Build your own show',
+  'resale': 'Full show resale',
+  'drill': 'Custom drill',
+  'choreography': 'Choreography',
+  'aesthetic': 'Aesthetic design',
+  'coordination': 'Program coordination',
+  'judging': 'Judging',
+  'other': 'Other',
+  // Ids from earlier versions of the forms.
   'existing-show-purchase': 'Purchase Existing Show',
   'custom-show-creation': 'Custom Show Creation',
   'music-arranging': 'Music Arranging',
   'music-licensing': 'Music Licensing',
   'drill-design': 'Drill Design',
-  'choreography': 'Choreography',
   'visual-design': 'Visual Design',
   'costume-consultation': 'Costume Consultation',
   'show-consultation': 'Show Consultation',
@@ -59,10 +69,8 @@ const SERVICE_LABELS: Record<string, string> = {
   'audio-production': 'Audio Production',
   'video-production': 'Video Production',
   'collaboration': 'Collaboration',
-  'other': 'Other',
   'wind-arranging': 'Custom Wind Arranging',
   'program-coordination': 'Full Program Coordination',
-  'drill': 'Drill and Visual Design',
   'copyright': 'Copyright Acquisition',
   'percussion': 'Percussion Writing/Right-Sizing',
   'solos': 'Solo Adjustments',
@@ -339,7 +347,7 @@ const CONFIRMATION_COPY: Record<ConfirmationKind, ConfirmationCopy> = {
     intro: "We've received your show inquiry, and we're looking forward to learning about your group!",
     stepsLabel: 'How it works from here',
     steps: [
-      'One of us replies within <strong>24 hours</strong>.',
+      'One of us replies by email.',
       'We set up a call about your group and your goals.',
       'We share concepts and drafts, then revise them with your feedback.',
     ],
@@ -348,13 +356,13 @@ const CONFIRMATION_COPY: Record<ConfirmationKind, ConfirmationCopy> = {
   },
   contact: {
     heading: name => (name ? `Thanks for the message, ${name}!` : 'Thanks for the message!'),
-    intro: "We've received your message, and one of us will reply within 24 hours.",
+    intro: "We've received your message, and one of us will reply by email.",
     cta: { label: 'Browse our shows', href: `${SITE_URL}/shows` },
     closing: 'If you think of anything else, just reply to this email!',
   },
   resource_download: {
     heading: name => (name ? `Thanks, ${name}!` : 'Thanks!'),
-    intro: "We've received your guide request, and one of us will send it within 24 hours.",
+    intro: "We've received your guide request, and one of us will send it to you.",
     cta: { label: 'Browse our shows', href: `${SITE_URL}/shows` },
     closing: 'If you have questions in the meantime, just reply to this email!',
   },
@@ -641,15 +649,15 @@ export interface ShowRequestDirectorEmail {
 const DIRECTOR_COPY = {
   submitted: {
     heading: (name: string | null) => (name ? `We have your build, ${name}` : 'We have your build'),
-    intro: 'Thanks for building a show with us. We are going through each movement now, and one of us will write back within 24 hours with questions or a quote.',
+    intro: 'Thanks for building a show with us. We’re going through each movement now, and one of us will write back with questions or a quote.',
     listLabel: 'Your movements',
     cta: 'View your build',
-    after: 'That link is private to you and it does not expire. It shows where each movement stands as we work through it, so keep this email where you can find it.',
+    after: 'That link is private to you and it doesn’t expire. It shows where each movement stands as we work through it, so keep this email where you can find it.',
     closing: 'If anything changes before you hear from us, reply to this email.',
   },
   draft: {
     heading: (name: string | null) => (name ? `Your build is saved, ${name}` : 'Your build is saved'),
-    intro: 'Here is the link to the show you are building. Open it on any device to keep going.',
+    intro: 'Here’s the link to the show you’re building. Open it on any device to keep going.',
     listLabel: 'In it so far',
     cta: 'Keep building',
     after: 'We have not seen this yet. Nothing reaches us until you send it from that page.',

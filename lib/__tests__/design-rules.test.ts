@@ -13,10 +13,6 @@ const SKIP = [
   "app/admin",
   "components/features/admin",
   "__tests__",
-  // Redesigned on feat/about-redesign and feat/services-redesign; scan them
-  // once those branches merge (DESIGN.md "Pending").
-  "app/about",
-  "app/services",
 ]
 
 type Rule = { name: string; re: RegExp; test?: (m: RegExpMatchArray) => boolean }
@@ -50,9 +46,7 @@ const RULES: Rule[] = [
  * better). Each entry: the file, a snippet unique to the allowed line, and why.
  */
 const YELLOW_ON_DARK: { file: string; snippet: string; why: string }[] = [
-  { file: "components/features/testimonials.tsx", snippet: 'text-sm text-brand-electric', why: "director title inside the Midnight testimonials band" },
   { file: "components/forms/free-show-form.tsx", snippet: "bg-brand-midnight font-heading", why: "step number in a Midnight circle" },
-  { file: "app/blog/case-studies/page.tsx", snippet: '<Trophy className="w-3 h-3 text-brand-electric"', why: "trophy inside a secondary (Midnight) Badge" },
   { file: "app/blog/case-studies/[school]/page.tsx", snippet: '<Trophy className="w-3 h-3 text-brand-electric"', why: "trophy inside a secondary (Midnight) Badge" },
   { file: "app/indoor-winds-2027/page.tsx", snippet: 'relative inline-block text-brand-electric', why: "'free' in the Midnight hero headline" },
   { file: "app/indoor-winds-2027/page.tsx", snippet: "bg-brand-midnight font-heading text-2xl", why: "step number in a Midnight circle" },

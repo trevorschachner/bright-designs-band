@@ -70,7 +70,7 @@ function ChangesForm({
       <SheetHeader className="border-b border-border p-6 pr-14 text-left">
         <SheetTitle>Changes to {title}</SheetTitle>
         <SheetDescription>
-          Tick what you would change and tell us how. We will say what is possible and what it costs before any work
+          Tick what you’d change and tell us how. We’ll say what’s possible and what it costs before any work
           starts.
         </SheetDescription>
       </SheetHeader>

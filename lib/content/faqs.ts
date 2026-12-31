@@ -1,98 +1,108 @@
-/**
- * The FAQ copy, in one place: `/faqs` renders it, its FAQPage schema is built
- * from it, and `/llms-full.txt` publishes it. Edit the copy here only.
- */
+import { brand } from './brand'
 
+/** Shared by /faqs, its FAQPage schema and /llms-full.txt. */
 export type Faq = { question: string; answer: string }
 export type FaqSection = { category: string; items: Faq[] }
 
 export const FAQ_SECTIONS: FaqSection[] = [
   {
-    category: 'Getting started',
+    category: 'Schedule and revisions',
     items: [
       {
-        question: 'How do I get started with Bright Designs?',
-        answer: 'The easiest way is to fill out our contact form or reach out directly. We use organized intake forms and documents to walk you through everything we need — you don\'t have to figure it out on your own. We\'ll gather information about your band size, skill level, timeline, competitive goals, and any theme ideas before we dive in.',
+        question: 'When will we get our music and drill?',
+        answer: `Music before summer and drill before Labor Day. We put the dates in writing before we start. ${brand.timeliness}`,
       },
       {
-        question: 'What information do you need to design a custom show?',
-        answer: 'We start with a detailed intake — band size, instrumentation, skill level, competitive circuit, season timeline, budget range, and any theme or concept ideas you already have. Don\'t worry if you\'re not sure about all of it yet; we help you work through it with guiding documents and a consultation call.',
+        question: 'Who do I talk to about changes?',
+        answer: 'You’ll talk directly with the people writing your show. Send us the measure number or drill set and tell us what’s happening in rehearsal.',
+      },
+      {
+        question: 'Is there a limit on revisions?',
+        answer: 'No. If a section is too hard for your students, we’ll redo it. Send your notes as one list by email so nothing gets lost. Swapping out a piece we’ve already arranged is a bigger conversation, which is why we agree on the cut track first.',
+      },
+      {
+        question: 'Can we make changes once the band is on the field?',
+        answer: 'Yes. If you send a video of a run, we can look at the music and drill together. Sometimes changing where a player stands helps more than changing the part.',
+      },
+    ],
+  },
+  {
+    category: 'Catalog shows',
+    items: [
+      {
+        question: 'Does a catalog show come with drill?',
+        answer: 'No. You get the wind book, percussion book and sound design, with scores, parts, MP3s and XML files. We write drill separately for your band.',
+      },
+      {
+        question: 'Can another band in our circuit play the same show?',
+        answer: 'We reserve a catalog show for one band per circuit for the season. Send the show title and your circuit through the contact form so we can check availability.',
+      },
+      {
+        question: 'Can I buy just one movement?',
+        answer: 'Yes. Every arrangement is available on its own. We can also combine movements from different shows or write a new movement to go with one you like.',
+      },
+      {
+        question: 'Will this work with our instrumentation?',
+        answer: 'Send us the title and a breakdown by instrument. Knowing you have two trumpets and six mellophones tells us more about the balance than a total head count.',
+      },
+    ],
+  },
+  {
+    category: 'Custom shows',
+    items: [
+      {
+        question: 'Do we need a theme before the first call?',
+        answer: 'No. Bring a rough roster, your rehearsal schedule and anything you’re already considering. A song your students love is enough to start the conversation.',
+      },
+      {
+        question: 'Can our staff write part of the show?',
+        answer: 'Yes. For example, your staff can write percussion while we write winds. We agree on who’s writing what and when each person needs the score.',
+      },
+      {
+        question: 'What will my staff get for rehearsal?',
+        answer: 'We send the full score, individual parts and recordings so your students can practice with the music. If we’re writing drill, we also send the drill files.',
+      },
+      {
+        question: 'How do we hear the show before you write it?',
+        answer: 'We put excerpts from recordings in show order. That’s the cut track. You can hear how the pieces fit and ask for changes before we start arranging.',
+      },
+      {
+        question: 'Is custom music exclusive to our band?',
+        answer: 'Yes. We write it for your students and it stays with your program. Share the score with your staff or a clinician. If it needs to go further than that, ask us first.',
+      },
+    ],
+  },
+  {
+    category: 'Working with us',
+    items: [
+      {
+        question: 'How do I request a quote?',
+        answer: 'Use the contact form. Include your band size, the services you need and any show titles you’re considering. It’s fine to leave the service boxes blank if you’re still deciding.',
+      },
+      {
+        question: 'Can you coordinate the designers we already work with?',
+        answer: 'Yes. We can lead the calls with your writers, set a schedule and work through how the staging fits the score.',
+      },
+      {
+        question: 'Who handles music licensing?',
+        answer: 'Most schools or their boosters already have a licensing account. You request the pieces there and we sign the arranger paperwork. We can put the request in for you if you’d like. Tell us the pieces early, because permission can take a while.',
       },
       {
         question: 'Do you work with bands outside South Carolina?',
-        answer: 'Yes. Most of our work happens remotely through video calls, shared documents, and audio and score deliveries.',
-      },
-    ],
-  },
-  {
-    category: 'Shows and design',
-    items: [
-      {
-        question: 'How long does a custom show take?',
-        answer: 'Typically 6–12 weeks depending on scope and your timeline. Full custom productions with multiple movements take longer than a single arrangement. We\'ll set clear milestones and delivery dates upfront so you always know what\'s coming and when.',
+        answer: 'Yes. Trevor is in Virginia, Brighton is in South Carolina and Mark is in Indiana. Most of the work happens on video calls and in a shared folder.',
       },
       {
-        question: 'Can you adapt shows for different ensemble sizes?',
-        answer: 'Yes. We write to your instrumentation and the level your students play at, whether that\'s a small band or a large program.',
-      },
-      {
-        question: 'Can we buy a show or arrangement from your site?',
-        answer: 'Yes. Every show and every arrangement on our site is for sale. There are three ways to buy: a full show, as it is on the site; build your own show by mixing arrangements from different shows; or partial custom, where we write a few new pieces for your band and pair them with existing arrangements. Talk to us and we\'ll help you pick.',
-      },
-      {
-        question: 'Can multiple bands perform the same catalog show?',
-        answer: 'Custom shows are always exclusive to your program. For catalog shows, we ensure regional exclusivity so you won\'t compete against another band performing the same production in your circuit.',
-      },
-    ],
-  },
-  {
-    category: 'Process and revisions',
-    items: [
-      {
-        question: 'What does the design process look like?',
-        answer: 'We start with a consultation, then contracts, then concept development. From there we move into design drafts with regular delivery checkpoints. You give feedback at each checkpoint. We finish with final materials and stay available for support all season.',
-      },
-      {
-        question: 'How many rounds of revisions are included?',
-        answer: 'We work collaboratively throughout the process, so revisions aren\'t limited to a set number of "rounds." We deliver drafts, collect your feedback, and keep refining until it\'s right. Clear communication at each stage means we rarely have to go back to square one.',
-      },
-      {
-        question: 'What if we need changes mid-season?',
-        answer: 'We support you throughout the season. If something isn\'t working on the field, reach out and we\'ll work through it with you — whether that\'s a musical adjustment, pacing change, or a staging fix.',
-      },
-    ],
-  },
-  {
-    category: 'Music and licensing',
-    items: [
-      {
-        question: 'Do you handle music licensing, or does the band need to do that?',
-        answer: 'We can handle it for you, or guide you through doing it yourself — whichever you prefer. Licensing requirements vary by circuit (BOA, WGI, state associations all have different rules), and we\'re familiar with what each requires.',
-      },
-      {
-        question: 'What formats do you deliver?',
-        answer: 'It depends on what\'s ordered. A full custom show typically includes scores, individual parts, audio recordings, and drill files. We\'ll confirm exactly what\'s included in your package upfront.',
-      },
-      {
-        question: 'Do you provide rehearsal resources?',
-        answer: 'Yes. Scores, parts, and audio are included as needed. We want your students to be prepared, so we provide materials that are clear and teachable from day one.',
-      },
-    ],
-  },
-  {
-    category: 'Pricing and availability',
-    items: [
-      {
-        question: 'How much does a show cost?',
-        answer: 'We don\'t list prices. It depends on how you buy (a full show, your own mix of arrangements, or partial custom with new pieces), your band size, and what services you need. Reach out and we\'ll put together a quote that fits your budget.',
-      },
-      {
-        question: 'What competitive circuits do you have experience with?',
-        answer: 'We\'ve written for bands in BOA, WGI, and state and regional associations, from local festivals up to national championships.',
+        question: 'Which circuits have you written for?',
+        answer: 'Bands of America, WGI and state and regional circuits. Most of our bands are regionally competitive and looking at their state championship or a first Bands of America regional.',
       },
     ],
   },
 ]
 
-/** Every FAQ in page order, for the FAQPage schema and llms-full.txt. */
-export const FAQS: Faq[] = FAQ_SECTIONS.flatMap((section) => section.items)
+export const FAQS = FAQ_SECTIONS.flatMap(section => section.items)
+
+export const FAQ_PAGE = {
+  headline: 'Frequently asked questions',
+  body: 'Have a question about your band or a particular show?',
+  ask: { label: 'Write to us.', href: '/contact' },
+} as const

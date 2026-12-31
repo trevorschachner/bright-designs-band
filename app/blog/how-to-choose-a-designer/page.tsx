@@ -1,8 +1,10 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { Clock, ChevronRight } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import PageHero from '@/components/layout/page-hero'
+import { Breadcrumbs } from '@/components/layout/breadcrumbs'
+import { WRAP } from '@/components/layout/section-head'
+import { articleContent as labels } from '@/lib/content/blog'
 import { JsonLd } from '@/components/features/seo/JsonLd'
 import { generateMetadata as buildMetadata } from '@/lib/seo/metadata'
 import { createArticleSchema, createBreadcrumbSchema } from '@/lib/seo/structured-data'
@@ -38,47 +40,35 @@ export default function HowToChooseADesignerPage() {
       <JsonLd data={breadcrumbSchema} />
 
       {/* Article header */}
-      <header className="plus-section pb-8 sm:pb-12 rounded-b-3xl">
-        <div className="plus-container">
-          {/* Breadcrumbs */}
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground mb-8">
-            <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <Link href="/blog" className="hover:text-foreground transition-colors">Blog</Link>
-            <ChevronRight className="w-3.5 h-3.5" />
-            <span className="text-foreground font-medium line-clamp-1">How to Choose a Designer</span>
-          </nav>
-
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[post.category]}`}>
-              {CATEGORY_LABELS[post.category]}
-            </span>
-            <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" /> {post.readingTime} min read
-            </span>
-            <time className="text-sm text-muted-foreground" dateTime={post.datePublished}>
-              {formatDate(post.datePublished)}
-            </time>
-          </div>
-
-          <h1 className="plus-h1 mb-4 max-w-3xl">How to Choose a Marching Band Show Designer</h1>
-          <p className="plus-body-lg max-w-2xl">
-            A guide for band directors: how to avoid ghosting, missed deadlines, and unplayable parts.
-          </p>
-
-          <div className="flex flex-wrap gap-2 mt-6">
-            {post.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>
-            ))}
-          </div>
-        </div>
-      </header>
+      <PageHero
+        size="title"
+        title={post.title}
+        subtitle="A guide for band directors: how to avoid ghosting, missed deadlines, and unplayable parts."
+        above={
+          <>
+            <Breadcrumbs
+              items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: 'How to Choose a Designer' }]}
+            />
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${CATEGORY_COLORS[post.category]}`}>
+                {CATEGORY_LABELS[post.category]}
+              </span>
+              <span className="text-sm text-muted-foreground flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5" aria-hidden="true" /> {labels.minutes.replace('{n}', String(post.readingTime))}
+              </span>
+              <time className="text-sm text-muted-foreground" dateTime={post.datePublished}>
+                {formatDate(post.datePublished)}
+              </time>
+            </div>
+          </>
+        }
+      />
 
       {/* Article body */}
-      <article className="py-12 sm:py-16">
-        <div className="plus-container">
-          <div className="mx-auto max-w-[68ch]">
-            <div className="prose prose-lg max-w-none prose-p:leading-relaxed prose-li:leading-relaxed mb-16">
+      <article className="pb-[88px] md:pb-[120px]">
+        <div className={WRAP}>
+          <div className="max-w-[68ch] border-t border-border pt-10">
+            <div className="prose prose-lg max-w-none prose-p:leading-relaxed prose-li:leading-relaxed prose-headings:font-heading prose-headings:text-brand-midnight">
               <p className="lead">
                 Choosing a design team is one of the biggest decisions you make for your competitive season. The
                 right team makes your students sound and look their best and makes your life easier; the wrong one
@@ -98,7 +88,7 @@ export default function HowToChooseADesignerPage() {
 
               <h2>1. Reliability is a skill</h2>
               <p>
-                Does your designer reply to emails within 24 hours? Do they give you a production calendar? We
+                Does your designer reply to your emails? Do they give you a production calendar? We
                 run show design like a project, with dates, so you never have to chase us for a movement or a
                 rewrite.
               </p>
@@ -131,46 +121,29 @@ export default function HowToChooseADesignerPage() {
                 cost before you sign.
               </p>
               <p>
-                Most designers charge $100–$300 per hour for edits.{' '}
-                <strong>We offer unlimited difficulty adjustments at no extra cost.</strong> If it doesn&apos;t work on
-                the field, we fix it. Period.
+                Many designers charge by the hour for edits.{' '}
+                <strong>We keep editing until the music works for your band.</strong>
               </p>
 
               <h2>4. Understanding the cost</h2>
               <p>
-                Cheap design is expensive. Saving $500 on the front end often costs you hours of rehearsal time
+                Cheap design is expensive. Saving money on the front end often costs you hours of rehearsal time
                 rewriting unplayable parts, or points on the sheets because the orchestration is muddy.
               </p>
 
               <h2>What you get with us</h2>
               <ul>
-                <li>A reply within 24 hours, guaranteed.</li>
-                <li>Free difficulty adjustments, forever.</li>
-                <li>The complete parts package by June 1st.</li>
+                <li>We answer messages quickly and stick to the dates we agree on.</li>
+                <li>Edits until the music works for your band.</li>
+                <li>Music before summer, drill before Labor Day.</li>
                 <li>Music written for your instrumentation and your students&apos; ability levels.</li>
               </ul>
             </div>
 
-            {/* CTA */}
-            <div className="bg-brand-midnight text-white p-8 sm:p-10 rounded-2xl text-center">
-              <h2 className="text-2xl font-bold mb-4 font-heading">Talk to us about your season</h2>
-              <p className="mb-8 text-white/70 max-w-md mx-auto">
-                Tell us about your band and what you want your students to get out of the show.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Button size="lg" asChild>
-                  <Link href="/contact">Contact us</Link>
-                </Button>
-                <Button size="lg" variant="outline" className="bg-transparent text-white border-white hover:bg-white/10 hover:text-white" asChild>
-                  <Link href="/shows">Browse shows</Link>
-                </Button>
-              </div>
-            </div>
-
             {/* Back to blog */}
             <div className="mt-12 pt-8 border-t">
-              <Link href="/blog" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
-                <ChevronRight className="w-4 h-4 rotate-180" /> Back to Blog
+              <Link href={labels.backToBlog.href} className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5 transition-colors">
+                <ChevronRight className="w-4 h-4 rotate-180" aria-hidden="true" /> {labels.backToBlog.label}
               </Link>
             </div>
           </div>
