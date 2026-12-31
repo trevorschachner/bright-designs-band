@@ -27,9 +27,9 @@ describe('robots', () => {
     const { rules } = robots()
     const list = Array.isArray(rules) ? rules : [rules]
     for (const rule of list.filter((r) => r.allow === '/')) {
-      expect(rule.disallow).toEqual(['/api/', '/admin', '/my-show/'])
+      expect(rule.disallow).toEqual(['/api/', '/admin', '/my-show/', '/scores/'])
     }
-    expect(list.find((r) => r.userAgent === '*')?.disallow).toEqual(['/api/', '/admin', '/my-show/'])
+    expect(list.find((r) => r.userAgent === '*')?.disallow).toEqual(['/api/', '/admin', '/my-show/', '/scores/'])
   })
 
   it('allows every AI crawler explicitly', () => {

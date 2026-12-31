@@ -9,10 +9,9 @@ import type { ServiceCategory } from '@/lib/email/types';
 import { contactSubmissionSchema, toServiceCategories } from '@/lib/validation/contact';
 import { consume, getClientIp } from '@/lib/rate-limit';
 import { verifyTurnstile } from '@/lib/turnstile';
-import { getEnv } from '@/lib/env.server';
 import { trackServerEvent } from '@/lib/observability/events';
 import { reportError } from '@/lib/observability/report-error';
-import { syncSubmissionToAttio, type AttioSubmission } from '@/lib/integrations/attio';
+import { syncStoredSubmissionToAttio } from '@/lib/integrations/attio-submission';
 import { getPublicSiteUrl } from '@/lib/env';
 import { getResource } from '@/lib/services/resources';
 import { eq } from 'drizzle-orm';
@@ -23,38 +22,6 @@ const RATE_LIMIT = { limit: 5, windowMinutes: 10 };
 const ADMIN_EMAIL_ADDRESS = TEAM_REPLY_ADDRESS;
 
 type SendEmailPayload = Parameters<typeof sendEmail>[0];
-
-const DEFAULT_DEAL_OWNER = 'trevor@brightdesigns.band';
-
-/**
- * Syncs to Attio and records the outcome on the stored row, so admin can show
- * the Attio link or the failure. Never rejects: a CRM outage must not fail
- * the form.
- */
-async function syncToAttio(submissionId: number | undefined, submission: AttioSubmission): Promise<void> {
-  try {
-    const env = getEnv();
-    const result = await syncSubmissionToAttio(submission, {
-      apiKey: env.ATTIO_API_KEY,
-      ownerEmail: env.ATTIO_DEAL_OWNER_EMAIL ?? DEFAULT_DEAL_OWNER,
-    });
-    if (result.status === 'skipped') return;
-    if (result.status === 'failed') {
-      await reportError(new Error(result.error), { operation: 'syncSubmissionToAttio', submissionId });
-    }
-    if (submissionId === undefined) return;
-    await db
-      .update(contactSubmissions)
-      .set(
-        result.status === 'synced'
-          ? { attioRecordUrl: result.recordUrl, attioError: null, attioSyncedAt: new Date() }
-          : { attioError: result.error.slice(0, 1000), attioSyncedAt: new Date() }
-      )
-      .where(eq(contactSubmissions.id, submissionId));
-  } catch (error) {
-    await reportError(error, { operation: 'syncToAttio', submissionId });
-  }
-}
 
 /**
  * Sends one email and says whether it went out. Never throws: the caller
@@ -190,7 +157,7 @@ export async function POST(request: NextRequest) {
 
     // Started now so it runs alongside the emails; awaited before responding
     // so the serverless function is not frozen mid-sync.
-    const attio = syncToAttio(submissionId, {
+    const attio = syncStoredSubmissionToAttio(submissionId, {
       kind: type === 'resource_download' ? 'resource_download' : 'inquiry',
       email,
       firstName: name?.split(' ')?.[0] || name || '',
