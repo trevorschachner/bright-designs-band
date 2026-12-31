@@ -134,7 +134,7 @@ export function GlobalAudioPlayerBar() {
       ref={barRef}
       data-testid="audio-bar"
       className={cn(
-        'fixed bottom-0 left-0 right-0 z-[100] bg-background/95 backdrop-blur-sm border-t border-border shadow-lg transition-shadow duration-500 pb-[env(safe-area-inset-bottom)]',
+        'fixed bottom-0 left-0 right-0 z-40 bg-background/95 backdrop-blur-sm border-t border-border shadow-lg transition-shadow duration-500 pb-[env(safe-area-inset-bottom)]',
         !started ? 'hidden' : hiddenOnPhone && 'hidden sm:block',
         highlight && 'ring-2 ring-ring border-ring shadow-[0_-5px_20px_-5px_hsl(var(--action)/0.3)]',
       )}
