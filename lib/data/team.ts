@@ -32,8 +32,8 @@ export const team: TeamMember[] = [
     tagline: 'Four summers on mellophone with Carolina Crown.',
     bio: [
       'Trevor writes wind parts and drill for high school bands. He plans the two together from the first draft.',
-      'He grew up in Spartanburg, South Carolina, and played mellophone for four summers with Carolina Crown. He’s taught music and visual at high schools across the country.',
-      'Trevor lives in Arlington, Virginia.',
+      'He grew up in Spartanburg, South Carolina, and studied engineering at the University of South Carolina with a minor in music. That’s where he met Brighton, and they started writing together their first year. He’s a horn player who marched mellophone with Carolina Crown for four summers, 2015 to 2018, and spent the last one learning trombone.',
+      'He’s taught brass and visual at Legends, the Troopers and Spirit of Atlanta, and at high school bands from 20 students to Bands of America Grand National finalists. Trevor lives in Arlington, Virginia.',
     ],
   },
   {
@@ -43,9 +43,9 @@ export const team: TeamMember[] = [
     accent: 'sky',
     tagline: 'Marched Spirit of Atlanta, the Troopers and the Cadets.',
     bio: [
-      'Brighton writes music and drill and leads visual and music clinics for high school bands.',
-      'He studied horn at the University of South Carolina and marched with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019.',
-      'He’s taught at several drum corps, including Spirit of Atlanta and the Crossmen.',
+      'Brighton writes music and drill and leads visual and music clinics for high school bands. He and Trevor trade drafts on every wind book.',
+      'He grew up near Charlotte and moved to Columbia for the University of South Carolina, where he minored in music and studied horn with JD Shaw. He marched mellophone with Spirit of Atlanta in 2014, the Troopers in 2017 and the Cadets in 2018 and 2019.',
+      'He’s taught at Spirit of Atlanta and the Crossmen, and at high school bands around Columbia since 2015. Brighton still lives in Columbia, South Carolina.',
     ],
   },
   {
@@ -67,9 +67,9 @@ export const team: TeamMember[] = [
     accent: 'midnight',
     tagline: 'Marched Madison Scouts, the Cadets and Carolina Crown.',
     bio: [
-      'Mark leads business development and writes drill for Bright Designs.',
+      'Mark writes drill and stages color guards. He joined Bright Designs in 2026 and also leads our business development.',
       'He marched with the Madison Scouts, the Cadets and Carolina Crown.',
-      'He teaches at Carmel, Fishers and Rhythm X and works with other high school programs.',
+      'He teaches at Carmel, Fishers and Rhythm X and works with other high school bands around Indianapolis. Mark lives in the Indianapolis area, where he’s working on a master’s degree in business.',
     ],
   },
 ];
